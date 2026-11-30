@@ -67,12 +67,15 @@ function getStandaloneHeader(activePage = '') {
 
         <a href="about.html" class="nav-link ${activePage === 'about' ? 'active' : ''}">About Us</a>
         <a href="contact.html" class="nav-link ${activePage === 'contact' ? 'active' : ''}">Contact</a>
-        <button type="button" class="nav-link" onclick="if(window.updateAppNow)window.updateAppNow();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:600; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
-          🔄 <span>Update App (रिफ्रेश)</span>
+        <button type="button" class="nav-link" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
+          📲 <span>Download App (Android &amp; iOS)</span>
         </button>
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-primary header-download-btn" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.75rem; font-weight:700; padding:0.3rem 0.65rem; border-radius:9999px; white-space:nowrap;">
+          <span>📲 Download App</span>
+        </button>
         <select id="lang-select" class="lang-selector" aria-label="Select Language" style="background:var(--bg-surface-alt); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-sm); font-size:0.75rem; font-weight:600; padding:2px 6px; cursor:pointer; outline:none; height:34px;">
           <option value="en">🌐 English</option>
           <option value="hi">🇮🇳 हिन्दी</option>
