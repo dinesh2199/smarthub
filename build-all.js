@@ -25,7 +25,9 @@ const toolDefs = {
   ...require('./tools-definitions-text.js'),
   ...require('./tools-definitions-dev.js'),
   ...require('./tools-definitions-conv.js'),
-  ...require('./tools-definitions-other.js')
+  ...require('./tools-definitions-other.js'),
+  ...require('./tools-definitions-ai.js'),
+  ...require('./tools-definitions-farmer.js')
 };
 
 const toolsDir = path.join(__dirname, 'tools');

@@ -2686,6 +2686,11 @@ body {
                 <span>Other Tools</span>
               </a>
             
+              <a href="tools.html?category=agriculture" class="dropdown-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="4"/><path d="M9 18h5"/><path d="M9 15h4l1-5H9v5z"/><path d="M14 10h4v2h-4z"/><path d="M6 15V9h3"/></svg>
+                <span>Farmer Tools</span>
+              </a>
+            
           </div>
         </div>
 
@@ -3081,6 +3086,7 @@ body {
         <div class="footer-col">
           <h4>Tool Categories</h4>
           <ul class="footer-links">
+            <li><a href="tools.html?category=agriculture">Farmer Tools</a></li>
             <li><a href="tools.html?category=ai">AI Tools</a></li>
             <li><a href="tools.html?category=image">Image Tools</a></li>
             <li><a href="tools.html?category=pdf">PDF Tools</a></li>
@@ -3095,6 +3101,8 @@ body {
         <div class="footer-col">
           <h4>Popular Tools</h4>
           <ul class="footer-links">
+            <li><a href="tractor-calculator.html">Tractor Calculator</a></li>
+            <li><a href="bigha-calculator.html">Bigha Calculator</a></li>
             <li><a href="ai-email-writer.html">AI Email Writer</a></li>
             <li><a href="background-remover.html">Background Remover</a></li>
             <li><a href="pdf-to-word.html">PDF to Word</a></li>
@@ -3204,6 +3212,13 @@ const SMARTHUB_CATEGORIES = [
     desc: "Useful productivity utilities including stopwatch, timer, calendar and random generator.",
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     badge: "4 Tools"
+  },
+  {
+    id: "agriculture",
+    name: "Farmer Tools",
+    desc: "Tractor rent & fuel calculator, bigha land converter, crop yield profit, fertilizer and irrigation calculators.",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="4"/><path d="M9 18h5"/><path d="M9 15h4l1-5H9v5z"/><path d="M14 10h4v2h-4z"/><path d="M6 15V9h3"/></svg>`,
+    badge: "5 Tools"
   }
 ];
 
@@ -3758,6 +3773,67 @@ const SMARTHUB_TOOLS = [
     trending: true,
     keywords: ["pdf to word", "pdf to doc", "convert pdf to word", "extract text from pdf", "pdf to text"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+  },
+  // Farmer & Agriculture Tools (5)
+  {
+    id: "tractor-calculator",
+    name: "Tractor Work & Rent Calculator",
+    category: "agriculture",
+    categoryName: "Farmer Tools",
+    desc: "Calculate tractor ploughing, rotavator, and haulage charges by hours or bigha/acre, with diesel consumption, driver wages, and printable bill receipt.",
+    popular: true,
+    recent: true,
+    trending: true,
+    keywords: ["tractor calculator", "tractor jutai calculator", "tractor rent calculator", "tractor hourly rate", "rotavator cost", "diesel consumption tractor", "tractor bill receipt", "kisan tractor hisab", "tractor bigha calculator", "tractor chal raha hai calculator"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="4"/><path d="M9 18h5"/><path d="M9 15h4l1-5H9v5z"/><path d="M14 10h4v2h-4z"/><path d="M6 15V9h3"/></svg>`
+  },
+  {
+    id: "bigha-calculator",
+    name: "Bigha & Land Area Calculator",
+    category: "agriculture",
+    categoryName: "Farmer Tools",
+    desc: "Convert and calculate land area across Gujarat, Rajasthan, UP, MP, Punjab, and Bengal Bigha, Acre, Hectare, Guntha, Biswa, and irregular 4-sided field shapes.",
+    popular: true,
+    recent: true,
+    trending: true,
+    keywords: ["bigha calculator", "bigha to acre", "land measurement calculator", "jamin nap calculator", "guntha to bigha", "acre to bigha", "vigha calculator", "hectare to bigha", "khet ka rakba", "patwari jamin calculator", "bigha converter", "jamin ka vigha calculator"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 9v12"/><path d="M3 15h18"/></svg>`
+  },
+  {
+    id: "crop-profit-calculator",
+    name: "Crop Yield & Profit Calculator",
+    category: "agriculture",
+    categoryName: "Farmer Tools",
+    desc: "Calculate gross revenue, cultivation costs (seeds, fertilizer, sprays, tractor, harvesting), net profit, and ROI per Bigha or Acre for any crop.",
+    popular: true,
+    recent: true,
+    trending: false,
+    keywords: ["crop profit calculator", "fasal munafa calculator", "crop yield calculator", "kisan income calculator", "wheat profit calculator", "cotton yield profit", "agriculture profit calculator", "cost of cultivation"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><path d="M18 9l2-2m-2 4l2 2"/></svg>`
+  },
+  {
+    id: "fertilizer-calculator",
+    name: "Fertilizer & NPK Dosage Calculator",
+    category: "agriculture",
+    categoryName: "Farmer Tools",
+    desc: "Calculate exact number of bags and kg required for Urea, DAP, MOP (Potash), and SSP based on crop type, land area in Bigha/Acre, and N-P-K recommendation.",
+    popular: false,
+    recent: true,
+    trending: false,
+    keywords: ["fertilizer calculator", "khad calculator", "urea dap calculator", "npk calculator", "fertilizer bags per acre", "fertilizer dosage per bigha", "kisan khad hisab"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`
+  },
+  {
+    id: "irrigation-calculator",
+    name: "Tubewell & Irrigation Water Calculator",
+    category: "agriculture",
+    categoryName: "Farmer Tools",
+    desc: "Calculate total water required, tubewell/motor run time in hours and minutes, power consumption in kWh, and diesel or electricity cost for farm irrigation.",
+    popular: false,
+    recent: true,
+    trending: false,
+    keywords: ["irrigation calculator", "tubewell calculator", "motor run time calculator", "sichai calculator", "water pump calculator", "drip irrigation water calculator", "borewell water calculation"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 12v4"/></svg>`
   }
 ];
 

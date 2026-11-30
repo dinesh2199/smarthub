@@ -1,0 +1,1522 @@
+/**
+ * Workspace definitions & client-side scripts for Farmer & Agriculture Tools
+ * 1. Tractor Work & Rent Calculator (ट्रैक्टर जुताई एवं किराया कैलकुलेटर)
+ * 2. Bigha & Land Measurement Calculator (जमीन बीघा नाप एवं कनवर्टर)
+ * 3. Crop Yield & Profit Calculator (फसल उत्पादन एवं मुनाफा कैलकुलेटर)
+ * 4. Fertilizer & NPK Dosage Calculator (खाद व उर्वरक कैलकुलेटर)
+ * 5. Tubewell & Irrigation Calculator (ट्यूबवेल एवं सिंचाई कैलकुलेटर)
+ */
+
+module.exports = {
+  // 1. Tractor Work & Rent Calculator
+  "tractor-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div style="background:var(--bg-surface-alt); padding:0.5rem; border-radius:var(--radius-md); display:flex; gap:0.5rem; margin-bottom:1.5rem; border:1px solid var(--border-color);">
+            <button type="button" class="btn btn-sm btn-primary calc-mode-btn" data-mode="time" id="mode-btn-time" style="flex:1;">
+              ⏱️ By Hours / Time (समय अनुसार)
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary calc-mode-btn" data-mode="area" id="mode-btn-area" style="flex:1;">
+              🌾 By Land Area (बीघा/एकड़ अनुसार)
+            </button>
+          </div>
+
+          <!-- Section: Customer & Machine Details -->
+          <div class="form-row" style="margin-bottom:1rem;">
+            <div class="form-group" style="margin-bottom:0.75rem;">
+              <label class="form-label">Farmer / Customer Name (किसान का नाम)</label>
+              <input type="text" class="form-control" id="tr-farmer-name" placeholder="उदा. Ramesh Patel">
+            </div>
+            <div class="form-group" style="margin-bottom:0.75rem;">
+              <label class="form-label">Work / Implement (काम का प्रकार)</label>
+              <select class="form-control" id="tr-work-type">
+                <option value="Rotavator">Rotavator (रोटावेटर)</option>
+                <option value="Plough / Hal">Plough / Hal (हल जुताई)</option>
+                <option value="Cultivator">Cultivator (कल्टीवेटर)</option>
+                <option value="Harrow">Disc Harrow (हैरो)</option>
+                <option value="Seed Drill">Seed Drill (बुवाई / बोनी)</option>
+                <option value="Laser Leveller">Laser Leveller (लेवलर)</option>
+                <option value="Trolley / Transport">Trolley / Haulage (ट्रॉली ढुलाई)</option>
+                <option value="Thresher / Harvester">Thresher / Harvester (थ्रेशर)</option>
+                <option value="Other">Other Work (अन्य काम)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- MODE 1: BY TIME -->
+          <div id="section-mode-time">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Hours Worked (घंटे)</label>
+                <input type="number" class="form-control" id="tr-hours" min="0" max="999" value="3" step="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Minutes Worked (मिनट)</label>
+                <input type="number" class="form-control" id="tr-minutes" min="0" max="59" value="30" step="1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hourly Rental Rate (प्रति घंटा किराया - ₹/hr)</label>
+              <input type="number" class="form-control" id="tr-hourly-rate" min="0" value="900" step="50">
+              <div class="form-hint">Average hourly rate for tractor with implement.</div>
+            </div>
+          </div>
+
+          <!-- MODE 2: BY AREA -->
+          <div id="section-mode-area" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Total Land Area (रकबा / जमीन)</label>
+                <input type="number" class="form-control" id="tr-area-val" min="0" value="5" step="0.1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Area Unit (इकाई)</label>
+                <select class="form-control" id="tr-area-unit">
+                  <option value="bigha">Bigha (बीघा)</option>
+                  <option value="acre">Acre (एकड़)</option>
+                  <option value="hectare">Hectare (हेक्टेयर)</option>
+                  <option value="guntha">Guntha (गुंठा)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Rate per Unit (दर - ₹ प्रति बीघा/एकड़)</label>
+                <input type="number" class="form-control" id="tr-rate-per-unit" min="0" value="600" step="50">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Number of Passings (जुताई के फेरे / चक्कर)</label>
+                <input type="number" class="form-control" id="tr-passings" min="1" max="10" value="1" step="1">
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel & Expenses Option (Collapsible) -->
+          <details style="background:var(--bg-surface-alt); padding:0.75rem 1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:1rem;">
+            <summary style="font-weight:600; cursor:pointer; color:var(--text-main); font-size:0.875rem;">
+              ⛽ Diesel &amp; Driver Cost (डीज़ल और ड्राइवर खर्च जोड़ें - Optional)
+            </summary>
+            <div style="margin-top:1rem;">
+              <div class="form-row">
+                <div class="form-group" style="margin-bottom:0.75rem;">
+                  <label class="form-label">Diesel Consumed (Liters / कुल डीज़ल)</label>
+                  <input type="number" class="form-control" id="tr-diesel-liters" min="0" value="0" step="0.5" placeholder="उदा. 15 L">
+                </div>
+                <div class="form-group" style="margin-bottom:0.75rem;">
+                  <label class="form-label">Diesel Price (₹ / Liter)</label>
+                  <input type="number" class="form-control" id="tr-diesel-price" min="0" value="92" step="1">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Driver / Operator Wage (ड्राइवर दिहाड़ी - ₹)</label>
+                <input type="number" class="form-control" id="tr-driver-wage" min="0" value="0" step="50">
+              </div>
+            </div>
+          </details>
+
+          <!-- Payment Details -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Advance Paid (जमा राशि / पेशगी - ₹)</label>
+              <input type="number" class="form-control" id="tr-advance-paid" min="0" value="0" step="100">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Discount / Chhoot (छूट - ₹)</label>
+              <input type="number" class="form-control" id="tr-discount" min="0" value="0" step="50">
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; margin-top:0.5rem;">
+            <button type="button" class="btn btn-primary" id="btn-calc-tractor" style="flex:1;">
+              Calculate Total (हिसाब लगाएं)
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-tractor">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box" id="tractor-result-card">
+            <div class="result-header">
+              <span class="result-title">Tractor Work Summary (काम का कुल बिल)</span>
+              <span class="badge badge-primary" id="tr-badge-mode">Time Mode</span>
+            </div>
+
+            <div style="text-align:center; margin-bottom:1.25rem;">
+              <div class="stat-label">Total Amount Payable (कुल देय रकम)</div>
+              <div class="result-value-big" id="tr-total-bill" style="color:var(--primary);">₹3,150</div>
+              <div style="font-size:0.875rem; color:var(--text-muted); margin-top:0.25rem;" id="tr-sub-text">
+                3 Hours 30 Minutes @ ₹900/hr
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value" id="tr-display-work-amt" style="font-size:1.25rem;">₹3,150</div>
+                <div class="stat-label">Gross Work Charge</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="tr-display-advance" style="font-size:1.25rem; color:#10b981;">₹0</div>
+                <div class="stat-label">Advance Paid (जमा)</div>
+              </div>
+              <div class="stat-card" style="border:2px solid #ef4444; background:rgba(239, 68, 68, 0.05);">
+                <div class="stat-value" id="tr-display-balance" style="font-size:1.25rem; color:#ef4444;">₹3,150</div>
+                <div class="stat-label" style="font-weight:700; color:#ef4444;">Balance Due (बाकी रकम)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="tr-display-duration" style="font-size:1.25rem;">3.5 hrs</div>
+                <div class="stat-label">Effective Work Duration</div>
+              </div>
+            </div>
+
+            <!-- Breakdown Table -->
+            <table class="calc-table" style="margin-top:1.25rem;">
+              <tr>
+                <td>Work / Implement:</td>
+                <td style="text-align:right; font-weight:700;" id="tr-slip-work">Rotavator</td>
+              </tr>
+              <tr>
+                <td>Calculation Base:</td>
+                <td style="text-align:right; font-weight:700;" id="tr-slip-base">3 hrs 30 mins</td>
+              </tr>
+              <tr id="row-diesel-cost" style="display:none;">
+                <td>Diesel Cost (डीज़ल खर्च):</td>
+                <td style="text-align:right; font-weight:600; color:#d97706;" id="tr-slip-diesel">₹0</td>
+              </tr>
+              <tr id="row-net-profit" style="display:none;">
+                <td>Tractor Owner Net Income (शुद्ध बचत):</td>
+                <td style="text-align:right; font-weight:700; color:#10b981;" id="tr-slip-profit">₹3,150</td>
+              </tr>
+            </table>
+
+            <!-- Quick Action Buttons -->
+            <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1.25rem;">
+              <button type="button" class="btn btn-success" id="btn-share-whatsapp" style="background:#25D366; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                Share Bill Slip on WhatsApp (रसीद भेजें)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-copy-slip">
+                📋 Copy Bill Text to Clipboard
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      const modeTimeBtn = document.getElementById('mode-btn-time');
+      const modeAreaBtn = document.getElementById('mode-btn-area');
+      const sectionTime = document.getElementById('section-mode-time');
+      const sectionArea = document.getElementById('section-mode-area');
+      const badgeMode = document.getElementById('tr-badge-mode');
+
+      let currentMode = 'time';
+
+      modeTimeBtn.addEventListener('click', () => switchMode('time'));
+      modeAreaBtn.addEventListener('click', () => switchMode('area'));
+
+      function switchMode(mode) {
+        currentMode = mode;
+        if (mode === 'time') {
+          modeTimeBtn.classList.add('btn-primary');
+          modeTimeBtn.classList.remove('btn-secondary');
+          modeAreaBtn.classList.add('btn-secondary');
+          modeAreaBtn.classList.remove('btn-primary');
+          sectionTime.style.display = 'block';
+          sectionArea.style.display = 'none';
+          badgeMode.textContent = 'Time Mode (समय अनुसार)';
+        } else {
+          modeAreaBtn.classList.add('btn-primary');
+          modeAreaBtn.classList.remove('btn-secondary');
+          modeTimeBtn.classList.add('btn-secondary');
+          modeTimeBtn.classList.remove('btn-primary');
+          sectionArea.style.display = 'block';
+          sectionTime.style.display = 'none';
+          badgeMode.textContent = 'Area Mode (रकबा अनुसार)';
+        }
+        calcTractor();
+      }
+
+      const inputs = [
+        'tr-farmer-name', 'tr-work-type', 'tr-hours', 'tr-minutes', 'tr-hourly-rate',
+        'tr-area-val', 'tr-area-unit', 'tr-rate-per-unit', 'tr-passings',
+        'tr-diesel-liters', 'tr-diesel-price', 'tr-driver-wage', 'tr-advance-paid', 'tr-discount'
+      ];
+
+      inputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', calcTractor);
+          el.addEventListener('change', calcTractor);
+        }
+      });
+
+      document.getElementById('btn-calc-tractor').addEventListener('click', calcTractor);
+      document.getElementById('btn-reset-tractor').addEventListener('click', () => {
+        document.getElementById('tr-farmer-name').value = '';
+        document.getElementById('tr-hours').value = 3;
+        document.getElementById('tr-minutes').value = 30;
+        document.getElementById('tr-hourly-rate').value = 900;
+        document.getElementById('tr-area-val').value = 5;
+        document.getElementById('tr-rate-per-unit').value = 600;
+        document.getElementById('tr-passings').value = 1;
+        document.getElementById('tr-diesel-liters').value = 0;
+        document.getElementById('tr-driver-wage').value = 0;
+        document.getElementById('tr-advance-paid').value = 0;
+        document.getElementById('tr-discount').value = 0;
+        calcTractor();
+      });
+
+      function calcTractor() {
+        let grossAmt = 0;
+        let baseDesc = '';
+
+        if (currentMode === 'time') {
+          const hrs = parseFloat(document.getElementById('tr-hours').value) || 0;
+          const mins = parseFloat(document.getElementById('tr-minutes').value) || 0;
+          const totalHours = hrs + (mins / 60);
+          const rate = parseFloat(document.getElementById('tr-hourly-rate').value) || 0;
+          grossAmt = Math.round(totalHours * rate);
+          baseDesc = hrs + ' hrs ' + (mins > 0 ? mins + ' mins' : '') + ' @ ₹' + rate + '/hr';
+          document.getElementById('tr-display-duration').textContent = totalHours.toFixed(2) + ' hrs';
+        } else {
+          const area = parseFloat(document.getElementById('tr-area-val').value) || 0;
+          const unit = document.getElementById('tr-area-unit').value;
+          const rate = parseFloat(document.getElementById('tr-rate-per-unit').value) || 0;
+          const passings = parseFloat(document.getElementById('tr-passings').value) || 1;
+          grossAmt = Math.round(area * rate * passings);
+          baseDesc = area + ' ' + unit + (passings > 1 ? ' (' + passings + ' chakar)' : '') + ' @ ₹' + rate + '/' + unit;
+          document.getElementById('tr-display-duration').textContent = area + ' ' + unit;
+        }
+
+        const discount = parseFloat(document.getElementById('tr-discount').value) || 0;
+        const advance = parseFloat(document.getElementById('tr-advance-paid').value) || 0;
+        const netPayable = Math.max(0, grossAmt - discount);
+        const balance = Math.max(0, netPayable - advance);
+
+        // Diesel & driver cost
+        const dieselLiters = parseFloat(document.getElementById('tr-diesel-liters').value) || 0;
+        const dieselPrice = parseFloat(document.getElementById('tr-diesel-price').value) || 0;
+        const dieselCost = Math.round(dieselLiters * dieselPrice);
+        const driverWage = parseFloat(document.getElementById('tr-driver-wage').value) || 0;
+        const totalExpense = dieselCost + driverWage;
+        const netProfit = Math.round(netPayable - totalExpense);
+
+        document.getElementById('tr-total-bill').textContent = '₹' + netPayable.toLocaleString('en-IN');
+        document.getElementById('tr-sub-text').textContent = baseDesc + (discount > 0 ? ' (छूट: ₹' + discount + ')' : '');
+        document.getElementById('tr-display-work-amt').textContent = '₹' + grossAmt.toLocaleString('en-IN');
+        document.getElementById('tr-display-advance').textContent = '₹' + advance.toLocaleString('en-IN');
+        document.getElementById('tr-display-balance').textContent = '₹' + balance.toLocaleString('en-IN');
+
+        const workType = document.getElementById('tr-work-type').value;
+        document.getElementById('tr-slip-work').textContent = workType;
+        document.getElementById('tr-slip-base').textContent = baseDesc;
+
+        const rowDiesel = document.getElementById('row-diesel-cost');
+        const rowProfit = document.getElementById('row-net-profit');
+        if (totalExpense > 0) {
+          rowDiesel.style.display = 'table-row';
+          rowProfit.style.display = 'table-row';
+          document.getElementById('tr-slip-diesel').textContent = '₹' + dieselCost + (driverWage > 0 ? ' (+ ₹' + driverWage + ' चालक)' : '');
+          document.getElementById('tr-slip-profit').textContent = '₹' + netProfit.toLocaleString('en-IN');
+        } else {
+          rowDiesel.style.display = 'none';
+          rowProfit.style.display = 'none';
+        }
+      }
+
+      function generateSlipText() {
+        const farmer = document.getElementById('tr-farmer-name').value.trim() || 'किसान भाई';
+        const work = document.getElementById('tr-work-type').value;
+        const total = document.getElementById('tr-total-bill').textContent;
+        const advance = document.getElementById('tr-display-advance').textContent;
+        const balance = document.getElementById('tr-display-balance').textContent;
+        const base = document.getElementById('tr-slip-base').textContent;
+        const todayStr = new Date().toLocaleDateString('hi-IN', { day:'numeric', month:'short', year:'numeric' });
+
+        return '🚜 *ट्रैक्टर काम हिसाब पर्ची (SmartHub)*\\n' +
+          '📅 तारीख: ' + todayStr + '\\n' +
+          '👤 किसान: ' + farmer + '\\n' +
+          '⚙️ काम: ' + work + '\\n' +
+          '⏱️ समय/रकबा: ' + base + '\\n' +
+          '--------------------------------\\n' +
+          '💰 कुल रकम: ' + total + '\\n' +
+          '✅ जमा पेशगी: ' + advance + '\\n' +
+          '🔴 बाकी रकम: ' + balance + '\\n' +
+          '--------------------------------\\n' +
+          'धन्यवाद! 🙏\\nSmartHub Free Tools';
+      }
+
+      document.getElementById('btn-share-whatsapp').addEventListener('click', () => {
+        const text = generateSlipText();
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+      });
+
+      document.getElementById('btn-copy-slip').addEventListener('click', function() {
+        const text = generateSlipText();
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Tractor bill slip copied to clipboard!', 'success');
+        });
+      });
+
+      calcTractor();
+    `
+  },
+
+  // 2. Bigha & Land Measurement Calculator
+  "bigha-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div style="background:var(--bg-surface-alt); padding:0.5rem; border-radius:var(--radius-md); display:flex; gap:0.5rem; margin-bottom:1.5rem; border:1px solid var(--border-color);">
+        <button type="button" class="btn btn-sm btn-primary land-tab-btn" data-tab="converter" id="tab-btn-converter" style="flex:1;">
+          🔄 Land Unit Converter (बीघा, एकड़, हेक्टेयर कनवर्टर)
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary land-tab-btn" data-tab="shape" id="tab-btn-shape" style="flex:1;">
+          📐 Field Area Calculator (खेत का नाप व रकबा निकालें)
+        </button>
+      </div>
+
+      <!-- State Bigha Standard Picker (Universal) -->
+      <div style="background:var(--bg-surface); padding:1rem 1.25rem; border-radius:var(--radius-lg); border:1px solid var(--border-color); margin-bottom:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <div style="font-size:0.875rem; font-weight:700; color:var(--text-main);">
+              📍 Select State / Regional Bigha Standard (राज्य अनुसार बीघा चुनें):
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted);" id="state-bigha-desc">
+              Gujarat: 1 Bigha = 16 Guntha = 17,424 sq ft (1 Acre = 2.5 Bigha)
+            </div>
+          </div>
+          <select class="form-control" id="land-state-select" style="max-width:320px; font-weight:600;">
+            <option value="gujarat" selected>Gujarat / Saurashtra (16 Guntha = 17,424 sq ft)</option>
+            <option value="rajasthan_up_pucca">Rajasthan &amp; UP Pucca Bigha (27,225 sq ft = 20 Biswa)</option>
+            <option value="up_mp_kaccha">UP &amp; MP Kaccha Bigha (9,075 sq ft = 6.66 Biswa)</option>
+            <option value="punjab_haryana">Punjab &amp; Haryana (9,075 sq ft = 4 Kanals)</option>
+            <option value="bengal_bihar">Bihar, Bengal &amp; Assam (14,400 sq ft = 20 Katha)</option>
+            <option value="mp_standard">Madhya Pradesh Standard (12,000 sq ft)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 1: LAND CONVERTER -->
+      <div id="section-land-converter">
+        <div class="workspace-grid">
+          <div class="workspace-col">
+            <div class="form-group">
+              <label class="form-label">Enter Area Value (रकबा दर्ज करें)</label>
+              <input type="number" class="form-control" id="conv-input-val" value="1" min="0" step="any" style="font-size:1.25rem; font-weight:700;">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Input Unit (दी गई इकाई)</label>
+              <select class="form-control" id="conv-input-unit" style="font-size:1rem; font-weight:600;">
+                <option value="bigha" selected>Bigha (बीघा)</option>
+                <option value="acre">Acre (एकड़)</option>
+                <option value="hectare">Hectare (हेक्टेयर)</option>
+                <option value="guntha">Guntha / Gunta (गुंठा)</option>
+                <option value="biswa">Biswa / Katha (बिस्वा / कट्ठा)</option>
+                <option value="sqft">Square Feet (वर्ग फुट - Sq Ft)</option>
+                <option value="gaj">Square Yards / Gaj (वर्ग गज)</option>
+                <option value="sqm">Square Meters (वर्ग मीटर - Sq M)</option>
+              </select>
+            </div>
+
+            <div style="background:var(--bg-surface-alt); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-top:1.5rem;">
+              <h4 style="font-size:0.875rem; font-weight:700; margin-bottom:0.5rem; color:var(--text-main);">
+                💡 Quick Land Reference (मुख्य माप)
+              </h4>
+              <ul style="font-size:0.8125rem; color:var(--text-muted); line-height:1.6; margin:0; padding-left:1.25rem;">
+                <li><strong>1 Acre</strong> = 43,560 sq ft = 4,840 Gaj = 40 Guntha = 0.4047 Hectare</li>
+                <li><strong>1 Hectare</strong> = 10,000 sq meters = 2.471 Acres = 1,07,639 sq ft</li>
+                <li><strong>1 Guntha</strong> = 1,089 sq ft (33 ft × 33 ft) = 121 sq yards (Gaj)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="workspace-col">
+            <div class="result-box">
+              <div class="result-header">
+                <span class="result-title">Equivalent Area in All Units (बराबर माप)</span>
+                <span class="badge badge-primary">Instant</span>
+              </div>
+
+              <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:1rem;">
+                <div class="stat-card" style="background:rgba(37, 99, 235, 0.05); border:1px solid rgba(37, 99, 235, 0.2);">
+                  <div class="stat-value" id="res-bigha" style="font-size:1.35rem; color:var(--primary);">1.00</div>
+                  <div class="stat-label" style="font-weight:700;">Bigha (बीघा)</div>
+                </div>
+                <div class="stat-card" style="background:rgba(16, 185, 129, 0.05); border:1px solid rgba(16, 185, 129, 0.2);">
+                  <div class="stat-value" id="res-acre" style="font-size:1.35rem; color:#10b981;">0.40</div>
+                  <div class="stat-label" style="font-weight:700;">Acre (एकड़)</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="res-hectare" style="font-size:1.25rem;">0.1619</div>
+                  <div class="stat-label">Hectare (हेक्टेयर)</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="res-guntha" style="font-size:1.25rem;">16.00</div>
+                  <div class="stat-label">Guntha (गुंठा)</div>
+                </div>
+              </div>
+
+              <table class="calc-table">
+                <tr>
+                  <td>Biswa / Katha (बिस्वा / कट्ठा):</td>
+                  <td style="text-align:right; font-weight:700;" id="res-biswa">20.00 Biswa</td>
+                </tr>
+                <tr>
+                  <td>Square Feet (वर्ग फुट):</td>
+                  <td style="text-align:right; font-weight:700;" id="res-sqft">17,424 sq ft</td>
+                </tr>
+                <tr>
+                  <td>Square Yards / Gaj (वर्ग गज):</td>
+                  <td style="text-align:right; font-weight:700;" id="res-gaj">1,936 Gaj</td>
+                </tr>
+                <tr>
+                  <td>Square Meters (वर्ग मीटर):</td>
+                  <td style="text-align:right; font-weight:700;" id="res-sqm">1,618.7 sq m</td>
+                </tr>
+              </table>
+
+              <button type="button" class="btn btn-secondary" id="btn-copy-land-res" style="width:100%; margin-top:1rem;">
+                📋 Copy All Measurements
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FIELD SHAPE CALCULATOR -->
+      <div id="section-land-shape" style="display:none;">
+        <div class="workspace-grid">
+          <div class="workspace-col">
+            <div class="form-group">
+              <label class="form-label">Field Shape (खेत का आकार)</label>
+              <select class="form-control" id="shape-select">
+                <option value="rect" selected>Rectangle / आयताकार (4 Sides - Equal opposite)</option>
+                <option value="quad">Irregular 4 Sides / चारों भुजाएं अलग (पटवारी औसत विधि)</option>
+                <option value="triangle">Triangle / तिकोना खेत (3 Sides - Heron's Formula)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Input Measurement Unit (नाप की इकाई)</label>
+              <select class="form-control" id="shape-unit">
+                <option value="feet" selected>Feet (फुट)</option>
+                <option value="gaj">Gaj / Yards (गज)</option>
+                <option value="meters">Meters (मीटर)</option>
+                <option value="kadi">Kadi / Chains (कड़ी - 1 Kadi = 0.66 ft)</option>
+              </select>
+            </div>
+
+            <!-- Shape Inputs: Rect -->
+            <div id="shape-inputs-rect">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Length (लंबाई)</label>
+                  <input type="number" class="form-control" id="rect-len" value="165" min="0" step="any">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Width (चौड़ाई)</label>
+                  <input type="number" class="form-control" id="rect-wid" value="105.6" min="0" step="any">
+                </div>
+              </div>
+            </div>
+
+            <!-- Shape Inputs: Irregular 4 Sides -->
+            <div id="shape-inputs-quad" style="display:none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">North Side (उत्तर भुजा / L1)</label>
+                  <input type="number" class="form-control" id="quad-s1" value="160" min="0" step="any">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">South Side (दक्षिण भुजा / L2)</label>
+                  <input type="number" class="form-control" id="quad-s2" value="170" min="0" step="any">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">East Side (पूरब भुजा / W1)</label>
+                  <input type="number" class="form-control" id="quad-s3" value="100" min="0" step="any">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">West Side (पश्चिम भुजा / W2)</label>
+                  <input type="number" class="form-control" id="quad-s4" value="110" min="0" step="any">
+                </div>
+              </div>
+              <div class="form-hint">
+                Patwari formula: Average Length × Average Width = ((L1+L2)/2) × ((W1+W2)/2)
+              </div>
+            </div>
+
+            <!-- Shape Inputs: Triangle -->
+            <div id="shape-inputs-tri" style="display:none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Side A (भुजा 1)</label>
+                  <input type="number" class="form-control" id="tri-a" value="150" min="0" step="any">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Side B (भुजा 2)</label>
+                  <input type="number" class="form-control" id="tri-b" value="180" min="0" step="any">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Side C (भुजा 3)</label>
+                  <input type="number" class="form-control" id="tri-c" value="200" min="0" step="any">
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-calc-shape" style="width:100%; margin-top:1rem;">
+              Calculate Field Area (रकबा निकालें)
+            </button>
+          </div>
+
+          <div class="workspace-col">
+            <div class="result-box">
+              <div class="result-header">
+                <span class="result-title">Field Area Result (खेत का कुल क्षेत्रफल)</span>
+                <span class="badge badge-primary" id="shape-badge">Rectangle</span>
+              </div>
+
+              <div style="text-align:center; margin-bottom:1.5rem;">
+                <div class="stat-label">Total Land in Bigha (कुल बीघा)</div>
+                <div class="result-value-big" id="res-shape-bigha" style="color:var(--primary);">1.00 Bigha</div>
+                <div style="font-size:0.875rem; color:var(--text-muted); margin-top:0.25rem;" id="res-shape-acre">
+                  = 0.40 Acre
+                </div>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-value" id="res-shape-sqft" style="font-size:1.25rem;">17,424</div>
+                  <div class="stat-label">Square Feet (वर्ग फुट)</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="res-shape-gaj" style="font-size:1.25rem;">1,936</div>
+                  <div class="stat-label">Gaj (वर्ग गज)</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="res-shape-guntha" style="font-size:1.25rem;">16.0</div>
+                  <div class="stat-label">Guntha (गुंठा)</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="res-shape-hectare" style="font-size:1.25rem;">0.162</div>
+                  <div class="stat-label">Hectare (हेक्टेयर)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      // State Bigha configurations (sqft per bigha, biswa count)
+      const STATE_CONFIGS = {
+        gujarat: { sqft: 17424, guntha: 16, biswa: 20, desc: 'Gujarat: 1 Bigha = 16 Guntha = 17,424 sq ft (1 Acre = 2.5 Bigha)' },
+        rajasthan_up_pucca: { sqft: 27225, guntha: 25, biswa: 20, desc: 'Rajasthan & UP Pucca: 1 Bigha = 27,225 sq ft = 20 Biswa = 0.625 Acre' },
+        up_mp_kaccha: { sqft: 9075, guntha: 8.33, biswa: 6.66, desc: 'UP & MP Kaccha: 1 Bigha = 9,075 sq ft = 0.208 Acre (1 Pucca = 3 Kaccha)' },
+        punjab_haryana: { sqft: 9075, guntha: 8.33, biswa: 4, desc: 'Punjab & Haryana: 1 Bigha = 9,075 sq ft = 4 Kanals = 0.208 Acre' },
+        bengal_bihar: { sqft: 14400, guntha: 13.22, biswa: 20, desc: 'Bihar & Bengal: 1 Bigha = 14,400 sq ft = 20 Katha = 0.33 Acre' },
+        mp_standard: { sqft: 12000, guntha: 11.02, biswa: 20, desc: 'Madhya Pradesh Traditional: 1 Bigha = 12,000 sq ft' }
+      };
+
+      const tabConvBtn = document.getElementById('tab-btn-converter');
+      const tabShapeBtn = document.getElementById('tab-btn-shape');
+      const secConv = document.getElementById('section-land-converter');
+      const secShape = document.getElementById('section-land-shape');
+      const stateSelect = document.getElementById('land-state-select');
+      const stateDesc = document.getElementById('state-bigha-desc');
+
+      tabConvBtn.addEventListener('click', () => {
+        tabConvBtn.classList.add('btn-primary');
+        tabConvBtn.classList.remove('btn-secondary');
+        tabShapeBtn.classList.add('btn-secondary');
+        tabShapeBtn.classList.remove('btn-primary');
+        secConv.style.display = 'block';
+        secShape.style.display = 'none';
+        calcConverter();
+      });
+
+      tabShapeBtn.addEventListener('click', () => {
+        tabShapeBtn.classList.add('btn-primary');
+        tabShapeBtn.classList.remove('btn-secondary');
+        tabConvBtn.classList.add('btn-secondary');
+        tabConvBtn.classList.remove('btn-primary');
+        secShape.style.display = 'block';
+        secConv.style.display = 'none';
+        calcShape();
+      });
+
+      stateSelect.addEventListener('change', () => {
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+        stateDesc.textContent = conf.desc;
+        calcConverter();
+        calcShape();
+      });
+
+      // CONVERTER LOGIC
+      const convValInput = document.getElementById('conv-input-val');
+      const convUnitSelect = document.getElementById('conv-input-unit');
+
+      convValInput.addEventListener('input', calcConverter);
+      convUnitSelect.addEventListener('change', calcConverter);
+
+      function toSquareFeet(val, unit, stateConf) {
+        switch (unit) {
+          case 'sqft': return val;
+          case 'gaj': return val * 9;
+          case 'sqm': return val * 10.7639104;
+          case 'guntha': return val * 1089;
+          case 'acre': return val * 43560;
+          case 'hectare': return val * 107639.104;
+          case 'bigha': return val * stateConf.sqft;
+          case 'biswa': return val * (stateConf.sqft / stateConf.biswa);
+          default: return val;
+        }
+      }
+
+      function calcConverter() {
+        const val = parseFloat(convValInput.value) || 0;
+        const unit = convUnitSelect.value;
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+
+        const sqft = toSquareFeet(val, unit, conf);
+
+        const bigha = sqft / conf.sqft;
+        const acre = sqft / 43560;
+        const hectare = sqft / 107639.104;
+        const guntha = sqft / 1089;
+        const biswa = (sqft / conf.sqft) * conf.biswa;
+        const gaj = sqft / 9;
+        const sqm = sqft / 10.7639104;
+
+        document.getElementById('res-bigha').textContent = bigha.toFixed(3);
+        document.getElementById('res-acre').textContent = acre.toFixed(3);
+        document.getElementById('res-hectare').textContent = hectare.toFixed(4);
+        document.getElementById('res-guntha').textContent = guntha.toFixed(2);
+        document.getElementById('res-biswa').textContent = biswa.toFixed(2) + ' Biswa';
+        document.getElementById('res-sqft').textContent = Math.round(sqft).toLocaleString('en-IN') + ' sq ft';
+        document.getElementById('res-gaj').textContent = Math.round(gaj).toLocaleString('en-IN') + ' Gaj';
+        document.getElementById('res-sqm').textContent = sqm.toFixed(1) + ' sq m';
+      }
+
+      document.getElementById('btn-copy-land-res').addEventListener('click', () => {
+        const b = document.getElementById('res-bigha').textContent;
+        const a = document.getElementById('res-acre').textContent;
+        const g = document.getElementById('res-guntha').textContent;
+        const sf = document.getElementById('res-sqft').textContent;
+        const text = '🌾 Land Area Conversion:\\n' +
+          '• Bigha: ' + b + '\\n' +
+          '• Acre: ' + a + '\\n' +
+          '• Guntha: ' + g + '\\n' +
+          '• Sq Ft: ' + sf + '\\n' +
+          'SmartHub Land Calculator';
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Measurements copied to clipboard!', 'success');
+        });
+      });
+
+      // SHAPE LOGIC
+      const shapeSelect = document.getElementById('shape-select');
+      const shapeUnit = document.getElementById('shape-unit');
+      const shapeRect = document.getElementById('shape-inputs-rect');
+      const shapeQuad = document.getElementById('shape-inputs-quad');
+      const shapeTri = document.getElementById('shape-inputs-tri');
+      const shapeBadge = document.getElementById('shape-badge');
+
+      shapeSelect.addEventListener('change', () => {
+        shapeRect.style.display = 'none';
+        shapeQuad.style.display = 'none';
+        shapeTri.style.display = 'none';
+
+        if (shapeSelect.value === 'rect') {
+          shapeRect.style.display = 'block';
+          shapeBadge.textContent = 'Rectangle';
+        } else if (shapeSelect.value === 'quad') {
+          shapeQuad.style.display = 'block';
+          shapeBadge.textContent = 'Irregular 4 Sides';
+        } else {
+          shapeTri.style.display = 'block';
+          shapeBadge.textContent = 'Triangle';
+        }
+        calcShape();
+      });
+
+      shapeUnit.addEventListener('change', calcShape);
+      ['rect-len', 'rect-wid', 'quad-s1', 'quad-s2', 'quad-s3', 'quad-s4', 'tri-a', 'tri-b', 'tri-c'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', calcShape);
+      });
+      document.getElementById('btn-calc-shape').addEventListener('click', calcShape);
+
+      function unitToFeet(v, u) {
+        if (u === 'feet') return v;
+        if (u === 'gaj') return v * 3;
+        if (u === 'meters') return v * 3.28084;
+        if (u === 'kadi') return v * 0.66;
+        return v;
+      }
+
+      function calcShape() {
+        const u = shapeUnit.value;
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+        let sqft = 0;
+
+        if (shapeSelect.value === 'rect') {
+          const l = unitToFeet(parseFloat(document.getElementById('rect-len').value) || 0, u);
+          const w = unitToFeet(parseFloat(document.getElementById('rect-wid').value) || 0, u);
+          sqft = l * w;
+        } else if (shapeSelect.value === 'quad') {
+          const s1 = unitToFeet(parseFloat(document.getElementById('quad-s1').value) || 0, u);
+          const s2 = unitToFeet(parseFloat(document.getElementById('quad-s2').value) || 0, u);
+          const s3 = unitToFeet(parseFloat(document.getElementById('quad-s3').value) || 0, u);
+          const s4 = unitToFeet(parseFloat(document.getElementById('quad-s4').value) || 0, u);
+          const avgL = (s1 + s2) / 2;
+          const avgW = (s3 + s4) / 2;
+          sqft = avgL * avgW;
+        } else if (shapeSelect.value === 'tri') {
+          const a = unitToFeet(parseFloat(document.getElementById('tri-a').value) || 0, u);
+          const b = unitToFeet(parseFloat(document.getElementById('tri-b').value) || 0, u);
+          const c = unitToFeet(parseFloat(document.getElementById('tri-c').value) || 0, u);
+          const s = (a + b + c) / 2;
+          const areaSq = s * (s - a) * (s - b) * (s - c);
+          sqft = areaSq > 0 ? Math.sqrt(areaSq) : 0;
+        }
+
+        const bigha = sqft / conf.sqft;
+        const acre = sqft / 43560;
+        const gaj = sqft / 9;
+        const guntha = sqft / 1089;
+        const hectare = sqft / 107639.104;
+
+        document.getElementById('res-shape-bigha').textContent = bigha.toFixed(3) + ' Bigha';
+        document.getElementById('res-shape-acre').textContent = '= ' + acre.toFixed(3) + ' Acre';
+        document.getElementById('res-shape-sqft').textContent = Math.round(sqft).toLocaleString('en-IN');
+        document.getElementById('res-shape-gaj').textContent = Math.round(gaj).toLocaleString('en-IN');
+        document.getElementById('res-shape-guntha').textContent = guntha.toFixed(2);
+        document.getElementById('res-shape-hectare').textContent = hectare.toFixed(4);
+      }
+
+      calcConverter();
+    `
+  },
+
+  // 3. Crop Yield & Profit Calculator
+  "crop-profit-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Select Crop (फसल चुनें)</label>
+              <select class="form-control" id="cp-crop-select">
+                <option value="wheat" selected>Wheat (गेहूं)</option>
+                <option value="paddy">Paddy / Rice (धान / चावल)</option>
+                <option value="cotton">Cotton (कपास / नरमा)</option>
+                <option value="mustard">Mustard (सरसों / राई)</option>
+                <option value="soybean">Soybean (सोयाबीन)</option>
+                <option value="maize">Maize (मक्का)</option>
+                <option value="potato">Potato (आलू)</option>
+                <option value="onion">Onion (प्याज)</option>
+                <option value="sugarcane">Sugarcane (गन्ना)</option>
+                <option value="groundnut">Groundnut (मूंगफली)</option>
+                <option value="gram">Gram / Chana (चना)</option>
+                <option value="custom">Other / Custom Crop (अन्य)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total Land Area (रकबा)</label>
+              <div style="display:flex; gap:0.5rem;">
+                <input type="number" class="form-control" id="cp-land-val" value="5" min="0.1" step="0.5" style="flex:1;">
+                <select class="form-control" id="cp-land-unit" style="width:110px;">
+                  <option value="bigha" selected>Bigha</option>
+                  <option value="acre">Acre</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Harvest Production (कुल पैदावार - Quintals/क्विंटल)</label>
+              <input type="number" class="form-control" id="cp-yield-quintals" value="75" min="0" step="1">
+              <div class="form-hint" id="cp-yield-hint">~15 Quintals / unit</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mandi Bhav / Rate (भाव - ₹ / Quintal)</label>
+              <input type="number" class="form-control" id="cp-mandi-rate" value="2300" min="0" step="25">
+              <div class="form-hint">MSP or expected market price</div>
+            </div>
+          </div>
+
+          <!-- Expenses Group -->
+          <div style="background:var(--bg-surface-alt); padding:1rem; border-radius:var(--radius-lg); border:1px solid var(--border-color); margin-bottom:1.5rem;">
+            <h4 style="font-size:0.9375rem; font-weight:700; margin-bottom:1rem; color:var(--text-main); display:flex; justify-content:space-between;">
+              <span>🌾 Total Cultivation Costs (कुल खर्चे - ₹)</span>
+              <span id="cp-expense-total-badge" style="color:#ef4444; font-weight:700;">₹42,000</span>
+            </h4>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Seeds (बीज):</label>
+                <input type="number" class="form-control cp-cost-input" id="cp-cost-seeds" value="5000" min="0" step="100">
+              </div>
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Fertilizer / Khad (खाद):</label>
+                <input type="number" class="form-control cp-cost-input" id="cp-cost-fertilizer" value="8000" min="0" step="100">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Tractor &amp; Ploughing (जुताई):</label>
+                <input type="number" class="form-control cp-cost-input" id="cp-cost-tractor" value="10000" min="0" step="100">
+              </div>
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Pesticides / Spray (दवाई):</label>
+                <input type="number" class="form-control cp-cost-input" id="cp-cost-spray" value="4000" min="0" step="100">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Irrigation / Water (सिंचाई):</label>
+                <input type="number" class="form-control cp-cost-input" id="cp-cost-water" value="5000" min="0" step="100">
+              </div>
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Harvesting &amp; Labor (कटाई व मजदूरी):</label>
+                <input type="number" class="form-control cp-cost-input" id="cp-cost-labor" value="10000" min="0" step="100">
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-calc-crop" style="width:100%;">
+            Calculate Crop Profit (शुद्ध मुनाफा निकालें)
+          </button>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box">
+            <div class="result-header">
+              <span class="result-title">Crop Financial Summary</span>
+              <span class="badge badge-success" id="cp-badge-status">Profitable</span>
+            </div>
+
+            <div style="text-align:center; margin-bottom:1.25rem;">
+              <div class="stat-label">Net Profit (शुद्ध बचत / मुनाफा)</div>
+              <div class="result-value-big" id="cp-net-profit" style="color:#10b981;">₹1,30,500</div>
+              <div style="font-size:0.875rem; color:var(--text-muted); margin-top:0.25rem;" id="cp-profit-per-unit">
+                ₹26,100 per Bigha
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value" id="cp-gross-income" style="font-size:1.25rem; color:var(--primary);">₹1,72,500</div>
+                <div class="stat-label">Gross Revenue (कुल आमदनी)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="cp-total-expense" style="font-size:1.25rem; color:#ef4444;">₹42,000</div>
+                <div class="stat-label">Total Expense (लागत)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="cp-roi" style="font-size:1.25rem; color:#10b981;">310%</div>
+                <div class="stat-label">Return on Cost (ROI)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="cp-cost-per-qtl" style="font-size:1.25rem;">₹560</div>
+                <div class="stat-label">Cost per Quintal</div>
+              </div>
+            </div>
+
+            <div style="margin-top:1.25rem;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8125rem; margin-bottom:0.35rem;">
+                <span>Revenue Breakdown</span>
+                <span id="cp-profit-margin-percent">75.6% Profit Margin</span>
+              </div>
+              <div style="height:10px; background:#ef4444; border-radius:5px; overflow:hidden; display:flex;">
+                <div id="bar-profit" style="width:75.6%; background:#10b981;"></div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="btn-share-crop" style="width:100%; margin-top:1.25rem;">
+              📤 Share / Copy Crop Report
+            </button>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      const cropPresets = {
+        wheat: { rate: 2350, yieldPerBigha: 15, seeds: 1000, fert: 1600, trac: 2000, spray: 800, water: 1000, labor: 2000 },
+        paddy: { rate: 2200, yieldPerBigha: 20, seeds: 1200, fert: 2000, trac: 2200, spray: 1000, water: 1800, labor: 2500 },
+        cotton: { rate: 7000, yieldPerBigha: 6, seeds: 1500, fert: 2200, trac: 2000, spray: 2500, water: 1200, labor: 3500 },
+        mustard: { rate: 5650, yieldPerBigha: 7, seeds: 600, fert: 1200, trac: 1800, spray: 600, water: 800, labor: 1500 },
+        soybean: { rate: 4600, yieldPerBigha: 8, seeds: 1800, fert: 1500, trac: 1800, spray: 1200, water: 600, labor: 1800 },
+        maize: { rate: 2100, yieldPerBigha: 18, seeds: 1200, fert: 1800, trac: 1800, spray: 800, water: 1000, labor: 2000 },
+        potato: { rate: 1200, yieldPerBigha: 80, seeds: 8000, fert: 4000, trac: 2500, spray: 2000, water: 1500, labor: 5000 },
+        onion: { rate: 1800, yieldPerBigha: 50, seeds: 4000, fert: 3000, trac: 2200, spray: 1800, water: 1600, labor: 4500 },
+        sugarcane: { rate: 360, yieldPerBigha: 300, seeds: 4000, fert: 3500, trac: 2500, spray: 1000, water: 3000, labor: 5000 },
+        groundnut: { rate: 6500, yieldPerBigha: 8, seeds: 3500, fert: 1800, trac: 2000, spray: 1200, water: 1000, labor: 2200 },
+        gram: { rate: 5400, yieldPerBigha: 6, seeds: 1200, fert: 1000, trac: 1600, spray: 800, water: 600, labor: 1400 }
+      };
+
+      const cropSelect = document.getElementById('cp-crop-select');
+      const landVal = document.getElementById('cp-land-val');
+      const landUnit = document.getElementById('cp-land-unit');
+      const yieldInput = document.getElementById('cp-yield-quintals');
+      const mandiRate = document.getElementById('cp-mandi-rate');
+
+      cropSelect.addEventListener('change', () => {
+        const crop = cropSelect.value;
+        if (cropPresets[crop]) {
+          const p = cropPresets[crop];
+          const area = parseFloat(landVal.value) || 1;
+          mandiRate.value = p.rate;
+          yieldInput.value = Math.round(p.yieldPerBigha * area);
+          document.getElementById('cp-cost-seeds').value = Math.round(p.seeds * area);
+          document.getElementById('cp-cost-fertilizer').value = Math.round(p.fert * area);
+          document.getElementById('cp-cost-tractor').value = Math.round(p.trac * area);
+          document.getElementById('cp-cost-spray').value = Math.round(p.spray * area);
+          document.getElementById('cp-cost-water').value = Math.round(p.water * area);
+          document.getElementById('cp-cost-labor').value = Math.round(p.labor * area);
+        }
+        calcCrop();
+      });
+
+      [landVal, landUnit, yieldInput, mandiRate].forEach(el => {
+        el.addEventListener('input', calcCrop);
+      });
+
+      document.querySelectorAll('.cp-cost-input').forEach(el => {
+        el.addEventListener('input', calcCrop);
+      });
+
+      document.getElementById('btn-calc-crop').addEventListener('click', calcCrop);
+
+      function calcCrop() {
+        const area = parseFloat(landVal.value) || 1;
+        const unit = landUnit.value;
+        const totalYield = parseFloat(yieldInput.value) || 0;
+        const rate = parseFloat(mandiRate.value) || 0;
+
+        const grossRevenue = Math.round(totalYield * rate);
+
+        let totalExpense = 0;
+        document.querySelectorAll('.cp-cost-input').forEach(el => {
+          totalExpense += parseFloat(el.value) || 0;
+        });
+
+        const netProfit = grossRevenue - totalExpense;
+        const profitPerArea = Math.round(netProfit / (area || 1));
+        const roi = totalExpense > 0 ? Math.round((netProfit / totalExpense) * 100) : 0;
+        const costPerQtl = totalYield > 0 ? Math.round(totalExpense / totalYield) : 0;
+        const marginPct = grossRevenue > 0 ? Math.max(0, Math.min(100, Math.round((netProfit / grossRevenue) * 100))) : 0;
+
+        document.getElementById('cp-expense-total-badge').textContent = '₹' + totalExpense.toLocaleString('en-IN');
+        document.getElementById('cp-net-profit').textContent = (netProfit >= 0 ? '₹' : '-₹') + Math.abs(netProfit).toLocaleString('en-IN');
+        document.getElementById('cp-net-profit').style.color = netProfit >= 0 ? '#10b981' : '#ef4444';
+        document.getElementById('cp-profit-per-unit').textContent = (netProfit >= 0 ? '₹' : '-₹') + Math.abs(profitPerArea).toLocaleString('en-IN') + ' per ' + unit;
+
+        document.getElementById('cp-gross-income').textContent = '₹' + grossRevenue.toLocaleString('en-IN');
+        document.getElementById('cp-total-expense').textContent = '₹' + totalExpense.toLocaleString('en-IN');
+        document.getElementById('cp-roi').textContent = roi + '%';
+        document.getElementById('cp-cost-per-qtl').textContent = '₹' + costPerQtl + ' / Qtl';
+
+        const badge = document.getElementById('cp-badge-status');
+        if (netProfit >= 0) {
+          badge.textContent = 'Profitable (फायदेमंद)';
+          badge.className = 'badge badge-success';
+        } else {
+          badge.textContent = 'Loss (घाटा)';
+          badge.className = 'badge badge-danger';
+        }
+
+        document.getElementById('cp-profit-margin-percent').textContent = marginPct + '% Net Margin';
+        document.getElementById('bar-profit').style.width = marginPct + '%';
+      }
+
+      document.getElementById('btn-share-crop').addEventListener('click', () => {
+        const crop = cropSelect.options[cropSelect.selectedIndex].text;
+        const area = landVal.value + ' ' + landUnit.value;
+        const gross = document.getElementById('cp-gross-income').textContent;
+        const exp = document.getElementById('cp-total-expense').textContent;
+        const net = document.getElementById('cp-net-profit').textContent;
+
+        const text = '🌾 *फसल मुनाफा रिपोर्ट (Crop Profit Report)*\\n' +
+          '• फसल: ' + crop + '\\n' +
+          '• रकबा: ' + area + '\\n' +
+          '• कुल आमदनी: ' + gross + '\\n' +
+          '• कुल लागत (खर्चा): ' + exp + '\\n' +
+          '• शुद्ध बचत (मुनाफा): ' + net + '\\n' +
+          'SmartHub Kisan Calculator';
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Crop profit report copied to clipboard!', 'success');
+        });
+      });
+
+      calcCrop();
+    `
+  },
+
+  // 4. Fertilizer & NPK Dosage Calculator
+  "fertilizer-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Select Crop (फसल)</label>
+              <select class="form-control" id="fert-crop">
+                <option value="wheat" selected>Wheat / गेहूं (NPK: 120-60-40 kg/ha)</option>
+                <option value="paddy">Paddy / धान (NPK: 100-50-50 kg/ha)</option>
+                <option value="maize">Maize / मक्का (NPK: 120-60-40 kg/ha)</option>
+                <option value="mustard">Mustard / सरसों (NPK: 80-40-40 kg/ha)</option>
+                <option value="cotton">Cotton / कपास (NPK: 120-60-60 kg/ha)</option>
+                <option value="potato">Potato / आलू (NPK: 150-100-100 kg/ha)</option>
+                <option value="sugarcane">Sugarcane / गन्ना (NPK: 250-100-120 kg/ha)</option>
+                <option value="soybean">Soybean / सोयाबीन (NPK: 30-60-40 kg/ha)</option>
+                <option value="custom">Custom N-P-K Dose (अपनी मर्जी से)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Land Size (रकबा)</label>
+              <div style="display:flex; gap:0.5rem;">
+                <input type="number" class="form-control" id="fert-area" value="5" min="0.5" step="0.5" style="flex:1;">
+                <select class="form-control" id="fert-unit" style="width:110px;">
+                  <option value="bigha" selected>Bigha</option>
+                  <option value="acre">Acre</option>
+                  <option value="hectare">Hectare</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- NPK Target Requirement -->
+          <div style="background:var(--bg-surface-alt); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:1.5rem;">
+            <div style="font-size:0.875rem; font-weight:700; color:var(--text-main); margin-bottom:0.75rem;">
+              Nutrient Target (अनुशंसित N-P-K मात्रा - kg प्रति एकड़/हेक्टेयर):
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:0.8125rem;">Nitrogen (N) kg</label>
+                <input type="number" class="form-control" id="dose-n" value="50" min="0" step="5">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:0.8125rem;">Phosphorus (P) kg</label>
+                <input type="number" class="form-control" id="dose-p" value="25" min="0" step="5">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:0.8125rem;">Potash (K) kg</label>
+                <input type="number" class="form-control" id="dose-k" value="16" min="0" step="5">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fertilizer Combination Option (खाद का कॉम्बिनेशन)</label>
+            <select class="form-control" id="fert-combo">
+              <option value="dap_urea_mop" selected>Option 1: DAP + Urea + MOP (पॉपुलर कॉम्बिनेशन)</option>
+              <option value="ssp_urea_mop">Option 2: Single Super Phosphate (SSP) + Urea + MOP</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-calc-fert" style="width:100%;">
+            Calculate Fertilizer Bags (खाद के कट्टे निकालें)
+          </button>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box">
+            <div class="result-header">
+              <span class="result-title">Fertilizer Bags Required (आवश्यक खाद)</span>
+              <span class="badge badge-primary">Accurate</span>
+            </div>
+
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:1.25rem;">
+              <div class="stat-card" style="border-top:3px solid #2563eb;">
+                <div class="stat-value" id="bags-urea" style="font-size:1.5rem; color:#2563eb;">4.2</div>
+                <div class="stat-label" style="font-weight:700;">Urea (यूरिया)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;" id="kg-urea">190 kg (45kg bag)</div>
+              </div>
+              <div class="stat-card" style="border-top:3px solid #10b981;">
+                <div class="stat-value" id="bags-dap" style="font-size:1.5rem; color:#10b981;">2.7</div>
+                <div class="stat-label" style="font-weight:700;" id="label-phos-source">DAP (डीएपी)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;" id="kg-dap">136 kg (50kg bag)</div>
+              </div>
+              <div class="stat-card" style="border-top:3px solid #f59e0b;">
+                <div class="stat-value" id="bags-mop" style="font-size:1.5rem; color:#f59e0b;">1.3</div>
+                <div class="stat-label" style="font-weight:700;">MOP (पोटाश)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;" id="kg-mop">67 kg (50kg bag)</div>
+              </div>
+            </div>
+
+            <div style="background:var(--bg-surface-alt); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span style="font-weight:700; color:var(--text-main);">Estimated Government Subsidized Cost:</span>
+                <span style="font-size:1.25rem; font-weight:800; color:var(--primary);" id="fert-total-cost">₹5,950</span>
+              </div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">
+                Rates: Urea ~₹266.5/bag (45kg), DAP ~₹1,350/bag (50kg), MOP ~₹1,700/bag (50kg), SSP ~₹500/bag (50kg).
+              </div>
+            </div>
+
+            <!-- Application Guide -->
+            <div style="background:rgba(37, 99, 235, 0.05); padding:1rem; border-radius:var(--radius-md); border:1px solid rgba(37, 99, 235, 0.2);">
+              <h4 style="font-size:0.875rem; font-weight:700; color:var(--text-main); margin-bottom:0.5rem;">
+                🌱 Split Application Guide (खाद देने का सही समय)
+              </h4>
+              <ul style="font-size:0.8125rem; color:var(--text-muted); line-height:1.6; margin:0; padding-left:1.25rem;">
+                <li><strong>बुवाई के समय (Basal Dose):</strong> पूरा DAP/SSP और पूरा Potash + 1/3 यूरिया खेत की अंतिम जुताई या बुवाई पर दें।</li>
+                <li><strong>पहली सिंचाई (1st Top Dressing):</strong> 1/3 यूरिया पहली सिंचाई (21-25 दिन) पर दें।</li>
+                <li><strong>दूसरी सिंचाई (2nd Top Dressing):</strong> बाकी बचा 1/3 यूरिया बालियां/फूल आने से पहले दें।</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      const fertCrops = {
+        wheat: { n: 50, p: 25, k: 16 },
+        paddy: { n: 40, p: 20, k: 20 },
+        maize: { n: 48, p: 24, k: 16 },
+        mustard: { n: 32, p: 16, k: 16 },
+        cotton: { n: 48, p: 24, k: 24 },
+        potato: { n: 60, p: 40, k: 40 },
+        sugarcane: { n: 100, p: 40, k: 48 },
+        soybean: { n: 12, p: 24, k: 16 }
+      };
+
+      const cropSel = document.getElementById('fert-crop');
+      const areaInput = document.getElementById('fert-area');
+      const unitSel = document.getElementById('fert-unit');
+      const doseN = document.getElementById('dose-n');
+      const doseP = document.getElementById('dose-p');
+      const doseK = document.getElementById('dose-k');
+      const comboSel = document.getElementById('fert-combo');
+
+      cropSel.addEventListener('change', () => {
+        const c = cropSel.value;
+        if (fertCrops[c]) {
+          doseN.value = fertCrops[c].n;
+          doseP.value = fertCrops[c].p;
+          doseK.value = fertCrops[c].k;
+        }
+        calcFert();
+      });
+
+      [areaInput, unitSel, doseN, doseP, doseK, comboSel].forEach(el => {
+        el.addEventListener('input', calcFert);
+        el.addEventListener('change', calcFert);
+      });
+
+      document.getElementById('btn-calc-fert').addEventListener('click', calcFert);
+
+      function calcFert() {
+        const area = parseFloat(areaInput.value) || 1;
+        const unit = unitSel.value;
+
+        // Normalize factor to Acre
+        let factor = 1;
+        if (unit === 'bigha') factor = 0.4;
+        else if (unit === 'hectare') factor = 2.471;
+
+        const totalAreaInAcres = area * factor;
+
+        const reqN = (parseFloat(doseN.value) || 0) * totalAreaInAcres;
+        const reqP = (parseFloat(doseP.value) || 0) * totalAreaInAcres;
+        const reqK = (parseFloat(doseK.value) || 0) * totalAreaInAcres;
+
+        const isDap = comboSel.value === 'dap_urea_mop';
+        let phosBags = 0, phosKg = 0, nSuppliedByPhos = 0, phosCost = 0;
+        let ureaBags = 0, ureaKg = 0, ureaCost = 0;
+        let mopBags = 0, mopKg = 0, mopCost = 0;
+
+        if (isDap) {
+          // DAP: 46% P2O5, 18% N
+          phosKg = reqP / 0.46;
+          phosBags = phosKg / 50;
+          nSuppliedByPhos = phosKg * 0.18;
+          phosCost = Math.round(phosBags * 1350);
+          document.getElementById('label-phos-source').textContent = 'DAP (डीएपी)';
+          document.getElementById('kg-dap').textContent = Math.round(phosKg) + ' kg (50kg bag)';
+        } else {
+          // SSP: 16% P2O5
+          phosKg = reqP / 0.16;
+          phosBags = phosKg / 50;
+          nSuppliedByPhos = 0;
+          phosCost = Math.round(phosBags * 500);
+          document.getElementById('label-phos-source').textContent = 'SSP (सिंगल सुपर फॉस्फेट)';
+          document.getElementById('kg-dap').textContent = Math.round(phosKg) + ' kg (50kg bag)';
+        }
+
+        // Remaining N from Urea (46% N)
+        const remainingN = Math.max(0, reqN - nSuppliedByPhos);
+        ureaKg = remainingN / 0.46;
+        ureaBags = ureaKg / 45;
+        ureaCost = Math.round(ureaBags * 266.5);
+
+        // MOP: 60% K2O
+        mopKg = reqK / 0.60;
+        mopBags = mopKg / 50;
+        mopCost = Math.round(mopBags * 1700);
+
+        const totalCost = ureaCost + phosCost + mopCost;
+
+        document.getElementById('bags-urea').textContent = ureaBags.toFixed(1);
+        document.getElementById('kg-urea').textContent = Math.round(ureaKg) + ' kg (' + Math.ceil(ureaBags) + ' bags of 45kg)';
+
+        document.getElementById('bags-dap').textContent = phosBags.toFixed(1);
+        document.getElementById('kg-dap').textContent = Math.round(phosKg) + ' kg (' + Math.ceil(phosBags) + ' bags of 50kg)';
+
+        document.getElementById('bags-mop').textContent = mopBags.toFixed(1);
+        document.getElementById('kg-mop').textContent = Math.round(mopKg) + ' kg (' + Math.ceil(mopBags) + ' bags of 50kg)';
+
+        document.getElementById('fert-total-cost').textContent = '₹' + totalCost.toLocaleString('en-IN');
+      }
+
+      calcFert();
+    `
+  },
+
+  // 5. Tubewell & Irrigation Calculator
+  "irrigation-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Land Size to Irrigate (रकबा)</label>
+              <input type="number" class="form-control" id="irrig-area" value="5" min="0.1" step="0.5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Area Unit (इकाई)</label>
+              <select class="form-control" id="irrig-unit">
+                <option value="bigha" selected>Bigha (बीघा - 17,424 sq ft)</option>
+                <option value="acre">Acre (एकड़ - 43,560 sq ft)</option>
+                <option value="hectare">Hectare (हेक्टेयर)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Irrigation Depth (सिंचाई का पानी / गहराई)</label>
+              <select class="form-control" id="irrig-depth">
+                <option value="1">Light Watering (1 inch / 25 mm - हल्की सिंचाई)</option>
+                <option value="2" selected>Standard Watering (2 inches / 50 mm - मध्यम)</option>
+                <option value="3">Heavy Watering (3 inches / 75 mm - पहली भारी सिंचाई)</option>
+                <option value="0.75">Drip / Micro Irrigation (0.75 inch)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Irrigation Method (तरीका)</label>
+              <select class="form-control" id="irrig-method">
+                <option value="flood" selected>Flood / खुली क्यारी सिंचाई (60% Efficiency)</option>
+                <option value="sprinkler">Sprinkler / फव्वारा सिंचाई (80% Efficiency)</option>
+                <option value="drip">Drip / ड्रिप टपक सिंचाई (95% Efficiency)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pump Specifications -->
+          <div style="background:var(--bg-surface-alt); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:1.5rem;">
+            <div style="font-size:0.875rem; font-weight:700; color:var(--text-main); margin-bottom:0.75rem;">
+              💧 Tubewell / Pump Specs (मोटर या इंजन की क्षमता):
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Motor Capacity (HP / अश्वशक्ति)</label>
+                <select class="form-control" id="pump-hp">
+                  <option value="3">3 HP (Approx 350 Liters/min)</option>
+                  <option value="5">5 HP (Approx 600 Liters/min)</option>
+                  <option value="7.5" selected>7.5 HP (Approx 900 Liters/min)</option>
+                  <option value="10">10 HP (Approx 1250 Liters/min)</option>
+                  <option value="15">15 HP (Approx 1800 Liters/min)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8125rem;">Power Source (बिजली / डीज़ल)</label>
+                <select class="form-control" id="power-source">
+                  <option value="electric" selected>Electric Motor (बिजली मोटर / सोलर)</option>
+                  <option value="diesel">Diesel Engine (डीज़ल पंपसेट)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:0.8125rem;">Electricity Tariff (₹ / Unit kWh) or Diesel Price (₹/L)</label>
+                <input type="number" class="form-control" id="power-rate" value="7" min="0" step="0.5">
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-calc-irrig" style="width:100%;">
+            Calculate Irrigation Time (समय निकालें)
+          </button>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box">
+            <div class="result-header">
+              <span class="result-title">Pump Run Time &amp; Water Need</span>
+              <span class="badge badge-primary" id="irrig-badge">Electric 7.5 HP</span>
+            </div>
+
+            <div style="text-align:center; margin-bottom:1.25rem;">
+              <div class="stat-label">Total Tubewell Run Time (मोटर चलने का समय)</div>
+              <div class="result-value-big" id="irrig-total-time" style="color:var(--primary);">7 hrs 45 mins</div>
+              <div style="font-size:0.875rem; color:var(--text-muted); margin-top:0.25rem;" id="irrig-time-per-area">
+                ~1 Hour 33 Minutes per Bigha
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value" id="irrig-total-water" style="font-size:1.25rem; color:#0284c7;">4.18 Lakh L</div>
+                <div class="stat-label">Total Water Required</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="irrig-power-cost" style="font-size:1.25rem; color:#ef4444;">₹304</div>
+                <div class="stat-label" id="label-power-cost">Electricity Cost</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="irrig-units-kwh" style="font-size:1.25rem;">43.4 kWh</div>
+                <div class="stat-label" id="label-power-units">Power Consumption</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="irrig-discharge" style="font-size:1.25rem;">900 LPM</div>
+                <div class="stat-label">Water Discharge Rate</div>
+              </div>
+            </div>
+
+            <div style="background:rgba(16, 185, 129, 0.05); padding:1rem; border-radius:var(--radius-md); border:1px solid rgba(16, 185, 129, 0.2); margin-top:1.25rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                <span style="font-size:0.875rem; font-weight:700; color:var(--text-main);">💧 Water Saving Tip:</span>
+                <span class="badge badge-success" id="irrig-saving-badge">Drip saves 40-50% water</span>
+              </div>
+              <p style="font-size:0.8125rem; color:var(--text-muted); margin:0;">
+                Using Drip or Sprinkler irrigation reduces power cost by up to 50% and prevents water evaporation in hot months.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      const PUMP_LPM = {
+        '3': 350,
+        '5': 600,
+        '7.5': 900,
+        '10': 1250,
+        '15': 1800
+      };
+
+      const METHOD_EFF = {
+        flood: 0.60,
+        sprinkler: 0.80,
+        drip: 0.95
+      };
+
+      const irrigInputs = ['irrig-area', 'irrig-unit', 'irrig-depth', 'irrig-method', 'pump-hp', 'power-source', 'power-rate'];
+
+      irrigInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', calcIrrigation);
+          el.addEventListener('change', calcIrrigation);
+        }
+      });
+
+      document.getElementById('power-source').addEventListener('change', function() {
+        const rateInput = document.getElementById('power-rate');
+        if (this.value === 'diesel') {
+          rateInput.value = 92;
+        } else {
+          rateInput.value = 7;
+        }
+        calcIrrigation();
+      });
+
+      document.getElementById('btn-calc-irrig').addEventListener('click', calcIrrigation);
+
+      function calcIrrigation() {
+        const area = parseFloat(document.getElementById('irrig-area').value) || 1;
+        const unit = document.getElementById('irrig-unit').value;
+        const depthInches = parseFloat(document.getElementById('irrig-depth').value) || 2;
+        const method = document.getElementById('irrig-method').value;
+        const hp = document.getElementById('pump-hp').value;
+        const powerSource = document.getElementById('power-source').value;
+        const rate = parseFloat(document.getElementById('power-rate').value) || 0;
+
+        // Area in sq ft
+        let sqft = area * 17424; // default Gujarat Bigha
+        if (unit === 'acre') sqft = area * 43560;
+        else if (unit === 'hectare') sqft = area * 107639.1;
+
+        // Depth in feet
+        const depthFeet = depthInches / 12;
+
+        // Theoretical water volume in cubic feet: 1 cu ft = 28.3168 Liters
+        const theoreticalLiters = sqft * depthFeet * 28.3168;
+        const eff = METHOD_EFF[method] || 0.65;
+        const totalLiters = theoreticalLiters / eff;
+
+        // Flow rate
+        const lpm = PUMP_LPM[hp] || 900;
+        const totalMinutes = totalLiters / lpm;
+        const totalHours = totalMinutes / 60;
+
+        const hrs = Math.floor(totalHours);
+        const mins = Math.round(totalMinutes % 60);
+
+        const timePerUnit = (totalHours / (area || 1));
+        const hrsPer = Math.floor(timePerUnit);
+        const minsPer = Math.round((timePerUnit - hrsPer) * 60);
+
+        document.getElementById('irrig-total-time').textContent = hrs + ' hrs ' + (mins > 0 ? mins + ' mins' : '');
+        document.getElementById('irrig-time-per-area').textContent = '~' + hrsPer + ' hr ' + minsPer + ' mins per ' + unit;
+        document.getElementById('irrig-discharge').textContent = lpm + ' LPM (' + hp + ' HP)';
+
+        if (totalLiters >= 100000) {
+          document.getElementById('irrig-total-water').textContent = (totalLiters / 100000).toFixed(2) + ' Lakh L';
+        } else {
+          document.getElementById('irrig-total-water').textContent = Math.round(totalLiters).toLocaleString('en-IN') + ' L';
+        }
+
+        if (powerSource === 'electric') {
+          // 1 HP ~ 0.746 kW, motor load ~ 80%
+          const hpNum = parseFloat(hp) || 7.5;
+          const kw = hpNum * 0.746;
+          const kwh = kw * totalHours;
+          const cost = Math.round(kwh * rate);
+
+          document.getElementById('label-power-units').textContent = 'Electricity Consumed';
+          document.getElementById('irrig-units-kwh').textContent = kwh.toFixed(1) + ' kWh (Units)';
+          document.getElementById('label-power-cost').textContent = 'Electricity Cost (बिजली खर्च)';
+          document.getElementById('irrig-power-cost').textContent = '₹' + cost.toLocaleString('en-IN');
+          document.getElementById('irrig-badge').textContent = 'Electric ' + hp + ' HP';
+        } else {
+          // Diesel engine: ~0.25 L per HP per hour
+          const hpNum = parseFloat(hp) || 7.5;
+          const litersDiesel = hpNum * 0.22 * totalHours;
+          const cost = Math.round(litersDiesel * rate);
+
+          document.getElementById('label-power-units').textContent = 'Diesel Consumed';
+          document.getElementById('irrig-units-kwh').textContent = litersDiesel.toFixed(1) + ' Liters';
+          document.getElementById('label-power-cost').textContent = 'Diesel Cost (डीज़ल खर्च)';
+          document.getElementById('irrig-power-cost').textContent = '₹' + cost.toLocaleString('en-IN');
+          document.getElementById('irrig-badge').textContent = 'Diesel Engine ' + hp + ' HP';
+        }
+      }
+
+      calcIrrigation();
+    `
+  }
+};

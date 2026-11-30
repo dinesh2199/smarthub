@@ -30,7 +30,8 @@ const toolDefs = {
   ...require('./tools-definitions-dev.js'),
   ...require('./tools-definitions-conv.js'),
   ...require('./tools-definitions-other.js'),
-  ...require('./tools-definitions-ai.js')
+  ...require('./tools-definitions-ai.js'),
+  ...require('./tools-definitions-farmer.js')
 };
 
 // Standalone Header
@@ -95,6 +96,7 @@ function getStandaloneFooter() {
         <div class="footer-col">
           <h4>Tool Categories</h4>
           <ul class="footer-links">
+            <li><a href="tools.html?category=agriculture">Farmer Tools</a></li>
             <li><a href="tools.html?category=ai">AI Tools</a></li>
             <li><a href="tools.html?category=image">Image Tools</a></li>
             <li><a href="tools.html?category=pdf">PDF Tools</a></li>
@@ -109,6 +111,8 @@ function getStandaloneFooter() {
         <div class="footer-col">
           <h4>Popular Tools</h4>
           <ul class="footer-links">
+            <li><a href="tractor-calculator.html">Tractor Calculator</a></li>
+            <li><a href="bigha-calculator.html">Bigha Calculator</a></li>
             <li><a href="ai-email-writer.html">AI Email Writer</a></li>
             <li><a href="background-remover.html">Background Remover</a></li>
             <li><a href="pdf-to-word.html">PDF to Word</a></li>
@@ -230,6 +234,8 @@ function buildStandaloneIndex() {
         <!-- Quick Search Tags -->
         <div class="quick-tags">
           <span style="font-size:0.8125rem; color:var(--text-muted); align-self:center;">Popular Searches:</span>
+          <a href="tractor-calculator.html" class="quick-tag">Tractor Calculator</a>
+          <a href="bigha-calculator.html" class="quick-tag">Bigha Calculator</a>
           <a href="ai-email-writer.html" class="quick-tag">AI Email Writer</a>
           <a href="background-remover.html" class="quick-tag">Remove Background</a>
           <a href="pdf-to-word.html" class="quick-tag">PDF to Word</a>

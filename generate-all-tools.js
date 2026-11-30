@@ -211,6 +211,22 @@ function getCategoryFAQs(tool) {
       { q: `Can I convert the format while resizing?`, a: `Yes! You can choose to export your resized picture as JPG, lossless PNG, or modern lightweight WEBP.` }
     ];
   }
+  if (tool.id === 'tractor-calculator') {
+    return [
+      { q: `How does the Tractor Work & Rent Calculator compute charges?`, a: `You can calculate charges either By Time (hours and minutes worked multiplied by the hourly rate) or By Land Area (total Bigha or Acre multiplied by the rate per unit and number of ploughing passings).` },
+      { q: `Can I calculate tractor diesel consumption and owner net profit?`, a: `Yes! Simply enter the liters of diesel consumed and diesel price per liter (and optional driver wages). The tool automatically deducts expenses to show the tractor owner's net profit and real operational cost.` },
+      { q: `Can I share the tractor bill slip on WhatsApp with the farmer?`, a: `Yes! Click the 'Share Bill Slip on WhatsApp' button to instantly open WhatsApp with a formatted invoice slip containing farmer name, work type, hours/bigha, advance paid, and remaining balance due.` },
+      { q: `Does this calculator support different implements like Rotavator and Harrow?`, a: `Yes, you can choose Rotavator, Plough/Hal, Cultivator, Disc Harrow, Seed Drill, Laser Leveller, Harvester, or Trolley haulage.` }
+    ];
+  }
+  if (tool.id === 'bigha-calculator') {
+    return [
+      { q: `How many Square Feet are there in one Bigha?`, a: `The size of a Bigha varies by state: In Gujarat, 1 Bigha = 16 Guntha = 17,424 sq ft (1 Acre = 2.5 Bigha). In Rajasthan and UP (Pucca Bigha), 1 Bigha = 27,225 sq ft (20 Biswa = 0.625 Acre). In UP/MP (Kaccha Bigha), 1 Bigha = 9,075 sq ft. In Bihar & Bengal, 1 Bigha = 14,400 sq ft.` },
+      { q: `How do I calculate irregular 4-sided field area (चार भुजाओं वाला खेत)?`, a: `Switch to the 'Field Area Calculator' tab, select 'Irregular 4 Sides', and enter the 4 boundary measurements (North, South, East, West). The tool calculates the exact area using the Indian Patwari average method ((L1+L2)/2) × ((W1+W2)/2).` },
+      { q: `How many Bighas are in 1 Acre and 1 Hectare?`, a: `In Gujarat, 1 Acre = 2.5 Bigha and 1 Hectare = 6.178 Bigha. In UP/Rajasthan (Pucca), 1 Acre = 1.6 Bigha and 1 Hectare = 3.95 Bigha. In Kaccha Bigha areas, 1 Acre = 4.8 Bigha.` },
+      { q: `Can I measure land in Gaj (Square Yards) and Guntha?`, a: `Yes! The tool supports bidirectional instant conversion across Bigha, Acre, Hectare, Guntha (1,089 sq ft), Biswa/Katha, Gaj (9 sq ft), Square Feet, and Square Meters.` }
+    ];
+  }
   const cat = tool.category || '';
   if (cat === 'ai') {
     return [
@@ -246,6 +262,13 @@ function getCategoryFAQs(tool) {
       { q: `Can I use the generated QR code for commercial printing?`, a: `Yes! You can download high-resolution QR images ready for print on business cards, menus, posters, and merchandise.` },
       { q: `Is there a scan limit for these QR codes?`, a: `There are zero scan limits. Anyone can scan your QR code unlimited times with any standard smartphone camera.` },
       { q: `Are these QR codes free for commercial use?`, a: `Yes, 100% free with no watermarks, licenses, or recurring fees.` }
+    ];
+  } else if (cat === 'agriculture') {
+    return [
+      { q: `Is ${tool.name} free for Indian farmers and tractor owners?`, a: `Yes, 100% free with no subscription, no app installation, and no login required. You can use it unlimited times on your mobile phone.` },
+      { q: `Does this calculator support regional land units like Bigha and Guntha?`, a: `Yes! It supports Gujarat, Rajasthan, UP, MP, Punjab, Haryana, and Bihar regional standards for Bigha, Biswa, Katha, Guntha, Acre, and Hectare.` },
+      { q: `Can I share calculation receipts with other farmers on WhatsApp?`, a: `Yes! All results and bill slips have one-click WhatsApp sharing buttons formatted with full details and payment status.` },
+      { q: `Can I use this tool offline in the field?`, a: `Yes! SmartHub works as a Progressive Web App (PWA) and executes all calculations directly on your phone's browser with zero internet data required after initial page load.` }
     ];
   } else if (cat === 'text') {
     return [

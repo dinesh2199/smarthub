@@ -16,7 +16,8 @@ const toolDefs = {
   ...require('./tools-definitions-dev.js'),
   ...require('./tools-definitions-conv.js'),
   ...require('./tools-definitions-other.js'),
-  ...require('./tools-definitions-ai.js')
+  ...require('./tools-definitions-ai.js'),
+  ...require('./tools-definitions-farmer.js')
 };
 
 let results = {

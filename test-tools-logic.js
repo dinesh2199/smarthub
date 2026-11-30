@@ -111,7 +111,7 @@ console.log('✓ Word & Character Counter verified');
 function testCaseConverter(str, type) {
   if (type === 'upper') return str.toUpperCase();
   if (type === 'lower') return str.toLowerCase();
-  if (type === 'title') return str.replace(/\b\w/g, c => c.toUpperCase());
+  if (type === 'title') return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   return str;
 }
 assert.strictEqual(testCaseConverter('hello world', 'upper'), 'HELLO WORLD');
@@ -151,6 +151,66 @@ function testPasswordGen(len = 16) {
 const pwd = testPasswordGen(16);
 assert.strictEqual(pwd.length, 16);
 console.log('✓ Password Generator verified');
+
+console.log('\nTesting Farmer & Agriculture Tools...');
+// 17. Tractor Calculator Logic
+function testTractorCalcTime(hrs, mins, rate, advance = 0, discount = 0) {
+  const totalHours = hrs + (mins / 60);
+  const gross = Math.round(totalHours * rate);
+  const net = Math.max(0, gross - discount);
+  const balance = Math.max(0, net - advance);
+  return { gross, net, balance };
+}
+const trResult = testTractorCalcTime(3, 30, 900, 500, 0);
+assert.strictEqual(trResult.gross, 3150, 'Tractor gross mismatch');
+assert.strictEqual(trResult.balance, 2650, 'Tractor balance mismatch');
+console.log('✓ Tractor Calculator (Time Mode) verified');
+
+function testTractorCalcArea(bigha, rate, passings = 1) {
+  return Math.round(bigha * rate * passings);
+}
+assert.strictEqual(testTractorCalcArea(5, 600, 2), 6000, 'Tractor area rate mismatch');
+console.log('✓ Tractor Calculator (Area Mode) verified');
+
+// 18. Bigha Land Measurement Logic
+function testBighaConversion(val, stateSqft) {
+  const totalSqft = val * stateSqft;
+  const acre = totalSqft / 43560;
+  const guntha = totalSqft / 1089;
+  return { sqft: totalSqft, acre, guntha };
+}
+// Gujarat: 1 Bigha = 16 Guntha = 17,424 sqft = 0.4 Acre
+const gjBigha = testBighaConversion(1, 17424);
+assert.strictEqual(gjBigha.guntha, 16, 'Gujarat Guntha mismatch');
+assert.strictEqual(gjBigha.acre, 0.4, 'Gujarat Acre mismatch');
+
+// Rajasthan/UP Pucca: 1 Bigha = 27,225 sqft = 0.625 Acre
+const rjBigha = testBighaConversion(1, 27225);
+assert.strictEqual(rjBigha.acre, 0.625, 'Pucca Bigha acre mismatch');
+console.log('✓ Bigha & Land Calculator (Multi-State conversions) verified');
+
+// 19. Irregular 4-sided field (Patwari formula)
+function testPatwariQuadArea(l1, l2, w1, w2) {
+  const avgL = (l1 + l2) / 2;
+  const avgW = (w1 + w2) / 2;
+  return avgL * avgW;
+}
+assert.strictEqual(testPatwariQuadArea(160, 170, 100, 110), 165 * 105, 'Patwari quad area mismatch');
+console.log('✓ Field Shape Irregular Quad Area verified');
+
+// 20. Crop Profit Logic
+function testCropProfit(area, yieldPerArea, ratePerQtl, totalExpense) {
+  const totalYield = area * yieldPerArea;
+  const gross = totalYield * ratePerQtl;
+  const net = gross - totalExpense;
+  const roi = Math.round((net / totalExpense) * 100);
+  return { gross, net, roi };
+}
+const cropRes = testCropProfit(5, 15, 2300, 42000);
+assert.strictEqual(cropRes.gross, 172500, 'Crop gross mismatch');
+assert.strictEqual(cropRes.net, 130500, 'Crop net mismatch');
+assert.strictEqual(cropRes.roi, 311, 'Crop ROI mismatch');
+console.log('✓ Crop Profit Calculator verified');
 
 console.log('\n====================================================');
 console.log('ALL MATHEMATICAL, CONVERSION & DEV LOGIC 100% SOUND!');
