@@ -2251,6 +2251,86 @@ body {
     width: 100% !important;
   }
 
+  /* Container, Workspace & Result Box Mobile Optimization */
+  .container {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .tool-workspace {
+    padding: 1rem 0.65rem !important;
+    margin-bottom: 1.5rem !important;
+    border-radius: var(--radius-lg) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+
+  .result-box {
+    padding: 0.85rem 0.65rem !important;
+    border-radius: var(--radius-md) !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.45rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .stat-card {
+    padding: 0.55rem 0.35rem !important;
+    border-radius: var(--radius-sm) !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+
+  .stat-value {
+    font-size: 1.15rem !important;
+    word-break: break-all !important;
+  }
+
+  .stat-label {
+    font-size: 0.65rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .result-header {
+    flex-wrap: wrap !important;
+    gap: 0.4rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .result-title {
+    font-size: 0.9rem !important;
+    line-height: 1.25 !important;
+    word-break: break-word !important;
+  }
+
+  .result-value-big {
+    font-size: 1.75rem !important;
+  }
+
+  .calc-table {
+    width: 100% !important;
+    font-size: 0.8125rem !important;
+  }
+
+  .calc-table td {
+    padding: 0.45rem 0.2rem !important;
+    word-break: break-word !important;
+  }
+
+  .result-box .btn {
+    font-size: 0.8125rem !important;
+    padding: 0.5rem 0.5rem !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+  }
+
   /* Workspace Grid */
   .workspace-grid {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -4519,7 +4599,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=5').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
