@@ -2831,6 +2831,11 @@ body {
                 <div id="bar-principal" style="background:var(--primary); width:81%; height:100%;"></div>
               </div>
             </div>
+
+            <button class="btn btn-secondary" style="width:100%; margin-top:1.25rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;" id="btn-download-emi-schedule">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+              Download Repayment Schedule (Excel / CSV)
+            </button>
           </div>
         </div>
       </div>
@@ -4453,8 +4458,28 @@ function hidePWAInstallBanner() {
   if (banner) banner.style.display = 'none';
 }
 
+/* ===================================================================
+   Universal Client-Side File Downloader (Excel CSV / Text / Reports)
+=================================================================== */
+function downloadCSV(filename, rows) {
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename.endsWith('.csv') ? filename : filename + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === 'function') {
+    showToast('File downloaded successfully! 📊', 'success');
+  }
+}
+
 // Global exports
 window.showToast = showToast;
+window.downloadCSV = downloadCSV;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4517,6 +4542,44 @@ window.initToolRating = initToolRating;
         document.getElementById('bar-i-pct').textContent = iPct + '%';
         document.getElementById('bar-principal').style.width = pPct + '%';
       }
+
+      document.getElementById('btn-download-emi-schedule').addEventListener('click', () => {
+        const P = parseFloat(amountInput.value) || 0;
+        const rateVal = parseFloat(rateInput.value) || 0;
+        const R = (rateVal / 12) / 100;
+        const tenureVal = parseFloat(tenureInput.value) || 0;
+        const N = tenureVal * 12;
+
+        let emi = 0;
+        if (R > 0) {
+          emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+        } else {
+          emi = P / N;
+        }
+
+        const rows = [
+          ['SmartHub Loan Repayment Amortization Schedule (ऋण भुगतान सारणी)'],
+          ['Principal Loan Amount (ऋण राशि)', P],
+          ['Interest Rate (% p.a.)', rateVal + '%'],
+          ['Loan Tenure (Years)', tenureVal + ' Years (' + N + ' Months)'],
+          ['Monthly EMI Payment', Math.round(emi)],
+          ['', '', '', '', ''],
+          ['Month #', 'Opening Balance (₹)', 'EMI (₹)', 'Principal Paid (₹)', 'Interest Paid (₹)', 'Closing Balance (₹)']
+        ];
+
+        let balance = P;
+        for (let m = 1; m <= N; m++) {
+          const interest = balance * R;
+          const principalPaid = emi - interest;
+          const closing = Math.max(0, balance - principalPaid);
+          rows.push([m, Math.round(balance), Math.round(emi), Math.round(principalPaid), Math.round(interest), Math.round(closing)]);
+          balance = closing;
+        }
+
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Loan_EMI_Schedule_' + tenureVal + 'Years.csv', rows);
+        }
+      });
     
     document.addEventListener('DOMContentLoaded', () => {
       if (typeof initToolRating === 'function') initToolRating('emi-calculator');

@@ -2844,7 +2844,11 @@ body {
               </tr>
             </table>
 
-            <div style="margin-top:1.5rem;">
+            <div style="margin-top:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
+              <button class="btn btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:0.5rem;" id="btn-download-gst-csv">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Breakdown (Excel / CSV)
+              </button>
               <button class="btn btn-secondary" style="width:100%;" id="btn-copy-gst">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 Copy Calculation Summary
@@ -4472,8 +4476,28 @@ function hidePWAInstallBanner() {
   if (banner) banner.style.display = 'none';
 }
 
+/* ===================================================================
+   Universal Client-Side File Downloader (Excel CSV / Text / Reports)
+=================================================================== */
+function downloadCSV(filename, rows) {
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename.endsWith('.csv') ? filename : filename + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === 'function') {
+    showToast('File downloaded successfully! 📊', 'success');
+  }
+}
+
 // Global exports
 window.showToast = showToast;
+window.downloadCSV = downloadCSV;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4552,6 +4576,30 @@ window.initToolRating = initToolRating;
           'Net Amount: ' + document.getElementById('gst-net-amount').textContent + '\n' +
           'GST Tax: ' + document.getElementById('gst-tax-amount').textContent + ' (' + customRateInput.value + '%)';
         copyToClipboard(summary, btnCopy);
+      });
+
+      document.getElementById('btn-download-gst-csv').addEventListener('click', () => {
+        const amt = document.getElementById('gst-amount').value;
+        const rate = customRateInput.value;
+        const total = document.getElementById('gst-total-amount').textContent;
+        const net = document.getElementById('gst-net-amount').textContent;
+        const tax = document.getElementById('gst-tax-amount').textContent;
+        const cgst = document.getElementById('cgst-amount').textContent;
+        const sgst = document.getElementById('sgst-amount').textContent;
+
+        const rows = [
+          ['SmartHub GST Tax Breakdown Report'],
+          ['GST Rate Applied', rate + '%'],
+          ['Initial Input Amount', amt],
+          ['Net Base Amount', net],
+          ['GST Tax Amount', tax],
+          ['CGST (Central Tax)', cgst],
+          ['SGST (State Tax)', sgst],
+          ['Total Gross Amount', total]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('GST_Breakdown_' + rate + 'pct.csv', rows);
+        }
       });
     
     document.addEventListener('DOMContentLoaded', () => {

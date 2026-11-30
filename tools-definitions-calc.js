@@ -221,7 +221,11 @@ module.exports = {
               </tr>
             </table>
 
-            <div style="margin-top:1.5rem;">
+            <div style="margin-top:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
+              <button class="btn btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:0.5rem;" id="btn-download-gst-csv">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Breakdown (Excel / CSV)
+              </button>
               <button class="btn btn-secondary" style="width:100%;" id="btn-copy-gst">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 Copy Calculation Summary
@@ -297,6 +301,30 @@ module.exports = {
           'GST Tax: ' + document.getElementById('gst-tax-amount').textContent + ' (' + customRateInput.value + '%)';
         copyToClipboard(summary, btnCopy);
       });
+
+      document.getElementById('btn-download-gst-csv').addEventListener('click', () => {
+        const amt = document.getElementById('gst-amount').value;
+        const rate = customRateInput.value;
+        const total = document.getElementById('gst-total-amount').textContent;
+        const net = document.getElementById('gst-net-amount').textContent;
+        const tax = document.getElementById('gst-tax-amount').textContent;
+        const cgst = document.getElementById('cgst-amount').textContent;
+        const sgst = document.getElementById('sgst-amount').textContent;
+
+        const rows = [
+          ['SmartHub GST Tax Breakdown Report'],
+          ['GST Rate Applied', rate + '%'],
+          ['Initial Input Amount', amt],
+          ['Net Base Amount', net],
+          ['GST Tax Amount', tax],
+          ['CGST (Central Tax)', cgst],
+          ['SGST (State Tax)', sgst],
+          ['Total Gross Amount', total]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('GST_Breakdown_' + rate + 'pct.csv', rows);
+        }
+      });
     `
   },
 
@@ -332,6 +360,10 @@ module.exports = {
             <button type="button" class="btn btn-primary btn-sm" id="btn-print-invoice" style="display:flex; align-items:center; gap:0.5rem;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
               Print / Save as PDF
+            </button>
+            <button type="button" class="btn btn-success btn-sm" id="btn-export-invoice-excel" style="background:#16a34a; color:#ffffff; border:none; display:flex; align-items:center; gap:0.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M10 9h4"/></svg>
+              Download Excel (CSV)
             </button>
           </div>
         </div>
@@ -456,6 +488,51 @@ module.exports = {
 
       document.getElementById('btn-print-invoice').addEventListener('click', () => {
         window.print();
+      });
+
+      document.getElementById('btn-export-invoice-excel').addEventListener('click', () => {
+        const company = document.getElementById('inv-company-name').value;
+        const gstin = document.getElementById('inv-company-gst').value;
+        const invNum = document.getElementById('inv-number').value;
+        const date = document.getElementById('inv-date').value;
+        const dueDate = document.getElementById('inv-due-date').value;
+        const clientName = document.getElementById('inv-client-name').value;
+        const clientGst = document.getElementById('inv-client-gst').value;
+        const curr = document.getElementById('inv-currency').value;
+
+        const rows = [
+          ['TAX INVOICE', '', '', '', ''],
+          ['Invoice Number', invNum, '', 'Date', date],
+          ['Due Date', dueDate, '', 'Currency', curr],
+          ['Seller / Company', company, '', 'GSTIN', gstin],
+          ['Billed To (Customer)', clientName, '', 'Client GSTIN', clientGst],
+          ['', '', '', '', ''],
+          ['Item Description', 'Qty', 'Unit Rate (' + curr + ')', 'GST Rate (%)', 'Amount (' + curr + ')']
+        ];
+
+        document.querySelectorAll('#inv-items-table tbody tr').forEach(tr => {
+          const desc = tr.querySelector('.inv-item-desc')?.value || '';
+          const qty = tr.querySelector('.inv-item-qty')?.value || '';
+          const rate = tr.querySelector('.inv-item-rate')?.value || '';
+          const tax = tr.querySelector('.inv-item-tax')?.value || '';
+          const amt = tr.querySelector('.inv-item-total')?.textContent || '';
+          rows.push([desc, qty, rate, tax + '%', amt]);
+        });
+
+        const subtotal = document.getElementById('inv-subtotal').textContent;
+        const taxTotal = document.getElementById('inv-tax-total').textContent;
+        const discount = document.getElementById('inv-discount').value;
+        const grandTotal = document.getElementById('inv-grand-total').textContent;
+
+        rows.push(['', '', '', '', '']);
+        rows.push(['', '', '', 'Subtotal', subtotal]);
+        rows.push(['', '', '', 'Tax Total', taxTotal]);
+        rows.push(['', '', '', 'Discount', discount]);
+        rows.push(['', '', '', 'Grand Total (' + curr + ')', grandTotal]);
+
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Invoice_' + invNum.replace(/\\s+/g, '_') + '.csv', rows);
+        }
       });
 
       document.getElementById('btn-load-sample').addEventListener('click', () => {
@@ -627,6 +704,11 @@ module.exports = {
                 <div id="bar-principal" style="background:var(--primary); width:81%; height:100%;"></div>
               </div>
             </div>
+
+            <button class="btn btn-secondary" style="width:100%; margin-top:1.25rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;" id="btn-download-emi-schedule">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+              Download Repayment Schedule (Excel / CSV)
+            </button>
           </div>
         </div>
       </div>
@@ -680,6 +762,44 @@ module.exports = {
         document.getElementById('bar-i-pct').textContent = iPct + '%';
         document.getElementById('bar-principal').style.width = pPct + '%';
       }
+
+      document.getElementById('btn-download-emi-schedule').addEventListener('click', () => {
+        const P = parseFloat(amountInput.value) || 0;
+        const rateVal = parseFloat(rateInput.value) || 0;
+        const R = (rateVal / 12) / 100;
+        const tenureVal = parseFloat(tenureInput.value) || 0;
+        const N = tenureVal * 12;
+
+        let emi = 0;
+        if (R > 0) {
+          emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+        } else {
+          emi = P / N;
+        }
+
+        const rows = [
+          ['SmartHub Loan Repayment Amortization Schedule (ऋण भुगतान सारणी)'],
+          ['Principal Loan Amount (ऋण राशि)', P],
+          ['Interest Rate (% p.a.)', rateVal + '%'],
+          ['Loan Tenure (Years)', tenureVal + ' Years (' + N + ' Months)'],
+          ['Monthly EMI Payment', Math.round(emi)],
+          ['', '', '', '', ''],
+          ['Month #', 'Opening Balance (₹)', 'EMI (₹)', 'Principal Paid (₹)', 'Interest Paid (₹)', 'Closing Balance (₹)']
+        ];
+
+        let balance = P;
+        for (let m = 1; m <= N; m++) {
+          const interest = balance * R;
+          const principalPaid = emi - interest;
+          const closing = Math.max(0, balance - principalPaid);
+          rows.push([m, Math.round(balance), Math.round(emi), Math.round(principalPaid), Math.round(interest), Math.round(closing)]);
+          balance = closing;
+        }
+
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Loan_EMI_Schedule_' + tenureVal + 'Years.csv', rows);
+        }
+      });
     `
   },
 

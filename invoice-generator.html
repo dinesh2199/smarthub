@@ -2793,6 +2793,10 @@ body {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
               Print / Save as PDF
             </button>
+            <button type="button" class="btn btn-success btn-sm" id="btn-export-invoice-excel" style="background:#16a34a; color:#ffffff; border:none; display:flex; align-items:center; gap:0.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M10 9h4"/></svg>
+              Download Excel (CSV)
+            </button>
           </div>
         </div>
 
@@ -4509,8 +4513,28 @@ function hidePWAInstallBanner() {
   if (banner) banner.style.display = 'none';
 }
 
+/* ===================================================================
+   Universal Client-Side File Downloader (Excel CSV / Text / Reports)
+=================================================================== */
+function downloadCSV(filename, rows) {
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename.endsWith('.csv') ? filename : filename + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === 'function') {
+    showToast('File downloaded successfully! 📊', 'success');
+  }
+}
+
 // Global exports
 window.showToast = showToast;
+window.downloadCSV = downloadCSV;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4549,6 +4573,51 @@ window.initToolRating = initToolRating;
 
       document.getElementById('btn-print-invoice').addEventListener('click', () => {
         window.print();
+      });
+
+      document.getElementById('btn-export-invoice-excel').addEventListener('click', () => {
+        const company = document.getElementById('inv-company-name').value;
+        const gstin = document.getElementById('inv-company-gst').value;
+        const invNum = document.getElementById('inv-number').value;
+        const date = document.getElementById('inv-date').value;
+        const dueDate = document.getElementById('inv-due-date').value;
+        const clientName = document.getElementById('inv-client-name').value;
+        const clientGst = document.getElementById('inv-client-gst').value;
+        const curr = document.getElementById('inv-currency').value;
+
+        const rows = [
+          ['TAX INVOICE', '', '', '', ''],
+          ['Invoice Number', invNum, '', 'Date', date],
+          ['Due Date', dueDate, '', 'Currency', curr],
+          ['Seller / Company', company, '', 'GSTIN', gstin],
+          ['Billed To (Customer)', clientName, '', 'Client GSTIN', clientGst],
+          ['', '', '', '', ''],
+          ['Item Description', 'Qty', 'Unit Rate (' + curr + ')', 'GST Rate (%)', 'Amount (' + curr + ')']
+        ];
+
+        document.querySelectorAll('#inv-items-table tbody tr').forEach(tr => {
+          const desc = tr.querySelector('.inv-item-desc')?.value || '';
+          const qty = tr.querySelector('.inv-item-qty')?.value || '';
+          const rate = tr.querySelector('.inv-item-rate')?.value || '';
+          const tax = tr.querySelector('.inv-item-tax')?.value || '';
+          const amt = tr.querySelector('.inv-item-total')?.textContent || '';
+          rows.push([desc, qty, rate, tax + '%', amt]);
+        });
+
+        const subtotal = document.getElementById('inv-subtotal').textContent;
+        const taxTotal = document.getElementById('inv-tax-total').textContent;
+        const discount = document.getElementById('inv-discount').value;
+        const grandTotal = document.getElementById('inv-grand-total').textContent;
+
+        rows.push(['', '', '', '', '']);
+        rows.push(['', '', '', 'Subtotal', subtotal]);
+        rows.push(['', '', '', 'Tax Total', taxTotal]);
+        rows.push(['', '', '', 'Discount', discount]);
+        rows.push(['', '', '', 'Grand Total (' + curr + ')', grandTotal]);
+
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Invoice_' + invNum.replace(/\s+/g, '_') + '.csv', rows);
+        }
       });
 
       document.getElementById('btn-load-sample').addEventListener('click', () => {

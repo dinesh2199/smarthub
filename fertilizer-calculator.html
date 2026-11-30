@@ -2874,6 +2874,11 @@ body {
                 <li><strong>दूसरी सिंचाई (2nd Top Dressing):</strong> बाकी बचा 1/3 यूरिया बालियां/फूल आने से पहले दें।</li>
               </ul>
             </div>
+
+            <button type="button" class="btn btn-primary" id="btn-download-fert-csv" style="width:100%; margin-top:1rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+              Download Fertilizer List (Excel / CSV)
+            </button>
           </div>
         </div>
       </div>
@@ -4496,8 +4501,28 @@ function hidePWAInstallBanner() {
   if (banner) banner.style.display = 'none';
 }
 
+/* ===================================================================
+   Universal Client-Side File Downloader (Excel CSV / Text / Reports)
+=================================================================== */
+function downloadCSV(filename, rows) {
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename.endsWith('.csv') ? filename : filename + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === 'function') {
+    showToast('File downloaded successfully! 📊', 'success');
+  }
+}
+
 // Global exports
 window.showToast = showToast;
+window.downloadCSV = downloadCSV;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4610,6 +4635,31 @@ window.initToolRating = initToolRating;
 
         document.getElementById('fert-total-cost').textContent = '₹' + totalCost.toLocaleString('en-IN');
       }
+
+      document.getElementById('btn-download-fert-csv').addEventListener('click', () => {
+        const crop = cropSel.options[cropSel.selectedIndex].text;
+        const area = areaInput.value + ' ' + unitSel.value;
+        const ureaBags = document.getElementById('bags-urea').textContent;
+        const ureaKg = document.getElementById('kg-urea').textContent;
+        const dapBags = document.getElementById('bags-dap').textContent;
+        const dapKg = document.getElementById('kg-dap').textContent;
+        const mopBags = document.getElementById('bags-mop').textContent;
+        const mopKg = document.getElementById('kg-mop').textContent;
+        const totalCost = document.getElementById('fert-total-cost').textContent;
+
+        const rows = [
+          ['SmartHub Fertilizer & NPK Requirement Slip (खाद मांग पत्रक)'],
+          ['Crop (फसल)', crop],
+          ['Area (रकबा)', area],
+          ['Urea Required (यूरिया कट्टे)', ureaBags + ' Bags (' + ureaKg + ')'],
+          ['DAP / SSP Required (डीएपी कट्टे)', dapBags + ' Bags (' + dapKg + ')'],
+          ['MOP Potash Required (पोटाश कट्टे)', mopBags + ' Bags (' + mopKg + ')'],
+          ['Estimated Subsidized Cost (अनुमानित खर्च)', totalCost]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Fertilizer_Requirement_Slip.csv', rows);
+        }
+      });
 
       calcFert();
     

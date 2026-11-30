@@ -10,7 +10,16 @@
 module.exports = {
   // 1. Tractor Work & Rent Calculator
   "tractor-calculator": {
-    extraHead: ``,
+    extraHead: `
+      <style>
+        @media print {
+          body * { visibility: hidden !important; }
+          #tractor-result-card, #tractor-result-card * { visibility: visible !important; }
+          #tractor-result-card { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; }
+          .btn, .site-header, .site-footer, .ad-slot-wrapper, .breadcrumbs, .tool-rating-box { display: none !important; }
+        }
+      </style>
+    `,
     renderWorkspace: () => `
       <div class="workspace-grid">
         <div class="workspace-col">
@@ -194,6 +203,14 @@ module.exports = {
 
             <!-- Quick Action Buttons -->
             <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1.25rem;">
+              <button type="button" class="btn btn-primary" id="btn-print-slip" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print / Save Bill as PDF (पर्ची प्रिंट / PDF)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-export-tractor-excel" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Excel (CSV फाइल डाउनलोड)
+              </button>
               <button type="button" class="btn btn-success" id="btn-share-whatsapp" style="background:#25D366; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                 Share Bill Slip on WhatsApp (रसीद भेजें)
@@ -362,6 +379,35 @@ module.exports = {
         });
       });
 
+      document.getElementById('btn-print-slip').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('btn-export-tractor-excel').addEventListener('click', () => {
+        const farmer = document.getElementById('tr-farmer-name').value.trim() || 'Kisan';
+        const work = document.getElementById('tr-work-type').value;
+        const base = document.getElementById('tr-slip-base').textContent;
+        const total = document.getElementById('tr-total-bill').textContent.replace(/[^\d.]/g, '');
+        const advance = document.getElementById('tr-display-advance').textContent.replace(/[^\d.]/g, '');
+        const balance = document.getElementById('tr-display-balance').textContent.replace(/[^\d.]/g, '');
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        const rows = [
+          ['SmartHub Tractor Work Bill Receipt (ट्रैक्टर बिल रसीद)'],
+          ['Date (तारीख)', todayStr],
+          ['Farmer Name (किसान का नाम)', farmer],
+          ['Work / Implement (काम)', work],
+          ['Duration / Area (समय / रकबा)', base],
+          ['Total Bill (कुल रकम ₹)', total],
+          ['Advance Paid (जमा पेशगी ₹)', advance],
+          ['Balance Due (बाकी रकम ₹)', balance],
+          ['Status', balance == '0' ? 'PAID' : 'PENDING']
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Tractor_Bill_' + farmer.replace(/\\s+/g, '_') + '_' + todayStr + '.csv', rows);
+        }
+      });
+
       calcTractor();
     `
   },
@@ -481,7 +527,11 @@ module.exports = {
                 </tr>
               </table>
 
-              <button type="button" class="btn btn-secondary" id="btn-copy-land-res" style="width:100%; margin-top:1rem;">
+              <button type="button" class="btn btn-primary" id="btn-download-land-csv" style="width:100%; margin-top:1rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Measurement Sheet (Excel / CSV)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-copy-land-res" style="width:100%; margin-top:0.5rem;">
                 📋 Copy All Measurements
               </button>
             </div>
@@ -705,6 +755,37 @@ module.exports = {
         document.getElementById('res-sqm').textContent = sqm.toFixed(1) + ' sq m';
       }
 
+      document.getElementById('btn-download-land-csv').addEventListener('click', () => {
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+        const inVal = convValInput.value;
+        const inUnit = convUnitSelect.value;
+        const bigha = document.getElementById('res-bigha').textContent;
+        const acre = document.getElementById('res-acre').textContent;
+        const hectare = document.getElementById('res-hectare').textContent;
+        const guntha = document.getElementById('res-guntha').textContent;
+        const biswa = document.getElementById('res-biswa').textContent;
+        const sqft = document.getElementById('res-sqft').textContent;
+        const gaj = document.getElementById('res-gaj').textContent;
+        const sqm = document.getElementById('res-sqm').textContent;
+
+        const rows = [
+          ['SmartHub Land & Bigha Measurement Report (जमीन नाप रिपोर्ट)'],
+          ['State Standard (राज्य मानक)', conf.desc],
+          ['Input Value', inVal + ' ' + inUnit],
+          ['Bigha (बीघा)', bigha],
+          ['Acre (एकड़)', acre],
+          ['Hectare (हेक्टेयर)', hectare],
+          ['Guntha (गुंठा)', guntha],
+          ['Biswa / Katha', biswa],
+          ['Square Feet (वर्ग फुट)', sqft],
+          ['Square Yards / Gaj (वर्ग गज)', gaj],
+          ['Square Meters (वर्ग मीटर)', sqm]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Land_Measurement_Report.csv', rows);
+        }
+      });
+
       document.getElementById('btn-copy-land-res').addEventListener('click', () => {
         const b = document.getElementById('res-bigha').textContent;
         const a = document.getElementById('res-acre').textContent;
@@ -808,7 +889,16 @@ module.exports = {
 
   // 3. Crop Yield & Profit Calculator
   "crop-profit-calculator": {
-    extraHead: ``,
+    extraHead: `
+      <style>
+        @media print {
+          body * { visibility: hidden !important; }
+          .result-box, .result-box * { visibility: visible !important; }
+          .result-box { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; }
+          .btn, .site-header, .site-footer, .ad-slot-wrapper, .breadcrumbs, .tool-rating-box { display: none !important; }
+        }
+      </style>
+    `,
     renderWorkspace: () => `
       <div class="workspace-grid">
         <div class="workspace-col">
@@ -942,9 +1032,19 @@ module.exports = {
               </div>
             </div>
 
-            <button type="button" class="btn btn-secondary" id="btn-share-crop" style="width:100%; margin-top:1.25rem;">
-              📤 Share / Copy Crop Report
-            </button>
+            <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1.25rem;">
+              <button type="button" class="btn btn-primary" id="btn-print-crop" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print / Save Report as PDF (रिपोर्ट प्रिंट / PDF)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-download-crop-csv" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Balance Sheet (Excel / CSV)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-share-crop">
+                📤 Share / Copy Crop Report
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1038,6 +1138,53 @@ module.exports = {
         document.getElementById('cp-profit-margin-percent').textContent = marginPct + '% Net Margin';
         document.getElementById('bar-profit').style.width = marginPct + '%';
       }
+
+      document.getElementById('btn-print-crop').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('btn-download-crop-csv').addEventListener('click', () => {
+        const crop = cropSelect.options[cropSelect.selectedIndex].text;
+        const area = landVal.value + ' ' + landUnit.value;
+        const yieldQtl = yieldInput.value + ' Quintals';
+        const rate = '₹' + mandiRate.value + ' / Qtl';
+        const gross = document.getElementById('cp-gross-income').textContent;
+        const totalExp = document.getElementById('cp-total-expense').textContent;
+        const net = document.getElementById('cp-net-profit').textContent;
+        const roi = document.getElementById('cp-roi').textContent;
+        const profitPerUnit = document.getElementById('cp-profit-per-unit').textContent;
+
+        const seeds = document.getElementById('cp-cost-seeds').value;
+        const fert = document.getElementById('cp-cost-fertilizer').value;
+        const trac = document.getElementById('cp-cost-tractor').value;
+        const spray = document.getElementById('cp-cost-spray').value;
+        const water = document.getElementById('cp-cost-water').value;
+        const labor = document.getElementById('cp-cost-labor').value;
+
+        const rows = [
+          ['SmartHub Crop Cultivation & Profit Report (फसल उत्पादन एवं मुनाफा पत्रक)'],
+          ['Crop (फसल)', crop],
+          ['Area (रकबा)', area],
+          ['Total Harvest (कुल उपज)', yieldQtl],
+          ['Mandi Bhav (मंडी भाव)', rate],
+          ['Gross Revenue (कुल आमदनी)', gross],
+          ['--- CULTIVATION EXPENSES (लागत विवरण) ---', '---'],
+          ['Seeds Cost (बीज खर्चा ₹)', seeds],
+          ['Fertilizer Cost (खाद खर्चा ₹)', fert],
+          ['Tractor & Tillage (जुताई खर्चा ₹)', trac],
+          ['Sprays & Pesticides (दवाई खर्चा ₹)', spray],
+          ['Irrigation Water (सिंचाई खर्चा ₹)', water],
+          ['Harvesting & Labor (कटाई व मजदूरी ₹)', labor],
+          ['Total Expenses (कुल लागत)', totalExp],
+          ['--- FINANCIAL RESULT (शुद्ध परिणाम) ---', '---'],
+          ['Net Profit / Loss (शुद्ध बचत)', net],
+          ['Profit per Unit', profitPerUnit],
+          ['Return on Cost (ROI %)', roi]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Crop_Profit_Report_' + crop.replace(/[\\s\\/\\(\\)]+/g, '_') + '.csv', rows);
+        }
+      });
 
       document.getElementById('btn-share-crop').addEventListener('click', () => {
         const crop = cropSelect.options[cropSelect.selectedIndex].text;
@@ -1176,6 +1323,11 @@ module.exports = {
                 <li><strong>दूसरी सिंचाई (2nd Top Dressing):</strong> बाकी बचा 1/3 यूरिया बालियां/फूल आने से पहले दें।</li>
               </ul>
             </div>
+
+            <button type="button" class="btn btn-primary" id="btn-download-fert-csv" style="width:100%; margin-top:1rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+              Download Fertilizer List (Excel / CSV)
+            </button>
           </div>
         </div>
       </div>
@@ -1279,6 +1431,31 @@ module.exports = {
 
         document.getElementById('fert-total-cost').textContent = '₹' + totalCost.toLocaleString('en-IN');
       }
+
+      document.getElementById('btn-download-fert-csv').addEventListener('click', () => {
+        const crop = cropSel.options[cropSel.selectedIndex].text;
+        const area = areaInput.value + ' ' + unitSel.value;
+        const ureaBags = document.getElementById('bags-urea').textContent;
+        const ureaKg = document.getElementById('kg-urea').textContent;
+        const dapBags = document.getElementById('bags-dap').textContent;
+        const dapKg = document.getElementById('kg-dap').textContent;
+        const mopBags = document.getElementById('bags-mop').textContent;
+        const mopKg = document.getElementById('kg-mop').textContent;
+        const totalCost = document.getElementById('fert-total-cost').textContent;
+
+        const rows = [
+          ['SmartHub Fertilizer & NPK Requirement Slip (खाद मांग पत्रक)'],
+          ['Crop (फसल)', crop],
+          ['Area (रकबा)', area],
+          ['Urea Required (यूरिया कट्टे)', ureaBags + ' Bags (' + ureaKg + ')'],
+          ['DAP / SSP Required (डीएपी कट्टे)', dapBags + ' Bags (' + dapKg + ')'],
+          ['MOP Potash Required (पोटाश कट्टे)', mopBags + ' Bags (' + mopKg + ')'],
+          ['Estimated Subsidized Cost (अनुमानित खर्च)', totalCost]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Fertilizer_Requirement_Slip.csv', rows);
+        }
+      });
 
       calcFert();
     `

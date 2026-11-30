@@ -2581,6 +2581,15 @@ body {
   </style>
   
   
+      <style>
+        @media print {
+          body * { visibility: hidden !important; }
+          .result-box, .result-box * { visibility: visible !important; }
+          .result-box { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; }
+          .btn, .site-header, .site-footer, .ad-slot-wrapper, .breadcrumbs, .tool-rating-box { display: none !important; }
+        }
+      </style>
+    
 </head>
 <body>
   
@@ -2896,9 +2905,19 @@ body {
               </div>
             </div>
 
-            <button type="button" class="btn btn-secondary" id="btn-share-crop" style="width:100%; margin-top:1.25rem;">
-              📤 Share / Copy Crop Report
-            </button>
+            <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1.25rem;">
+              <button type="button" class="btn btn-primary" id="btn-print-crop" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print / Save Report as PDF (रिपोर्ट प्रिंट / PDF)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-download-crop-csv" style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Balance Sheet (Excel / CSV)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-share-crop">
+                📤 Share / Copy Crop Report
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -4521,8 +4540,28 @@ function hidePWAInstallBanner() {
   if (banner) banner.style.display = 'none';
 }
 
+/* ===================================================================
+   Universal Client-Side File Downloader (Excel CSV / Text / Reports)
+=================================================================== */
+function downloadCSV(filename, rows) {
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename.endsWith('.csv') ? filename : filename + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === 'function') {
+    showToast('File downloaded successfully! 📊', 'success');
+  }
+}
+
 // Global exports
 window.showToast = showToast;
+window.downloadCSV = downloadCSV;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4625,6 +4664,53 @@ window.initToolRating = initToolRating;
         document.getElementById('cp-profit-margin-percent').textContent = marginPct + '% Net Margin';
         document.getElementById('bar-profit').style.width = marginPct + '%';
       }
+
+      document.getElementById('btn-print-crop').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('btn-download-crop-csv').addEventListener('click', () => {
+        const crop = cropSelect.options[cropSelect.selectedIndex].text;
+        const area = landVal.value + ' ' + landUnit.value;
+        const yieldQtl = yieldInput.value + ' Quintals';
+        const rate = '₹' + mandiRate.value + ' / Qtl';
+        const gross = document.getElementById('cp-gross-income').textContent;
+        const totalExp = document.getElementById('cp-total-expense').textContent;
+        const net = document.getElementById('cp-net-profit').textContent;
+        const roi = document.getElementById('cp-roi').textContent;
+        const profitPerUnit = document.getElementById('cp-profit-per-unit').textContent;
+
+        const seeds = document.getElementById('cp-cost-seeds').value;
+        const fert = document.getElementById('cp-cost-fertilizer').value;
+        const trac = document.getElementById('cp-cost-tractor').value;
+        const spray = document.getElementById('cp-cost-spray').value;
+        const water = document.getElementById('cp-cost-water').value;
+        const labor = document.getElementById('cp-cost-labor').value;
+
+        const rows = [
+          ['SmartHub Crop Cultivation & Profit Report (फसल उत्पादन एवं मुनाफा पत्रक)'],
+          ['Crop (फसल)', crop],
+          ['Area (रकबा)', area],
+          ['Total Harvest (कुल उपज)', yieldQtl],
+          ['Mandi Bhav (मंडी भाव)', rate],
+          ['Gross Revenue (कुल आमदनी)', gross],
+          ['--- CULTIVATION EXPENSES (लागत विवरण) ---', '---'],
+          ['Seeds Cost (बीज खर्चा ₹)', seeds],
+          ['Fertilizer Cost (खाद खर्चा ₹)', fert],
+          ['Tractor & Tillage (जुताई खर्चा ₹)', trac],
+          ['Sprays & Pesticides (दवाई खर्चा ₹)', spray],
+          ['Irrigation Water (सिंचाई खर्चा ₹)', water],
+          ['Harvesting & Labor (कटाई व मजदूरी ₹)', labor],
+          ['Total Expenses (कुल लागत)', totalExp],
+          ['--- FINANCIAL RESULT (शुद्ध परिणाम) ---', '---'],
+          ['Net Profit / Loss (शुद्ध बचत)', net],
+          ['Profit per Unit', profitPerUnit],
+          ['Return on Cost (ROI %)', roi]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Crop_Profit_Report_' + crop.replace(/[\s\/\(\)]+/g, '_') + '.csv', rows);
+        }
+      });
 
       document.getElementById('btn-share-crop').addEventListener('click', () => {
         const crop = cropSelect.options[cropSelect.selectedIndex].text;

@@ -2875,7 +2875,11 @@ body {
                 </tr>
               </table>
 
-              <button type="button" class="btn btn-secondary" id="btn-copy-land-res" style="width:100%; margin-top:1rem;">
+              <button type="button" class="btn btn-primary" id="btn-download-land-csv" style="width:100%; margin-top:1rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                Download Measurement Sheet (Excel / CSV)
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-copy-land-res" style="width:100%; margin-top:0.5rem;">
                 📋 Copy All Measurements
               </button>
             </div>
@@ -4626,8 +4630,28 @@ function hidePWAInstallBanner() {
   if (banner) banner.style.display = 'none';
 }
 
+/* ===================================================================
+   Universal Client-Side File Downloader (Excel CSV / Text / Reports)
+=================================================================== */
+function downloadCSV(filename, rows) {
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename.endsWith('.csv') ? filename : filename + '.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  if (typeof showToast === 'function') {
+    showToast('File downloaded successfully! 📊', 'success');
+  }
+}
+
 // Global exports
 window.showToast = showToast;
+window.downloadCSV = downloadCSV;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4731,6 +4755,37 @@ window.initToolRating = initToolRating;
         document.getElementById('res-gaj').textContent = Math.round(gaj).toLocaleString('en-IN') + ' Gaj';
         document.getElementById('res-sqm').textContent = sqm.toFixed(1) + ' sq m';
       }
+
+      document.getElementById('btn-download-land-csv').addEventListener('click', () => {
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+        const inVal = convValInput.value;
+        const inUnit = convUnitSelect.value;
+        const bigha = document.getElementById('res-bigha').textContent;
+        const acre = document.getElementById('res-acre').textContent;
+        const hectare = document.getElementById('res-hectare').textContent;
+        const guntha = document.getElementById('res-guntha').textContent;
+        const biswa = document.getElementById('res-biswa').textContent;
+        const sqft = document.getElementById('res-sqft').textContent;
+        const gaj = document.getElementById('res-gaj').textContent;
+        const sqm = document.getElementById('res-sqm').textContent;
+
+        const rows = [
+          ['SmartHub Land & Bigha Measurement Report (जमीन नाप रिपोर्ट)'],
+          ['State Standard (राज्य मानक)', conf.desc],
+          ['Input Value', inVal + ' ' + inUnit],
+          ['Bigha (बीघा)', bigha],
+          ['Acre (एकड़)', acre],
+          ['Hectare (हेक्टेयर)', hectare],
+          ['Guntha (गुंठा)', guntha],
+          ['Biswa / Katha', biswa],
+          ['Square Feet (वर्ग फुट)', sqft],
+          ['Square Yards / Gaj (वर्ग गज)', gaj],
+          ['Square Meters (वर्ग मीटर)', sqm]
+        ];
+        if (typeof downloadCSV === 'function') {
+          downloadCSV('Land_Measurement_Report.csv', rows);
+        }
+      });
 
       document.getElementById('btn-copy-land-res').addEventListener('click', () => {
         const b = document.getElementById('res-bigha').textContent;
