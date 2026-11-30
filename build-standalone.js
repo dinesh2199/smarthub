@@ -1044,9 +1044,17 @@ function buildStandaloneToolsDirectory() {
           titleEl.textContent = q ? '💡 Similar Searches (मिलते-जुलते शब्द):' : '🔥 Popular Searches (त्वरित सुझाव):';
         }
 
-        chipsContainer.innerHTML = chips.map(function(c) {
-          return '<button type="button" class="search-chip" onclick="applyDirectorySearch(\'' + escapeHtml(c.query) + '\')">' + escapeHtml(c.label) + '</button>';
-        }).join('');
+        chipsContainer.innerHTML = '';
+        chips.forEach(function(c) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'search-chip';
+          btn.textContent = c.label;
+          btn.onclick = function() {
+            applyDirectorySearch(c.query);
+          };
+          chipsContainer.appendChild(btn);
+        });
       }
 
       window.applyDirectorySearch = function(queryText) {
@@ -1090,7 +1098,7 @@ function buildStandaloneToolsDirectory() {
 
       function renderFilteredTools() {
         const query = searchInput.value.trim().toLowerCase();
-        const words = query.split(/\s+/).filter(Boolean);
+        const words = query.split(/\\s+/).filter(Boolean);
         updateDirectoryChips(query);
 
         // Find synonym matched tool IDs
@@ -1128,7 +1136,7 @@ function buildStandaloneToolsDirectory() {
             ) {
               matchesQuery = true;
             } else if (typeof getLevenshteinDistance === 'function') {
-              const nameWords = t.name.toLowerCase().split(/\s+/);
+              const nameWords = t.name.toLowerCase().split(/\\s+/);
               const kwList = (t.keywords || []).map(k => k.toLowerCase());
               for (const w of words) {
                 if (w.length >= 4) {
