@@ -151,14 +151,19 @@ function getFooter() {
 // Generate Top and Bottom Ad Slots
 function getAdSlot(type = 'leaderboard') {
   return `
-  <!-- AdSense Compliant Unit -->
+  <!-- SmartHub_Display_Ad -->
   <div class="ad-slot-wrapper">
     <span class="ad-label">Advertisement</span>
     <div class="ad-slot ${type === 'leaderboard' ? 'ad-slot-leaderboard' : 'ad-slot-responsive'}">
-      <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-        <span style="font-size:0.75rem; color:var(--text-light);">Google AdSense Display Unit (Responsive)</span>
-        <span style="font-size:0.7rem; color:var(--text-muted); opacity:0.6;">Ad slot ready for publisher ID</span>
-      </div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-9002868917288395"
+           data-ad-slot="9081274825"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>
+           (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
     </div>
   </div>`;
 }
