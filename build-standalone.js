@@ -13,6 +13,12 @@ const faviconSvg = fs.readFileSync(path.join(__dirname, 'assets', 'images', 'fav
 const toolsDataJs = fs.readFileSync(path.join(__dirname, 'assets', 'js', 'tools-data.js'), 'utf8');
 const mainJs = fs.readFileSync(path.join(__dirname, 'assets', 'js', 'main.js'), 'utf8');
 
+// Google AdSense Publisher Script
+const adsenseScript = `
+  <!-- Google AdSense Verification & Auto-Ads -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9002868917288395" crossorigin="anonymous"></script>
+`;
+
 const {
   SMARTHUB_CATEGORIES,
   SMARTHUB_TOOLS,
@@ -217,6 +223,7 @@ function buildStandaloneIndex() {
     ${cssStyle}
     ${cssTools}
   </style>
+  ${adsenseScript}
 </head>
 <body>
   ${getStandaloneHeader('home')}
@@ -680,6 +687,7 @@ ${JSON.stringify(schemaData, null, 2)}
   </style>
   
   ${def.extraHead || ''}
+  ${adsenseScript}
 </head>
 <body>
   ${getStandaloneHeader(tool.id)}
@@ -876,6 +884,7 @@ function buildStandaloneToolsDirectory() {
     ${cssStyle}
     ${cssTools}
   </style>
+  ${adsenseScript}
 </head>
 <body>
   ${getStandaloneHeader('tools')}
