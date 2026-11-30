@@ -1,14 +1,27 @@
-const CACHE_NAME = 'smarthub-v2';
+const CACHE_NAME = 'smarthub-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './tools.html',
+  './contact.html',
+  './about.html',
+  './privacy-policy.html',
+  './terms.html',
+  './disclaimer.html',
   './tractor-calculator.html',
   './bigha-calculator.html',
   './crop-profit-calculator.html',
   './fertilizer-calculator.html',
   './irrigation-calculator.html',
+  './invoice-generator.html',
+  './gst-calculator.html',
+  './emi-calculator.html',
+  './assets/css/style.css',
+  './assets/css/tools.css',
+  './assets/js/main.js',
+  './assets/js/tools-data.js',
   './assets/images/favicon.svg',
+  './assets/images/logo.svg',
   './assets/images/icon-192.png',
   './assets/images/icon-512.png',
   './manifest.json'
