@@ -162,18 +162,18 @@ function buildStandaloneIndex() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>SmartHub – All-in-One Online Tools Website | Free, Fast &amp; Easy</title>
-  <meta name="description" content="SmartHub is your all-in-one suite of 48+ free, fast, and secure online tools for images, PDFs, calculations, QR codes, text, and development. 100% browser-based &amp; private.">
+  <meta name="description" content="SmartHub is your all-in-one suite of 53+ free, fast, and secure online tools for images, PDFs, calculations, QR codes, farmer calculators, text, and development. 100% browser-based &amp; private.">
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/">
   
   <meta property="og:type" content="website">
   <meta property="og:title" content="SmartHub – Everything You Need, All in One Smart Place">
-  <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Compress images, merge PDFs, calculate EMI, generate QR codes, format JSON and more.">
+  <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Compress images, merge PDFs, calculate EMI, tractor jutai, bigha land, generate QR codes, format JSON and more.">
   <meta property="og:url" content="https://smarthub.rk-solutions.co.in/">
   <meta property="og:site_name" content="SmartHub">
   
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SmartHub – All-in-One Free Online Tools">
-  <meta name="twitter:description" content="48+ free, fast, and secure client-side browser tools for images, PDFs, math, code and converters.">
+  <meta name="twitter:description" content="53+ free, fast, and secure client-side browser tools for images, PDFs, math, farmer calculators, code and converters.">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
   <link rel="manifest" href="manifest.json">
@@ -826,18 +826,18 @@ function buildStandaloneToolsDirectory() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>All Online Tools – Directory &amp; Categories | SmartHub</title>
-  <meta name="description" content="Browse all 48+ free, fast, and secure online tools on SmartHub. Filter by AI tools, image tools, PDF utilities, calculators, QR tools, text tools, converters and more.">
+  <meta name="description" content="Browse all 53+ free, fast, and secure online tools on SmartHub. Filter by AI tools, farmer tools, image tools, PDF utilities, calculators, QR tools, text tools, converters and more.">
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/tools.html">
   
   <meta property="og:type" content="website">
   <meta property="og:title" content="All Online Tools Directory | SmartHub">
-  <meta property="og:description" content="Explore 48+ online tools in one smart place. Client-side processing, 100% free forever, no login.">
+  <meta property="og:description" content="Explore 53+ online tools in one smart place. Client-side processing, 100% free forever, no login.">
   <meta property="og:url" content="https://smarthub.rk-solutions.co.in/tools.html">
   <meta property="og:site_name" content="SmartHub">
   
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="All 48+ Online Tools Directory | SmartHub">
-  <meta name="twitter:description" content="Filter and browse 48+ free browser utilities for AI writing, images, PDFs, math, code and converters.">
+  <meta name="twitter:title" content="All 53+ Online Tools Directory | SmartHub">
+  <meta name="twitter:description" content="Filter and browse 53+ free browser utilities for AI writing, images, PDFs, math, farmer tools, code and converters.">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
   <link rel="manifest" href="manifest.json">

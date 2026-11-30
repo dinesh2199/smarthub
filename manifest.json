@@ -1,7 +1,7 @@
 {
   "name": "SmartHub – All-in-One Online Tools",
   "short_name": "SmartHub",
-  "description": "48+ free, private, client-side browser tools for AI writing, images, PDFs, calculators, and converters. No login required.",
+  "description": "53+ free, private, client-side browser tools for AI, images, PDFs, farmer & tractor calculators, and unit converters. No login required.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
@@ -28,5 +28,28 @@
       "purpose": "any"
     }
   ],
-  "categories": ["utilities", "productivity", "business"]
+  "shortcuts": [
+    {
+      "name": "Tractor Calculator (ट्रैक्टर)",
+      "short_name": "Tractor",
+      "description": "Calculate tractor rental, ploughing & diesel cost",
+      "url": "tractor-calculator.html",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bigha Land Calculator (बीघा नाप)",
+      "short_name": "Bigha",
+      "description": "Convert Bigha, Acre & field measurement",
+      "url": "bigha-calculator.html",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "All 53 Tools (सभी टूल्स)",
+      "short_name": "All Tools",
+      "description": "Browse all 53+ tools directory",
+      "url": "tools.html",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "categories": ["utilities", "productivity", "business", "agriculture"]
 }

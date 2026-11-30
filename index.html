@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>SmartHub – All-in-One Online Tools Website | Free, Fast &amp; Easy</title>
-  <meta name="description" content="SmartHub is your all-in-one suite of 48+ free, fast, and secure online tools for images, PDFs, calculations, QR codes, text, and development. 100% browser-based &amp; private.">
+  <meta name="description" content="SmartHub is your all-in-one suite of 53+ free, fast, and secure online tools for images, PDFs, calculations, QR codes, farmer calculators, text, and development. 100% browser-based &amp; private.">
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/">
   
   <meta property="og:type" content="website">
   <meta property="og:title" content="SmartHub – Everything You Need, All in One Smart Place">
-  <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Compress images, merge PDFs, calculate EMI, generate QR codes, format JSON and more.">
+  <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Compress images, merge PDFs, calculate EMI, tractor jutai, bigha land, generate QR codes, format JSON and more.">
   <meta property="og:url" content="https://smarthub.rk-solutions.co.in/">
   <meta property="og:site_name" content="SmartHub">
   
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SmartHub – All-in-One Free Online Tools">
-  <meta name="twitter:description" content="48+ free, fast, and secure client-side browser tools for images, PDFs, math, code and converters.">
+  <meta name="twitter:description" content="53+ free, fast, and secure client-side browser tools for images, PDFs, math, farmer calculators, code and converters.">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
   <link rel="manifest" href="manifest.json">
@@ -4246,7 +4246,9 @@ let deferredInstallPrompt = null;
 function initPWA() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        if (reg) reg.update();
+      }).catch(() => {});
     });
   }
 
