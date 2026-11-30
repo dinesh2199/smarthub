@@ -531,6 +531,10 @@ module.exports = {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
                 Download Measurement Sheet (Excel / CSV)
               </button>
+              <button type="button" class="btn btn-success" id="btn-share-land-whatsapp" style="background:#25D366; color:#ffffff; border:none; width:100%; margin-top:0.5rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                📲 WhatsApp पर नाप भेजें (Share on WhatsApp)
+              </button>
               <button type="button" class="btn btn-secondary" id="btn-copy-land-res" style="width:100%; margin-top:0.5rem;">
                 📋 Copy All Measurements
               </button>
@@ -659,6 +663,11 @@ module.exports = {
                   <div class="stat-label">Hectare (हेक्टेयर)</div>
                 </div>
               </div>
+
+              <button type="button" class="btn btn-success" id="btn-share-shape-whatsapp" style="background:#25D366; color:#ffffff; border:none; width:100%; margin-top:1rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                📲 WhatsApp पर खेत का रकबा भेजें
+              </button>
             </div>
           </div>
         </div>
@@ -786,6 +795,25 @@ module.exports = {
         }
       });
 
+      document.getElementById('btn-share-land-whatsapp').addEventListener('click', () => {
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+        const b = document.getElementById('res-bigha').textContent;
+        const a = document.getElementById('res-acre').textContent;
+        const g = document.getElementById('res-guntha').textContent;
+        const sf = document.getElementById('res-sqft').textContent;
+        const gaj = document.getElementById('res-gaj').textContent;
+        const text = '🌾 *जमीन नाप रिपोर्ट (Land Measurement)*\\n' +
+          '📍 मानक: ' + conf.desc + '\\n' +
+          '• कुल बीघा: ' + b + ' बीघा\\n' +
+          '• एकड़: ' + a + ' Acre\\n' +
+          '• गुंठा: ' + g + ' Guntha\\n' +
+          '• वर्ग फुट: ' + sf + '\\n' +
+          '• गज: ' + gaj + '\\n' +
+          '--------------------------------\\n' +
+          'SmartHub Land Calculator (स्मार्टहब)';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+      });
+
       document.getElementById('btn-copy-land-res').addEventListener('click', () => {
         const b = document.getElementById('res-bigha').textContent;
         const a = document.getElementById('res-acre').textContent;
@@ -882,6 +910,23 @@ module.exports = {
         document.getElementById('res-shape-guntha').textContent = guntha.toFixed(2);
         document.getElementById('res-shape-hectare').textContent = hectare.toFixed(4);
       }
+
+      document.getElementById('btn-share-shape-whatsapp').addEventListener('click', () => {
+        const conf = STATE_CONFIGS[stateSelect.value] || STATE_CONFIGS.gujarat;
+        const b = document.getElementById('res-shape-bigha').textContent;
+        const a = document.getElementById('res-shape-acre').textContent;
+        const sf = document.getElementById('res-shape-sqft').textContent;
+        const gaj = document.getElementById('res-shape-gaj').textContent;
+        const text = '📐 *खेत का रकबा नाप (Field Area Report)*\\n' +
+          '📍 मानक: ' + conf.desc + '\\n' +
+          '• कुल रकबा: ' + b + '\\n' +
+          '• एकड़: ' + a.replace('=', '').trim() + '\\n' +
+          '• वर्ग फुट: ' + sf + ' sq ft\\n' +
+          '• गज: ' + gaj + ' Gaj\\n' +
+          '--------------------------------\\n' +
+          'SmartHub Land Calculator (स्मार्टहब)';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+      });
 
       calcConverter();
     `
@@ -1041,8 +1086,12 @@ module.exports = {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
                 Download Balance Sheet (Excel / CSV)
               </button>
+              <button type="button" class="btn btn-success" id="btn-share-crop-whatsapp" style="background:#25D366; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                📲 WhatsApp पर फसल मुनाफा भेजें
+              </button>
               <button type="button" class="btn btn-secondary" id="btn-share-crop">
-                📤 Share / Copy Crop Report
+                📋 Copy Crop Report Text
               </button>
             </div>
           </div>
@@ -1184,6 +1233,28 @@ module.exports = {
         if (typeof downloadCSV === 'function') {
           downloadCSV('Crop_Profit_Report_' + crop.replace(/[\\s\\/\\(\\)]+/g, '_') + '.csv', rows);
         }
+      });
+
+      document.getElementById('btn-share-crop-whatsapp').addEventListener('click', () => {
+        const crop = cropSelect.options[cropSelect.selectedIndex].text;
+        const area = landVal.value + ' ' + landUnit.value;
+        const yieldQtl = yieldInput.value + ' Quintals (क्विंटल)';
+        const rate = '₹' + mandiRate.value + '/qtl';
+        const gross = document.getElementById('cp-gross-income').textContent;
+        const exp = document.getElementById('cp-total-expense').textContent;
+        const net = document.getElementById('cp-net-profit').textContent;
+
+        const text = '🌾 *फसल उत्पादन व मुनाफा पत्रक (Crop Profit)*\\n' +
+          '• फसल: ' + crop + '\\n' +
+          '• रकबा: ' + area + '\\n' +
+          '• अनुमानित उपज: ' + yieldQtl + ' @ ' + rate + '\\n' +
+          '• कुल आमदनी: ' + gross + '\\n' +
+          '• कुल खर्चा (लागत): ' + exp + '\\n' +
+          '--------------------------------\\n' +
+          '💰 *शुद्ध मुनाफा (Net Profit): ' + net + '*\\n' +
+          '--------------------------------\\n' +
+          'SmartHub Kisan Calculator (स्मार्टहब)';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
       });
 
       document.getElementById('btn-share-crop').addEventListener('click', () => {
@@ -1328,6 +1399,10 @@ module.exports = {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
               Download Fertilizer List (Excel / CSV)
             </button>
+            <button type="button" class="btn btn-success" id="btn-share-fert-whatsapp" style="background:#25D366; color:#ffffff; border:none; width:100%; margin-top:0.5rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+              📲 WhatsApp पर खाद का पर्चा भेजें
+            </button>
           </div>
         </div>
       </div>
@@ -1455,6 +1530,28 @@ module.exports = {
         if (typeof downloadCSV === 'function') {
           downloadCSV('Fertilizer_Requirement_Slip.csv', rows);
         }
+      });
+
+      document.getElementById('btn-share-fert-whatsapp').addEventListener('click', () => {
+        const crop = cropSel.options[cropSel.selectedIndex].text;
+        const area = areaInput.value + ' ' + unitSel.options[unitSel.selectedIndex].text;
+        const u = document.getElementById('bags-urea').textContent;
+        const d = document.getElementById('bags-dap').textContent;
+        const m = document.getElementById('bags-mop').textContent;
+        const pLabel = document.getElementById('label-phos-source').textContent;
+        const cost = document.getElementById('fert-total-cost').textContent;
+
+        const text = '🌱 *खाद व उर्वरक मांग पर्ची (Fertilizer Requirement)*\\n' +
+          '• फसल: ' + crop + '\\n' +
+          '• रकबा: ' + area + '\\n' +
+          '--------------------------------\\n' +
+          '🔵 यूरिया (Urea): ' + u + ' Bags (कट्टे)\\n' +
+          '🟢 ' + pLabel + ': ' + d + ' Bags (कट्टे)\\n' +
+          '🟠 पोटाश (MOP): ' + m + ' Bags (कट्टे)\\n' +
+          '💰 अनुमानित लागत: ' + cost + '\\n' +
+          '--------------------------------\\n' +
+          'SmartHub Kisan Calculator (स्मार्टहब)';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
       });
 
       calcFert();

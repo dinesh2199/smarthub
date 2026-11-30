@@ -226,6 +226,10 @@ module.exports = {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
                 Download Breakdown (Excel / CSV)
               </button>
+              <button class="btn btn-success" style="background:#25D366; color:#ffffff; border:none; width:100%; display:flex; align-items:center; justify-content:center; gap:0.5rem;" id="btn-share-gst-whatsapp">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                Share GST Summary on WhatsApp
+              </button>
               <button class="btn btn-secondary" style="width:100%;" id="btn-copy-gst">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 Copy Calculation Summary
@@ -325,6 +329,27 @@ module.exports = {
           downloadCSV('GST_Breakdown_' + rate + 'pct.csv', rows);
         }
       });
+
+      document.getElementById('btn-share-gst-whatsapp').addEventListener('click', () => {
+        const net = document.getElementById('gst-net-amount').textContent;
+        const total = document.getElementById('gst-total-amount').textContent;
+        const tax = document.getElementById('gst-tax-amount').textContent;
+        const rate = customRateInput.value;
+        const cgst = document.getElementById('cgst-amount').textContent;
+        const sgst = document.getElementById('sgst-amount').textContent;
+
+        const text = '🧾 *GST Tax Breakdown Summary*\\n' +
+          '• Net Base Amount: ' + net + '\\n' +
+          '• GST Rate: ' + rate + '%\\n' +
+          '• Total GST: ' + tax + '\\n' +
+          '  ↳ CGST (Central): ' + cgst + '\\n' +
+          '  ↳ SGST (State): ' + sgst + '\\n' +
+          '--------------------------------\\n' +
+          '💰 *Total Gross Amount: ' + total + '*\\n' +
+          '--------------------------------\\n' +
+          'SmartHub GST Calculator';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+      });
     `
   },
 
@@ -364,6 +389,10 @@ module.exports = {
             <button type="button" class="btn btn-success btn-sm" id="btn-export-invoice-excel" style="background:#16a34a; color:#ffffff; border:none; display:flex; align-items:center; gap:0.5rem;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M10 9h4"/></svg>
               Download Excel (CSV)
+            </button>
+            <button type="button" class="btn btn-success btn-sm" id="btn-share-invoice-whatsapp" style="background:#25D366; color:#ffffff; border:none; display:flex; align-items:center; gap:0.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+              Share on WhatsApp
             </button>
           </div>
         </div>
@@ -533,6 +562,25 @@ module.exports = {
         if (typeof downloadCSV === 'function') {
           downloadCSV('Invoice_' + invNum.replace(/\\s+/g, '_') + '.csv', rows);
         }
+      });
+
+      document.getElementById('btn-share-invoice-whatsapp').addEventListener('click', () => {
+        const company = document.getElementById('inv-company-name').value;
+        const clientName = document.getElementById('inv-client-name').value;
+        const invNum = document.getElementById('inv-number').value;
+        const dueDate = document.getElementById('inv-due-date').value;
+        const grandTotal = document.getElementById('inv-grand-total').textContent;
+        const curr = document.getElementById('inv-currency').value;
+
+        const text = '📄 *INVOICE: ' + invNum + '*\\n' +
+          '🏢 *From:* ' + company + '\\n' +
+          '👤 *Billed To:* ' + clientName + '\\n' +
+          '📅 *Due Date:* ' + dueDate + '\\n' +
+          '--------------------------------\\n' +
+          '💰 *Total Due: ' + curr + ' ' + grandTotal + '*\\n' +
+          '--------------------------------\\n' +
+          'SmartHub Free Invoice Generator';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
       });
 
       document.getElementById('btn-load-sample').addEventListener('click', () => {
@@ -709,6 +757,10 @@ module.exports = {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
               Download Repayment Schedule (Excel / CSV)
             </button>
+            <button class="btn btn-success" style="background:#25D366; color:#ffffff; border:none; width:100%; margin-top:0.5rem; display:flex; align-items:center; justify-content:center; gap:0.5rem;" id="btn-share-emi-whatsapp">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+              Share EMI Details on WhatsApp
+            </button>
           </div>
         </div>
       </div>
@@ -799,6 +851,27 @@ module.exports = {
         if (typeof downloadCSV === 'function') {
           downloadCSV('Loan_EMI_Schedule_' + tenureVal + 'Years.csv', rows);
         }
+      });
+
+      document.getElementById('btn-share-emi-whatsapp').addEventListener('click', () => {
+        const emi = document.getElementById('emi-monthly-val').textContent;
+        const p = document.getElementById('emi-principal-disp').textContent;
+        const interest = document.getElementById('emi-interest-disp').textContent;
+        const total = document.getElementById('emi-total-disp').textContent;
+        const tenure = tenureInput.value + ' Years';
+        const rate = rateInput.value + '% p.a.';
+
+        const text = '🏦 *Loan EMI Calculation Summary*\\n' +
+          '• Principal Loan: ' + p + '\\n' +
+          '• Interest Rate: ' + rate + '\\n' +
+          '• Loan Tenure: ' + tenure + '\\n' +
+          '--------------------------------\\n' +
+          '💳 *Monthly EMI: ' + emi + '*\\n' +
+          '• Total Interest: ' + interest + '\\n' +
+          '💰 *Total Repayment: ' + total + '*\\n' +
+          '--------------------------------\\n' +
+          'SmartHub EMI Calculator';
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
       });
     `
   },

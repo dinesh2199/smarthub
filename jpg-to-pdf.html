@@ -2706,6 +2706,11 @@ body {
       </nav>
 
       <div class="header-actions">
+        <select id="lang-select" class="lang-selector" aria-label="Select Language" style="background:var(--bg-surface-alt); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-sm); font-size:0.75rem; font-weight:600; padding:2px 6px; cursor:pointer; outline:none; height:34px;">
+          <option value="en">🌐 English</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+          <option value="gu">🇮🇳 ગુજરાતી</option>
+        </select>
         <button class="btn-icon theme-toggle" title="Toggle Theme" aria-label="Toggle Theme">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -3871,6 +3876,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initGlobalSearch();
   initNewsletter();
   trackCurrentTool();
+  initLanguageSwitcher();
   initPWA();
 });
 
@@ -4499,9 +4505,168 @@ function downloadCSV(filename, rows) {
   }
 }
 
+/* ===================================================================
+   Universal WhatsApp Sharing & Multilingual System (EN / HI / GU)
+=================================================================== */
+function shareOnWhatsApp(text) {
+  const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
+  window.open(url, '_blank');
+}
+
+const I18N_TRANSLATIONS = {
+  hi: {
+    'Home': 'होम',
+    'All Tools': 'सभी टूल्स',
+    'Categories ▾': 'श्रेणियां ▾',
+    'About Us': 'हमारे बारे में',
+    'Contact': 'संपर्क',
+    'Contact Support': 'सपोर्ट संपर्क',
+    'Privacy Policy': 'प्राइवेसी पॉलिसी',
+    'Terms & Conditions': 'नियम व शर्तें',
+    'Disclaimer': 'अस्वीकरण',
+    'Sitemap': 'साइटमैप',
+    'Tool Categories': 'टूल्स श्रेणियां',
+    'Popular Tools': 'लोकप्रिय टूल्स',
+    'Company & Legal': 'कंपनी व नियम',
+    'Search 53+ tools (e.g. tractor, bigha, image, pdf)...': '53+ टूल्स खोजें (जैसे: ट्रैक्टर, बीघा, फोटो, पीडीएफ)...',
+    'Popular Searches:': 'लोकप्रिय खोजें:',
+    'All Your Online Tools in One Smart Place': 'आपके सभी ऑनलाइन टूल्स, एक स्मार्ट जगह पर',
+    'Free, Fast & Easy Online Tools for Everyone. Transform images, convert PDFs, run financial calculations, generate QR codes, and format code—all right inside your browser.': 'सभी के लिए 100% फ्री, सुरक्षित और तेज़ टूल्स। फोटो एडिट करें, पीडीएफ बदलें, ट्रैक्टर व बीघा नापें, बिल बनाएं और कोड फॉर्मेट करें—सीधे अपने ब्राउज़र में।',
+    'Everything You Need, All in One Smart Place. 100% free, browser-processed, privacy-first online tools for everyone.': 'सभी के लिए 100% फ्री, सुरक्षित और प्राइवेट टूल्स। सब कुछ एक ही स्मार्ट जगह पर।',
+    '100% Free & Private Browser Processing': '100% फ्री व सुरक्षित ब्राउज़र प्रोसेसिंग',
+    'Farmer Tools': 'किसान टूल्स',
+    'AI Tools': 'एआई टूल्स',
+    'Image Tools': 'इमेज टूल्स',
+    'PDF Tools': 'पीडीएफ टूल्स',
+    'Calculators': 'कैलकुलेटर',
+    'QR Code Tools': 'क्यूआर कोड टूल्स',
+    'Text Tools': 'टेक्स्ट टूल्स',
+    'Developer Tools': 'डेवलपर टूल्स',
+    'Unit Converters': 'यूनिट कनवर्टर',
+    'Other Utilities': 'अन्य उपयोगिताएं',
+    'Starred Tools': 'पसंदीदा टूल्स (Starred)',
+    'Recently Used Tools': 'हाल ही में इस्तेमाल किए गए टूल्स',
+    'Explore All 53+ Tools': 'सभी 53+ टूल्स देखें',
+    'Open Tool': 'टूल खोलें',
+    'Direct Support Channels': 'सीधे सहायता चैनल',
+    'Phone & WhatsApp Support': 'फोन व व्हाट्सएप सहायता',
+    'Chat on WhatsApp': 'व्हाट्सएप पर बात करें',
+    'Call Now': 'कॉल करें',
+    'Email Support': 'ईमेल सहायता',
+    'Platform Availability': 'प्लेटफ़ॉर्म उपलब्धता',
+    'Data Privacy Guaranteed': 'डेटा प्राइवेसी की पूरी गारंटी'
+  },
+  gu: {
+    'Home': 'હોમ',
+    'All Tools': 'બધા સાધનો',
+    'Categories ▾': 'કેટેગરીઝ ▾',
+    'About Us': 'અમારા વિશે',
+    'Contact': 'સંપર્ક',
+    'Contact Support': 'સપોર્ટ સંપર્ક',
+    'Privacy Policy': 'પ્રાઇવસી પોલિસી',
+    'Terms & Conditions': 'નિયમો અને શરતો',
+    'Disclaimer': 'ડિસ્ક્લેમર',
+    'Sitemap': 'સાઇટમેપ',
+    'Tool Categories': 'સાધનો કેટેગરીઝ',
+    'Popular Tools': 'પ્રખ્યાત સાધનો',
+    'Company & Legal': 'કંપની અને કાયદાકીય',
+    'Search 53+ tools (e.g. tractor, bigha, image, pdf)...': '53+ સાધનો શોધો (જેમ કે: ટ્રેક્ટર, વીઘા, ફોટો, પીડીએફ)...',
+    'Popular Searches:': 'પ્રખ્યાત શોધો:',
+    'All Your Online Tools in One Smart Place': 'તમારા બધા ઓનલાઇન સાધનો, એક સ્માર્ટ જગ્યાએ',
+    'Free, Fast & Easy Online Tools for Everyone. Transform images, convert PDFs, run financial calculations, generate QR codes, and format code—all right inside your browser.': 'બધા માટે 100% મફત, ઝડપી અને સુરક્ષિત સાધનો. ફોટા સંપાદિત કરો, પીડીએફ બદલો, ટ્રેક્ટર-વીઘા ગણો, બિલ બનાવો—સીધા બ્રાઉઝરમાં.',
+    'Everything You Need, All in One Smart Place. 100% free, browser-processed, privacy-first online tools for everyone.': 'બધા માટે 100% મફત, સુરક્ષિત અને પ્રાઇવેટ સાધનો. બધું એક જ સ્માર્ટ જગ્યાએ.',
+    '100% Free & Private Browser Processing': '100% મફત અને સુરક્ષિત બ્રાઉઝર પ્રોસેસિંગ',
+    'Farmer Tools': 'ખેડૂત સાધનો',
+    'AI Tools': 'AI સાધનો',
+    'Image Tools': 'ફોટો સાધનો',
+    'PDF Tools': 'પીડીએફ સાધનો',
+    'Calculators': 'ગણતરી સાધનો',
+    'QR Code Tools': 'QR કોડ સાધનો',
+    'Text Tools': 'ટેક્સ્ટ સાધનો',
+    'Developer Tools': 'ડેવલપર સાધનો',
+    'Unit Converters': 'એકમ કન્વર્ટર',
+    'Other Utilities': 'અન્ય ઉપયોગી સાધનો',
+    'Starred Tools': 'મનપસંદ સાધનો (Starred)',
+    'Recently Used Tools': 'તાજેતરમાં વપરાયેલ સાધનો',
+    'Explore All 53+ Tools': 'બધા 53+ સાધનો જુઓ',
+    'Open Tool': 'સાધન ખોલો',
+    'Direct Support Channels': 'સીધા સપોર્ટ માધ્યમો',
+    'Phone & WhatsApp Support': 'ફોન અને WhatsApp સપોર્ટ',
+    'Chat on WhatsApp': 'WhatsApp પર વાત કરો',
+    'Call Now': 'કૉલ કરો',
+    'Email Support': 'ઈમેલ સપોર્ટ',
+    'Platform Availability': 'પ્લેટફોર્મ ઉપલબ્ધતા',
+    'Data Privacy Guaranteed': 'ડેટા પ્રાઇવસીની સંપૂર્ણ ખાતરી'
+  }
+};
+
+function getSmartHubLanguage() {
+  return localStorage.getItem('smarthub_lang') || 'en';
+}
+
+function setSmartHubLanguage(lang) {
+  localStorage.setItem('smarthub_lang', lang);
+  if (lang === 'en') {
+    window.location.reload();
+  } else {
+    applySmartHubLanguage(lang);
+    if (typeof showToast === 'function') {
+      showToast(lang === 'hi' ? 'भाषा हिन्दी में बदल दी गई है 🇮🇳' : 'ભાષા ગુજરાતીમાં બદલાઈ ગઈ છે 🇮🇳', 'success');
+    }
+  }
+}
+
+function applySmartHubLanguage(lang) {
+  if (!lang || lang === 'en') return;
+  const dict = I18N_TRANSLATIONS[lang];
+  if (!dict) return;
+
+  const selectors = document.querySelectorAll('.lang-selector, #lang-select');
+  selectors.forEach(s => { if (s) s.value = lang; });
+
+  const searchInput = document.getElementById('search-input');
+  if (searchInput && dict['Search 53+ tools (e.g. tractor, bigha, image, pdf)...']) {
+    searchInput.placeholder = dict['Search 53+ tools (e.g. tractor, bigha, image, pdf)...'];
+  }
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while (node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (parent && (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.tagName === 'TEXTAREA' || parent.tagName === 'CODE')) {
+      continue;
+    }
+    const txt = node.nodeValue.trim();
+    if (dict[txt]) {
+      node.nodeValue = node.nodeValue.replace(txt, dict[txt]);
+    }
+  }
+
+  document.querySelectorAll('.nav-link, .dropdown-item span, .footer-col h4, .footer-links a, .hero-title, .hero-desc, .category-card-title, .tool-card-category').forEach(el => {
+    const t = el.textContent.trim();
+    if (dict[t]) el.textContent = dict[t];
+  });
+}
+
+function initLanguageSwitcher() {
+  const selectors = document.querySelectorAll('.lang-selector, #lang-select');
+  const savedLang = getSmartHubLanguage();
+  selectors.forEach(s => {
+    s.value = savedLang;
+    s.addEventListener('change', (e) => {
+      setSmartHubLanguage(e.target.value);
+    });
+  });
+
+  if (savedLang !== 'en') {
+    applySmartHubLanguage(savedLang);
+  }
+}
+
 // Global exports
 window.showToast = showToast;
 window.downloadCSV = downloadCSV;
+window.shareOnWhatsApp = shareOnWhatsApp;
 window.copyToClipboard = copyToClipboard;
 window.getToolUrl = getToolUrl;
 window.getFavorites = getFavorites;
@@ -4512,6 +4677,9 @@ window.trackCurrentTool = trackCurrentTool;
 window.getRecentTools = getRecentTools;
 window.shareTool = shareTool;
 window.initToolRating = initToolRating;
+window.getSmartHubLanguage = getSmartHubLanguage;
+window.setSmartHubLanguage = setSmartHubLanguage;
+window.applySmartHubLanguage = applySmartHubLanguage;
 
   </script>
   <script>
