@@ -1890,12 +1890,15 @@ ul, ol {
         <a href="tools.html" class="nav-link">All Tools</a>
         <a href="about.html" class="nav-link">About Us</a>
         <a href="contact.html" class="nav-link active">Contact</a>
-        <button type="button" class="nav-link" onclick="if(window.updateAppNow)window.updateAppNow();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:600; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
-          🔄 <span>Update App (रिफ्रेश)</span>
+        <button type="button" class="nav-link nav-menu-download-item" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:700; align-items:center; gap:0.4rem; padding:0.5rem 0;">
+          📲 <span>Download App (Android &amp; iOS)</span>
         </button>
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-primary header-download-btn" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.75rem; font-weight:700; padding:0.3rem 0.65rem; border-radius:9999px; white-space:nowrap;">
+          <span>📲 Download App</span>
+        </button>
         <select id="lang-select" class="lang-selector" aria-label="Select Language" style="background:var(--bg-surface-alt); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-sm); font-size:0.75rem; font-weight:600; padding:2px 6px; cursor:pointer; outline:none; height:34px;">
           <option value="en">🌐 English</option>
           <option value="hi">🇮🇳 हिन्दी</option>
@@ -1968,6 +1971,23 @@ ul, ol {
 
         <!-- Contact Info & FAQs -->
         <div style="display:flex; flex-direction:column; gap:1.5rem;">
+          <!-- Founder & Creator Card -->
+          <div class="result-box" style="border-left: 4px solid var(--primary); background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%);">
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.85rem;">
+              <div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg, #2563eb, #7c3aed); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:800; box-shadow:0 6px 12px rgba(37,99,235,0.25); flex-shrink:0;">
+                DR
+              </div>
+              <div>
+                <span style="display:inline-block; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--primary); background:rgba(37,99,235,0.1); padding:2px 8px; border-radius:999px;">Founder &amp; Creator</span>
+                <h3 style="font-size:1.25rem; font-weight:800; margin:0.2rem 0 0; color:var(--text-main);">Dinesh Rana</h3>
+                <p style="font-size:0.825rem; font-weight:600; color:var(--text-muted); margin:0;">Founder &amp; Creator of SmartHub</p>
+              </div>
+            </div>
+            <p style="font-size:0.875rem; line-height:1.65; color:var(--text-muted); margin:0; font-style:italic;">
+              &ldquo;SmartHub was founded by Dinesh Rana with a vision to make everyday digital tasks simple, fast, and accessible to everyone. His goal is to provide free, reliable, and privacy-focused online tools that make people's digital lives easier.&rdquo;
+            </p>
+          </div>
+
           <div class="result-box">
             <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Direct Support Channels</h3>
             
@@ -2053,8 +2073,8 @@ ul, ol {
   <footer class="site-footer">
     <div class="container">
       <div class="footer-bottom">
-        <p>&copy; 2026 SmartHub. All rights reserved. Processed safely in your browser. Powered by <a href="https://rk-solutions.co.in" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">RK Solutions</a>.</p>
-        <p><a href="privacy-policy.html">Privacy</a> • <a href="terms.html">Terms</a> • <a href="disclaimer.html">Disclaimer</a></p>
+        <p>&copy; 2026 SmartHub. All rights reserved. Processed safely in your browser.</p>
+        <p>Powered by <a href="https://rk-solutions.co.in" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">RK Solutions</a> &bull; Built with ❤️ for speed, simplicity, and privacy. • 📞 <a href="tel:+919328142199">+91 93281 42199</a> • ✉️ <a href="mailto:dineshrana24718@gmail.com">dineshrana24718@gmail.com</a> • <a href="privacy-policy.html">Privacy</a> • <a href="terms.html">Terms</a> • <a href="disclaimer.html">Disclaimer</a></p>
       </div>
     </div>
   </footer>
