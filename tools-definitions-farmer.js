@@ -489,7 +489,7 @@ module.exports = {
                 <span class="badge badge-primary">Instant</span>
               </div>
 
-              <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:1rem;">
+              <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom:1rem;">
                 <div class="stat-card" style="background:rgba(37, 99, 235, 0.05); border:1px solid rgba(37, 99, 235, 0.2);">
                   <div class="stat-value" id="res-bigha" style="font-size:1.35rem; color:var(--primary);">1.00</div>
                   <div class="stat-label" style="font-weight:700;">Bigha (बीघा)</div>

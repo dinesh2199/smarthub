@@ -427,7 +427,7 @@ module.exports = {
           <!-- Billed To Details -->
           <div style="margin-bottom:1.5rem; background:#f8fafc; padding:1rem; border-radius:8px; border:1px solid #e2e8f0;">
             <span style="font-size:0.75rem; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:0.5px;">Billed To / Customer Details</span>
-            <div class="inv-billed-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:0.5rem;">
+            <div class="inv-billed-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-top:0.5rem;">
               <div>
                 <input type="text" id="inv-client-name" value="Acme Global Solutions Pvt Ltd" placeholder="Client / Business Name" style="font-size:1rem; font-weight:700; width:100%; border:none; outline:none; background:transparent; margin-bottom:0.25rem;">
                 <input type="text" id="inv-client-gst" value="GSTIN: 29BBBBB1111B1Z2" placeholder="Client GSTIN / Tax ID" style="font-size:0.8125rem; width:100%; border:none; outline:none; background:transparent; color:#64748b;">

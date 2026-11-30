@@ -1278,4 +1278,57 @@ body {
   border-color: #25d366;
 }
 
+/* Mobile Responsive Overrides for All 53 Tool Workspaces */
+@media (max-width: 768px) {
+  .workspace-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+
+  .workspace-col {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .tool-workspace {
+    padding: 1rem 0.85rem !important;
+  }
+
+  .dropzone {
+    padding: 1.5rem 1rem !important;
+  }
+
+  .result-box {
+    padding: 1.25rem 1rem !important;
+  }
+
+  .inv-billed-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem !important;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+
+  .stat-card {
+    padding: 0.75rem 0.5rem !important;
+  }
+
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .file-preview-card {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+
+  .form-row {
+    flex-direction: column !important;
+  }
+}
+
 

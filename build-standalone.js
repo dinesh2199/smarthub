@@ -170,7 +170,7 @@ function getStandaloneFooter() {
     <div style="font-size:0.65rem; color:var(--text-light); text-transform:uppercase; letter-spacing:0.5px;">Advertisement</div>
     <div style="min-height:50px; display:flex; align-items:center; justify-content:center;">
       <ins class="adsbygoogle"
-           style="display:inline-block; min-width:320px; max-width:728px; height:50px;"
+           style="display:inline-block; width:100%; min-width:250px; max-width:728px; height:50px;"
            data-ad-client="ca-pub-9002868917288395"
            data-ad-slot="9081274825"></ins>
       <script>
