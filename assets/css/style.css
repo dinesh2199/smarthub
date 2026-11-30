@@ -308,6 +308,24 @@ ul, ol {
   gap: 1rem;
 }
 
+/* Navigation Download Button Responsive Rules */
+.nav-menu-download-item {
+  display: none !important;
+}
+
+.header-download-btn {
+  display: inline-flex !important;
+}
+
+@media (max-width: 991px) {
+  .header-download-btn {
+    display: none !important;
+  }
+  .nav-menu-download-item {
+    display: flex !important;
+  }
+}
+
 .btn-icon {
   width: 40px;
   height: 40px;

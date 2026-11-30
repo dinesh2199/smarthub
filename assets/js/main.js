@@ -1091,7 +1091,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=9').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=10').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

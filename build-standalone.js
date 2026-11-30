@@ -67,7 +67,7 @@ function getStandaloneHeader(activePage = '') {
 
         <a href="about.html" class="nav-link ${activePage === 'about' ? 'active' : ''}">About Us</a>
         <a href="contact.html" class="nav-link ${activePage === 'contact' ? 'active' : ''}">Contact</a>
-        <button type="button" class="nav-link" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
+        <button type="button" class="nav-link nav-menu-download-item" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:700; align-items:center; gap:0.4rem; padding:0.5rem 0;">
           📲 <span>Download App (Android &amp; iOS)</span>
         </button>
       </nav>

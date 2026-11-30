@@ -424,6 +424,24 @@ ul, ol {
   gap: 1rem;
 }
 
+/* Navigation Download Button Responsive Rules */
+.nav-menu-download-item {
+  display: none !important;
+}
+
+.header-download-btn {
+  display: inline-flex !important;
+}
+
+@media (max-width: 991px) {
+  .header-download-btn {
+    display: none !important;
+  }
+  .nav-menu-download-item {
+    display: flex !important;
+  }
+}
+
 .btn-icon {
   width: 40px;
   height: 40px;
@@ -3137,7 +3155,7 @@ body {
 
         <a href="about.html" class="nav-link ">About Us</a>
         <a href="contact.html" class="nav-link ">Contact</a>
-        <button type="button" class="nav-link" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
+        <button type="button" class="nav-link nav-menu-download-item" onclick="if(window.showAppDownloadModal)window.showAppDownloadModal();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:700; align-items:center; gap:0.4rem; padding:0.5rem 0;">
           📲 <span>Download App (Android &amp; iOS)</span>
         </button>
       </nav>
@@ -5404,7 +5422,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=9').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=10').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
