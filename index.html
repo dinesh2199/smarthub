@@ -964,9 +964,8 @@ ul, ol {
 }
 
 .ad-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  text-align: center;
   background: var(--bg-surface-alt);
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-md);
@@ -977,16 +976,25 @@ ul, ol {
   font-weight: 500;
   position: relative;
   min-height: 90px;
+  width: 100%;
+}
+
+.ad-slot ins.adsbygoogle {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 auto !important;
 }
 
 .ad-slot-leaderboard {
   max-width: 728px;
-  height: 90px;
+  min-height: 90px;
+  width: 100%;
 }
 
 .ad-slot-rectangle {
   max-width: 336px;
-  height: 280px;
+  min-height: 280px;
+  width: 100%;
 }
 
 .ad-slot-responsive {
