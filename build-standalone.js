@@ -224,12 +224,14 @@ function buildStandaloneIndex() {
 
       <!-- Instant Functional Search Bar -->
       <div class="search-container">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" class="search-input" id="global-search-input" placeholder="Search any tool... (Press '/' or 'Ctrl+K' to focus)" autocomplete="off">
-          <button class="search-clear" id="search-clear" title="Clear Search">✕</button>
+        <div class="search-box-wrapper">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="global-search-input" placeholder="Search any tool... (Press '/' or 'Ctrl+K' to focus)" autocomplete="off">
+            <button class="search-clear" id="search-clear" title="Clear Search">✕</button>
+          </div>
+          <div class="search-results-dropdown" id="search-dropdown"></div>
         </div>
-        <div class="search-results-dropdown" id="search-dropdown"></div>
 
         <!-- Quick Search Tags -->
         <div class="quick-tags">

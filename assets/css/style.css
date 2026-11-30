@@ -482,6 +482,11 @@ ul, ol {
   position: relative;
 }
 
+.search-box-wrapper {
+  position: relative;
+  width: 100%;
+}
+
 .search-box {
   display: flex;
   align-items: center;
@@ -533,10 +538,10 @@ ul, ol {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
-  max-height: 380px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  max-height: 420px;
   overflow-y: auto;
-  z-index: 50;
+  z-index: 9999;
   display: none;
   text-align: left;
 }

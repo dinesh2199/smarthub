@@ -170,14 +170,71 @@ function initGlobalSearch() {
 
     if (typeof SMARTHUB_TOOLS === 'undefined') return;
 
-    const filtered = SMARTHUB_TOOLS.filter(tool => {
-      return tool.name.toLowerCase().includes(query) ||
-             tool.desc.toLowerCase().includes(query) ||
-             tool.categoryName.toLowerCase().includes(query) ||
-             (tool.keywords && tool.keywords.some(k => k.toLowerCase().includes(query)));
+    // Smart Relevance Scoring
+    const scoredTools = [];
+    SMARTHUB_TOOLS.forEach(tool => {
+      const q = query.toLowerCase();
+      const words = q.split(/\s+/).filter(Boolean);
+      const name = tool.name.toLowerCase();
+      const cat = (tool.categoryName || '').toLowerCase();
+      const desc = (tool.desc || '').toLowerCase();
+      const keywords = (tool.keywords || []).map(k => k.toLowerCase());
+
+      let score = 0;
+      let matchedKeyword = '';
+
+      // 1. Exact full name match
+      if (name === q) score += 3000;
+      // 2. Name starts with query
+      else if (name.startsWith(q)) score += 1800;
+      // 3. Any word in name starts with query
+      else if (name.split(/\s+/).some(w => w.startsWith(q))) score += 1200;
+      // 4. Name contains query
+      else if (name.includes(q)) score += 600;
+
+      // 5. Keywords match
+      for (const kw of keywords) {
+        if (kw === q) {
+          score += 1500;
+          if (!matchedKeyword) matchedKeyword = kw;
+        } else if (kw.startsWith(q)) {
+          score += 1000;
+          if (!matchedKeyword) matchedKeyword = kw;
+        } else if (kw.split(/\s+/).some(w => w.startsWith(q))) {
+          score += 750;
+          if (!matchedKeyword) matchedKeyword = kw;
+        } else if (kw.includes(q)) {
+          score += 400;
+          if (!matchedKeyword) matchedKeyword = kw;
+        }
+      }
+
+      // 6. Category match
+      if (cat === q) score += 900;
+      else if (cat.startsWith(q)) score += 700;
+      else if (cat.split(/\s+/).some(w => w.startsWith(q))) score += 500;
+      else if (cat.includes(q)) score += 250;
+
+      // 7. Description match
+      if (desc.split(/\s+/).some(w => w.startsWith(q))) score += 150;
+      else if (desc.includes(q)) score += 80;
+
+      // 8. Multi-word match bonus
+      if (words.length > 1) {
+        const full = `${name} ${cat} ${keywords.join(' ')} ${desc}`;
+        if (words.every(w => full.includes(w))) score += 500;
+      }
+
+      if (tool.popular) score += 20;
+      if (tool.trending) score += 15;
+
+      if (score > 0) {
+        scoredTools.push({ ...tool, score, matchedKeyword });
+      }
     });
 
-    renderSearchResults(filtered, query, searchDropdown);
+    scoredTools.sort((a, b) => b.score - a.score);
+    renderSearchResults(scoredTools, query, searchDropdown);
   });
 
   if (searchClear) {
@@ -203,22 +260,34 @@ function renderSearchResults(results, query, container) {
   if (results.length === 0) {
     container.innerHTML = `
       <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.9375rem;">
-        No tools found matching "<strong>${escapeHtml(query)}</strong>". Try searching for <em>PDF, image, calculator, QR</em>.
+        No tools found matching "<strong>${escapeHtml(query)}</strong>". Try searching for <em>tractor, bigha, PDF, image, calculator</em>.
       </div>
     `;
     container.style.display = 'block';
     return;
   }
 
-  container.innerHTML = results.slice(0, 7).map(tool => `
+  const itemsHtml = results.slice(0, 8).map(tool => `
     <a href="${getToolUrl(tool.id)}" class="search-result-item">
       <div class="search-result-icon">${tool.icon}</div>
-      <div class="search-result-info">
-        <h4>${highlightMatch(tool.name, query)} <span class="badge badge-primary" style="font-size:0.65rem; margin-left:0.5rem;">${tool.categoryName}</span></h4>
-        <p>${tool.desc}</p>
+      <div class="search-result-info" style="flex:1;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.15rem;">
+          <h4 style="margin:0;">${highlightMatch(tool.name, query)}</h4>
+          <span class="badge ${tool.category === 'agriculture' ? 'badge-warning' : 'badge-primary'}" style="font-size:0.65rem;">${tool.categoryName}</span>
+          ${tool.matchedKeyword ? `<span style="font-size:0.68rem; color:var(--text-muted); background:var(--bg-surface-alt); border:1px solid var(--border-color); padding:1px 5px; border-radius:4px;">🏷️ ${escapeHtml(tool.matchedKeyword)}</span>` : ''}
+        </div>
+        <p style="margin:0; font-size:0.8125rem; color:var(--text-muted); line-height:1.4;">${highlightMatch(tool.desc, query)}</p>
       </div>
     </a>
   `).join('');
+
+  container.innerHTML = `
+    <div style="padding:0.5rem 1rem; background:var(--bg-surface-alt); border-bottom:1px solid var(--border-color); font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+      <span>Found <strong>${results.length}</strong> matching tools</span>
+      <span style="font-size:0.7rem;">Top results by relevance</span>
+    </div>
+    ${itemsHtml}
+  `;
 
   container.style.display = 'block';
 }

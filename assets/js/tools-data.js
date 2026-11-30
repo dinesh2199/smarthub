@@ -638,7 +638,7 @@ const SMARTHUB_TOOLS = [
     popular: true,
     recent: true,
     trending: true,
-    keywords: ["tractor calculator", "tractor jutai calculator", "tractor rent calculator", "tractor hourly rate", "rotavator cost", "diesel consumption tractor", "tractor bill receipt", "kisan tractor hisab", "tractor bigha calculator", "tractor chal raha hai calculator"],
+    keywords: ["farmer", "kisan", "farmer tools", "fa", "tractor", "tractor calculator", "tractor jutai calculator", "tractor rent calculator", "tractor hourly rate", "rotavator cost", "diesel consumption tractor", "tractor bill receipt", "kisan tractor hisab", "tractor bigha calculator", "tractor chal raha hai calculator", "tractor chala"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="4"/><path d="M9 18h5"/><path d="M9 15h4l1-5H9v5z"/><path d="M14 10h4v2h-4z"/><path d="M6 15V9h3"/></svg>`
   },
   {
@@ -650,7 +650,7 @@ const SMARTHUB_TOOLS = [
     popular: true,
     recent: true,
     trending: true,
-    keywords: ["bigha calculator", "bigha to acre", "land measurement calculator", "jamin nap calculator", "guntha to bigha", "acre to bigha", "vigha calculator", "hectare to bigha", "khet ka rakba", "patwari jamin calculator", "bigha converter", "jamin ka vigha calculator"],
+    keywords: ["farmer", "kisan", "farmer tools", "fa", "bigha", "vigha", "bigha calculator", "bigha to acre", "land measurement calculator", "jamin nap calculator", "guntha to bigha", "acre to bigha", "vigha calculator", "hectare to bigha", "khet ka rakba", "patwari jamin calculator", "bigha converter", "jamin ka vigha calculator", "jamin", "zamin"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 9v12"/><path d="M3 15h18"/></svg>`
   },
   {
@@ -662,7 +662,7 @@ const SMARTHUB_TOOLS = [
     popular: true,
     recent: true,
     trending: false,
-    keywords: ["crop profit calculator", "fasal munafa calculator", "crop yield calculator", "kisan income calculator", "wheat profit calculator", "cotton yield profit", "agriculture profit calculator", "cost of cultivation"],
+    keywords: ["farmer", "kisan", "farmer tools", "fa", "fasal", "crop profit calculator", "fasal munafa calculator", "crop yield calculator", "kisan income calculator", "wheat profit calculator", "cotton yield profit", "agriculture profit calculator", "cost of cultivation"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><path d="M18 9l2-2m-2 4l2 2"/></svg>`
   },
   {
@@ -674,7 +674,7 @@ const SMARTHUB_TOOLS = [
     popular: false,
     recent: true,
     trending: false,
-    keywords: ["fertilizer calculator", "khad calculator", "urea dap calculator", "npk calculator", "fertilizer bags per acre", "fertilizer dosage per bigha", "kisan khad hisab"],
+    keywords: ["farmer", "kisan", "farmer tools", "khad", "urea", "dap", "fertilizer calculator", "khad calculator", "urea dap calculator", "npk calculator", "fertilizer bags per acre", "fertilizer dosage per bigha", "kisan khad hisab"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`
   },
   {
@@ -686,7 +686,7 @@ const SMARTHUB_TOOLS = [
     popular: false,
     recent: true,
     trending: false,
-    keywords: ["irrigation calculator", "tubewell calculator", "motor run time calculator", "sichai calculator", "water pump calculator", "drip irrigation water calculator", "borewell water calculation"],
+    keywords: ["farmer", "kisan", "farmer tools", "sichai", "tubewell", "motor", "water pump", "irrigation calculator", "tubewell calculator", "motor run time calculator", "sichai calculator", "water pump calculator", "drip irrigation water calculator", "borewell water calculation"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 12v4"/></svg>`
   }
 ];
