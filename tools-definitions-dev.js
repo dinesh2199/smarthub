@@ -528,7 +528,7 @@ module.exports = {
             <textarea class="form-control" id="css-input" rows="12" style="font-family:monospace; font-size:0.875rem;" placeholder="/* Paste raw CSS code here */&#10;.site-header {&#10;  position: sticky;&#10;  top: 0;&#10;  background: #ffffff;&#10;}"></textarea>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div class="form-row">
             <button class="btn btn-primary" id="btn-minify-css">
               <span>⚡ Minify CSS</span>
             </button>
@@ -559,7 +559,7 @@ module.exports = {
             <textarea class="form-control" id="css-output" rows="9" style="font-family:monospace; font-size:0.875rem;" readonly placeholder="Optimized CSS will display here..."></textarea>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div class="form-row">
             <button class="btn btn-secondary" id="btn-copy-css">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span>Copy CSS</span>

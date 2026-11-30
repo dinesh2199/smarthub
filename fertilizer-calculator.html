@@ -2240,15 +2240,29 @@ body {
 
   .tool-header-actions {
     width: 100% !important;
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+    display: flex !important;
     gap: 0.5rem !important;
+    align-items: center !important;
   }
 
-  .tool-header-actions .btn,
-  .tool-header-actions a {
+  .tool-header-actions .favorite-btn {
+    flex-shrink: 0 !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
     justify-content: center !important;
-    width: 100% !important;
+  }
+
+  .tool-header-actions a,
+  .tool-header-actions .btn {
+    flex: 1 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    font-size: 0.8125rem !important;
+    padding: 0 0.5rem !important;
+    margin: 0 !important;
   }
 
   /* Container, Workspace & Result Box Mobile Optimization */
@@ -2362,6 +2376,17 @@ body {
 
   body {
     padding-bottom: 75px !important;
+  }
+
+  .fert-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Universal Inline Grid Safety for Mobile */
+  div[style*="grid-template-columns: 1fr 1fr"],
+  div[style*="grid-template-columns:1fr 1fr"],
+  div[style*="grid-template-columns: repeat(2, 1fr)"] {
+    grid-template-columns: 1fr !important;
   }
 
   /* Form Controls & Touch Targets */
@@ -2976,7 +3001,7 @@ body {
               <span class="badge badge-primary">Accurate</span>
             </div>
 
-            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:1.25rem;">
+            <div class="stats-grid fert-stats-grid" style="margin-bottom:1.25rem;">
               <div class="stat-card" style="border-top:3px solid #2563eb;">
                 <div class="stat-value" id="bags-urea" style="font-size:1.5rem; color:#2563eb;">4.2</div>
                 <div class="stat-label" style="font-weight:700;">Urea (यूरिया)</div>
@@ -4641,7 +4666,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=5').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=6').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

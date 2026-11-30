@@ -1355,7 +1355,7 @@ module.exports = {
               <span class="badge badge-primary">Accurate</span>
             </div>
 
-            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:1.25rem;">
+            <div class="stats-grid fert-stats-grid" style="margin-bottom:1.25rem;">
               <div class="stat-card" style="border-top:3px solid #2563eb;">
                 <div class="stat-value" id="bags-urea" style="font-size:1.5rem; color:#2563eb;">4.2</div>
                 <div class="stat-label" style="font-weight:700;">Urea (यूरिया)</div>

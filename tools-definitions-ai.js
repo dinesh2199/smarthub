@@ -76,7 +76,7 @@ module.exports = {
             <textarea class="form-control" id="output-body" rows="12" readonly placeholder="Your AI-crafted email will generate here instantly..."></textarea>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-top:0.75rem;">
+          <div class="form-row" style="margin-top:0.75rem;">
             <button class="btn btn-secondary" id="btn-copy-email">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span>Copy Email</span>
@@ -204,7 +204,7 @@ module.exports = {
             <textarea class="form-control" id="output-text" rows="12" readonly placeholder="Rewritten content will appear here..."></textarea>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div class="form-row">
             <button class="btn btn-secondary" id="btn-copy-rewritten">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span>Copy Output</span>
@@ -349,7 +349,7 @@ module.exports = {
             <textarea class="form-control" id="grammar-input" rows="12" placeholder="Paste your essay, article, or business draft to check grammar, spelling, and readability..."></textarea>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div class="form-row">
             <button class="btn btn-primary" id="btn-check-grammar">
               <span>🔍 Check Grammar</span>
             </button>
@@ -491,6 +491,36 @@ module.exports = {
     extraHead: `
       <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
       <style>
+        .resume-editor-col {
+          max-height: 85vh;
+          overflow-y: auto;
+          padding-right: 0.5rem;
+        }
+        .resume-preview-sheet {
+          padding: 2rem;
+          min-height: 600px;
+          box-sizing: border-box;
+          width: 100%;
+        }
+        .mobile-preview-btn {
+          display: none;
+        }
+        @media (max-width: 768px) {
+          .resume-editor-col {
+            max-height: none !important;
+            overflow-y: visible !important;
+            padding-right: 0 !important;
+          }
+          .resume-preview-sheet {
+            padding: 1rem 0.75rem !important;
+            min-height: auto !important;
+            margin-top: 1.5rem !important;
+            box-sizing: border-box !important;
+          }
+          .mobile-preview-btn {
+            display: block !important;
+          }
+        }
         @media print {
           body * {
             visibility: hidden !important;
@@ -521,9 +551,9 @@ module.exports = {
         <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
         <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
       </div>
-      <div class="workspace-grid" style="grid-template-columns: 1fr 1fr; gap:1.5rem;">
+      <div class="workspace-grid">
         <!-- Left: Form Editor -->
-        <div class="workspace-col" style="max-height:85vh; overflow-y:auto; padding-right:0.5rem;">
+        <div class="workspace-col resume-editor-col">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
             <h3 style="font-size:1.15rem; margin:0;">Resume Details</h3>
             <button class="btn btn-sm btn-secondary" id="btn-load-resume-sample">⚡ Load Sample Data</button>
@@ -539,7 +569,7 @@ module.exports = {
             <input type="text" class="form-control" id="res-title" placeholder="Full Stack Web Developer">
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div class="form-row">
             <div class="form-group">
               <label class="form-label">Email</label>
               <input type="email" class="form-control" id="res-email" placeholder="dinesh@example.com">
@@ -550,7 +580,7 @@ module.exports = {
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div class="form-row">
             <div class="form-group">
               <label class="form-label">City, State</label>
               <input type="text" class="form-control" id="res-location" placeholder="New Delhi, India">
@@ -581,7 +611,7 @@ module.exports = {
             <input type="text" class="form-control" id="res-skills" placeholder="JavaScript, React, Node.js, HTML5, CSS3, Git, SQL, Python">
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:1rem;">
+          <div class="form-row" style="margin-top:1rem;">
             <button class="btn btn-primary" id="btn-download-pdf-resume">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>📥 Download PDF</span>
@@ -591,7 +621,7 @@ module.exports = {
               <span>📄 Download Word (.doc)</span>
             </button>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:0.75rem;">
+          <div class="form-row" style="margin-top:0.75rem;">
             <button class="btn btn-secondary" id="btn-print-resume">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
               <span>🖨️ Print / Save PDF</span>
@@ -600,10 +630,14 @@ module.exports = {
               <span>📋 Copy as Text</span>
             </button>
           </div>
+          <a href="#resume-preview" class="btn btn-secondary btn-sm mobile-preview-btn" style="width:100%; margin-top:0.75rem; text-align:center;">
+            👁️ Jump to Live Resume Preview ↓
+          </a>
         </div>
 
         <!-- Right: Real-time ATS Resume Preview -->
-        <div class="workspace-col" style="background:#ffffff; color:#1e293b; padding:2rem; border:1px solid #cbd5e1; border-radius:var(--radius-md); box-shadow:0 10px 25px rgba(0,0,0,0.06); min-height:600px;" id="resume-preview">
+        <div class="workspace-col" id="resume-preview-col">
+          <div style="background:#ffffff; color:#1e293b; border:1px solid #cbd5e1; border-radius:var(--radius-md); box-shadow:0 10px 25px rgba(0,0,0,0.06);" id="resume-preview" class="resume-preview-sheet">
           <div style="border-bottom:2px solid #2563eb; padding-bottom:1rem; margin-bottom:1.25rem;">
             <h1 id="prev-name" style="font-size:1.75rem; font-weight:800; color:#0f172a; margin:0 0 0.25rem;">Dinesh Kumar</h1>
             <div id="prev-title" style="font-size:1.05rem; font-weight:600; color:#2563eb; margin-bottom:0.5rem;">Full Stack Web Developer</div>
