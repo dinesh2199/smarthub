@@ -586,6 +586,67 @@ ul, ol {
   color: var(--text-muted);
 }
 
+/* Smart Search Suggestion Chips & Mobile Dropdown Enhancements */
+.search-suggestion-box {
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.search-suggestion-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-chips-scroll {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.search-chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.search-chip:hover, .search-chip:focus {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.search-chip:active {
+  transform: scale(0.96);
+}
+
 /* Quick Category Tags */
 .quick-tags {
   display: flex;
@@ -1294,6 +1355,24 @@ body {
   .search-input {
     font-size: 0.9375rem !important;
     padding: 0.4rem 0.5rem !important;
+  }
+
+  /* Mobile Search Dropdown */
+  .search-results-dropdown {
+    max-height: 72vh !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28) !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .search-result-item {
+    padding: 0.75rem 0.85rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .search-result-icon {
+    width: 32px !important;
+    height: 32px !important;
   }
 
   /* Tool Grid & Categories */

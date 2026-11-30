@@ -263,15 +263,16 @@ function buildStandaloneIndex() {
         <!-- Quick Search Tags -->
         <div class="quick-tags">
           <span style="font-size:0.8125rem; color:var(--text-muted); align-self:center;">Popular Searches:</span>
-          <a href="tractor-calculator.html" class="quick-tag">Tractor Calculator</a>
-          <a href="bigha-calculator.html" class="quick-tag">Bigha Calculator</a>
-          <a href="ai-email-writer.html" class="quick-tag">AI Email Writer</a>
-          <a href="background-remover.html" class="quick-tag">Remove Background</a>
-          <a href="pdf-to-word.html" class="quick-tag">PDF to Word</a>
-          <a href="image-compressor.html" class="quick-tag">Compress Image</a>
-          <a href="gst-calculator.html" class="quick-tag">GST Calculator</a>
-          <a href="invoice-generator.html" class="quick-tag">Invoice Generator</a>
-          <a href="qr-code-generator.html" class="quick-tag">QR Code</a>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('tractor')">🚜 Tractor Bill</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('bigha')">🌾 Bigha Nap</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('resume')">📄 AI Resume</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('image compressor')">🖼️ Compress Image</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('background remover')">✂️ Remove BG</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('pdf to word')">📑 PDF to Word</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('gst')">📊 GST Calculator</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('invoice')">🧾 Invoice Bill</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('age')">🎂 Age Calculator</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('wifi qr')">📱 WiFi QR</button>
         </div>
 
         <!-- Recently Used Tools Chips Bar (Appears when user has used tools) -->
@@ -926,6 +927,14 @@ function buildStandaloneToolsDirectory() {
           <input type="text" class="search-input" id="directory-search" placeholder="Filter tools by name, description, or keywords..." autocomplete="off">
           <button class="search-clear" id="directory-clear" title="Clear">✕</button>
         </div>
+
+        <div class="search-suggestion-box" style="margin-top:0.75rem; border-radius:var(--radius-md); border:1px solid var(--border-color); text-align:left;" id="dir-suggestions-box">
+          <div class="search-suggestion-title">
+            <span id="dir-suggestions-title">🔥 Popular Searches (त्वरित सुझाव):</span>
+            <span style="font-size:0.7rem; text-transform:none; font-weight:normal; color:var(--text-muted);">Tap to filter</span>
+          </div>
+          <div class="search-chips-scroll" id="dir-chips-container"></div>
+        </div>
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-bottom:2rem;" id="category-pills">
@@ -1018,6 +1027,35 @@ function buildStandaloneToolsDirectory() {
         });
       });
 
+      function updateDirectoryChips(q) {
+        const chipsContainer = document.getElementById('dir-chips-container');
+        const titleEl = document.getElementById('dir-suggestions-title');
+        if (!chipsContainer) return;
+
+        let chips = [];
+        if (q && typeof findSimilarSuggestions === 'function') {
+          chips = findSimilarSuggestions(q);
+        }
+        if (!chips.length && typeof POPULAR_SEARCH_CHIPS !== 'undefined') {
+          chips = POPULAR_SEARCH_CHIPS;
+        }
+
+        if (titleEl) {
+          titleEl.textContent = q ? '💡 Similar Searches (मिलते-जुलते शब्द):' : '🔥 Popular Searches (त्वरित सुझाव):';
+        }
+
+        chipsContainer.innerHTML = chips.map(function(c) {
+          return '<button type="button" class="search-chip" onclick="applyDirectorySearch(\'' + escapeHtml(c.query) + '\')">' + escapeHtml(c.label) + '</button>';
+        }).join('');
+      }
+
+      window.applyDirectorySearch = function(queryText) {
+        searchInput.value = queryText;
+        searchClear.style.display = 'block';
+        renderFilteredTools();
+        searchInput.focus();
+      };
+
       searchInput.addEventListener('input', () => {
         searchClear.style.display = searchInput.value.length ? 'block' : 'none';
         renderFilteredTools();
@@ -1052,6 +1090,20 @@ function buildStandaloneToolsDirectory() {
 
       function renderFilteredTools() {
         const query = searchInput.value.trim().toLowerCase();
+        const words = query.split(/\s+/).filter(Boolean);
+        updateDirectoryChips(query);
+
+        // Find synonym matched tool IDs
+        const synonymMatchedIds = new Set();
+        if (query && typeof SEARCH_SYNONYMS !== 'undefined') {
+          Object.keys(SEARCH_SYNONYMS).forEach(synKey => {
+            if (query === synKey || query.includes(synKey) || synKey.includes(query) || words.some(w => synKey.startsWith(w) || w.startsWith(synKey))) {
+              SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
+            } else if (query.length >= 4 && typeof getLevenshteinDistance === 'function' && getLevenshteinDistance(query, synKey) <= 2) {
+              SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
+            }
+          });
+        }
 
         const filtered = SMARTHUB_TOOLS.filter(t => {
           let matchesCat = false;
@@ -1064,11 +1116,35 @@ function buildStandaloneToolsDirectory() {
             matchesCat = t.category === currentCategory;
           }
 
-          const matchesQuery = !query || 
-            t.name.toLowerCase().includes(query) ||
-            t.desc.toLowerCase().includes(query) ||
-            t.categoryName.toLowerCase().includes(query) ||
-            (t.keywords && t.keywords.some(k => k.toLowerCase().includes(query)));
+          let matchesQuery = !query;
+          if (query) {
+            if (synonymMatchedIds.has(t.id)) {
+              matchesQuery = true;
+            } else if (
+              t.name.toLowerCase().includes(query) ||
+              t.desc.toLowerCase().includes(query) ||
+              t.categoryName.toLowerCase().includes(query) ||
+              (t.keywords && t.keywords.some(k => k.toLowerCase().includes(query)))
+            ) {
+              matchesQuery = true;
+            } else if (typeof getLevenshteinDistance === 'function') {
+              const nameWords = t.name.toLowerCase().split(/\s+/);
+              const kwList = (t.keywords || []).map(k => k.toLowerCase());
+              for (const w of words) {
+                if (w.length >= 4) {
+                  if (nameWords.some(nw => nw.length >= 4 && getLevenshteinDistance(w, nw) <= (w.length >= 5 ? 2 : 1))) {
+                    matchesQuery = true;
+                    break;
+                  }
+                  if (kwList.some(kw => kw.length >= 4 && getLevenshteinDistance(w, kw) <= (w.length >= 5 ? 2 : 1))) {
+                    matchesQuery = true;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+
           return matchesCat && matchesQuery;
         });
 

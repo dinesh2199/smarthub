@@ -702,6 +702,67 @@ ul, ol {
   color: var(--text-muted);
 }
 
+/* Smart Search Suggestion Chips & Mobile Dropdown Enhancements */
+.search-suggestion-box {
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.search-suggestion-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-chips-scroll {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.search-chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.search-chip:hover, .search-chip:focus {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.search-chip:active {
+  transform: scale(0.96);
+}
+
 /* Quick Category Tags */
 .quick-tags {
   display: flex;
@@ -1410,6 +1471,24 @@ body {
   .search-input {
     font-size: 0.9375rem !important;
     padding: 0.4rem 0.5rem !important;
+  }
+
+  /* Mobile Search Dropdown */
+  .search-results-dropdown {
+    max-height: 72vh !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28) !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .search-result-item {
+    padding: 0.75rem 0.85rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .search-result-icon {
+    width: 32px !important;
+    height: 32px !important;
   }
 
   /* Tool Grid & Categories */
@@ -4156,14 +4235,451 @@ function initMobileMenu() {
 }
 
 /* ===================================================================
-   Live Instant Search
+   Live Instant Search & Smart Mobile Suggestion System
 =================================================================== */
+
+// Levenshtein Distance for Typo-Tolerance / Fuzzy Match
+function getLevenshteinDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const matrix = [];
+  for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1] + 1
+        );
+      }
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+// Extensive Hinglish & Vernacular Synonym Mapping
+const SEARCH_SYNONYMS = {
+  // Farming / Agriculture / Kisan
+  "tractor": ["tractor-calculator", "bigha-calculator"],
+  "tracter": ["tractor-calculator"],
+  "trector": ["tractor-calculator"],
+  "trectar": ["tractor-calculator"],
+  "kisan": ["tractor-calculator", "bigha-calculator", "crop-profit-calculator", "fertilizer-calculator", "irrigation-calculator"],
+  "kisaan": ["tractor-calculator", "bigha-calculator", "crop-profit-calculator", "fertilizer-calculator", "irrigation-calculator"],
+  "farmer": ["tractor-calculator", "bigha-calculator", "crop-profit-calculator", "fertilizer-calculator", "irrigation-calculator"],
+  "kisan tool": ["tractor-calculator", "bigha-calculator", "crop-profit-calculator", "fertilizer-calculator", "irrigation-calculator"],
+  "kheti": ["tractor-calculator", "bigha-calculator", "crop-profit-calculator", "fertilizer-calculator", "irrigation-calculator"],
+  "khet": ["bigha-calculator", "tractor-calculator", "crop-profit-calculator", "irrigation-calculator"],
+  "jotai": ["tractor-calculator"],
+  "jutai": ["tractor-calculator"],
+  "hal": ["tractor-calculator"],
+  "rotavator": ["tractor-calculator"],
+  "cultivator": ["tractor-calculator"],
+  "trolley": ["tractor-calculator"],
+  "ploughing": ["tractor-calculator"],
+  "diesel": ["tractor-calculator", "irrigation-calculator"],
+  "ghanta": ["tractor-calculator", "timer", "stopwatch"],
+  "bigha": ["bigha-calculator", "tractor-calculator"],
+  "vigha": ["bigha-calculator"],
+  "begha": ["bigha-calculator"],
+  "zamin": ["bigha-calculator"],
+  "jamin": ["bigha-calculator"],
+  "napna": ["bigha-calculator"],
+  "guntha": ["bigha-calculator"],
+  "biswa": ["bigha-calculator"],
+  "acre": ["bigha-calculator", "crop-profit-calculator"],
+  "hectare": ["bigha-calculator"],
+  "rakba": ["bigha-calculator"],
+  "patwari": ["bigha-calculator"],
+  "fasal": ["crop-profit-calculator", "fertilizer-calculator"],
+  "munafa": ["crop-profit-calculator", "profit-loss-calculator"],
+  "upaj": ["crop-profit-calculator"],
+  "yield": ["crop-profit-calculator"],
+  "khad": ["fertilizer-calculator"],
+  "urea": ["fertilizer-calculator"],
+  "dap": ["fertilizer-calculator"],
+  "npk": ["fertilizer-calculator"],
+  "potash": ["fertilizer-calculator"],
+  "sinchai": ["irrigation-calculator"],
+  "tubewell": ["irrigation-calculator"],
+  "boring": ["irrigation-calculator"],
+  "motor": ["irrigation-calculator"],
+  "pani": ["irrigation-calculator"],
+
+  // AI & Writing
+  "resume": ["ai-resume-builder"],
+  "recume": ["ai-resume-builder"],
+  "rezume": ["ai-resume-builder"],
+  "cv": ["ai-resume-builder"],
+  "biodata": ["ai-resume-builder"],
+  "bio data": ["ai-resume-builder"],
+  "biodeta": ["ai-resume-builder"],
+  "naukri": ["ai-resume-builder", "ai-email-writer"],
+  "job": ["ai-resume-builder", "ai-email-writer"],
+  "career": ["ai-resume-builder"],
+  "fresher": ["ai-resume-builder"],
+  "email": ["ai-email-writer"],
+  "patra": ["ai-email-writer"],
+  "mail": ["ai-email-writer"],
+  "application": ["ai-email-writer", "ai-resume-builder"],
+  "letter": ["ai-email-writer"],
+  "grammar": ["ai-grammar-checker"],
+  "spell": ["ai-grammar-checker"],
+  "spelling": ["ai-grammar-checker"],
+  "angreji": ["ai-grammar-checker", "ai-email-writer"],
+  "english": ["ai-grammar-checker", "ai-email-writer"],
+  "rewrite": ["ai-paragraph-rewriter"],
+  "rewriter": ["ai-paragraph-rewriter"],
+  "paraphrase": ["ai-paragraph-rewriter"],
+  "text generator": ["ai-text-generator"],
+  "content": ["ai-text-generator", "ai-paragraph-rewriter"],
+
+  // Images & Photos
+  "photo": ["image-compressor", "image-resizer", "background-remover", "passport-photo-maker", "image-to-pdf", "image-cropper"],
+  "foto": ["image-compressor", "image-resizer", "background-remover"],
+  "tasveer": ["image-compressor", "image-resizer", "background-remover", "image-cropper"],
+  "tasvir": ["image-compressor", "image-resizer", "background-remover"],
+  "pic": ["image-compressor", "image-resizer", "background-remover"],
+  "picture": ["image-compressor", "image-resizer", "background-remover"],
+  "dp": ["image-compressor", "image-cropper", "background-remover", "image-resizer"],
+  "compress": ["image-compressor", "compress-pdf"],
+  "compres": ["image-compressor", "compress-pdf"],
+  "size kam": ["image-compressor", "compress-pdf"],
+  "mb to kb": ["image-compressor", "mb-to-gb"],
+  "kb": ["image-compressor", "mb-to-gb"],
+  "chota": ["image-compressor", "compress-pdf"],
+  "resize": ["image-resizer"],
+  "crop": ["image-cropper"],
+  "katna": ["image-cropper"],
+  "background": ["background-remover"],
+  "bg": ["background-remover"],
+  "remove bg": ["background-remover"],
+  "cutout": ["background-remover"],
+  "passport": ["image-resizer", "image-compressor"],
+  "pasport": ["image-resizer", "image-compressor"],
+  "jpg to png": ["jpg-to-png"],
+  "png to jpg": ["png-to-jpg"],
+  "jpg to pdf": ["jpg-to-pdf", "image-to-pdf"],
+  "photo to pdf": ["image-to-pdf", "jpg-to-pdf"],
+
+  // PDF Tools
+  "pdf": ["pdf-to-word", "compress-pdf", "merge-pdf", "split-pdf", "image-to-pdf", "pdf-to-jpg", "rotate-pdf"],
+  "pdf to word": ["pdf-to-word"],
+  "wrd": ["pdf-to-word"],
+  "word": ["pdf-to-word"],
+  "doc": ["pdf-to-word"],
+  "docx": ["pdf-to-word"],
+  "merge pdf": ["merge-pdf"],
+  "jodna": ["merge-pdf"],
+  "combine pdf": ["merge-pdf"],
+  "split pdf": ["split-pdf"],
+  "alag karna": ["split-pdf"],
+  "rotate pdf": ["rotate-pdf"],
+  "ghoomana": ["rotate-pdf"],
+  "pdf compress": ["compress-pdf"],
+
+  // Finance & Billing & Calculators
+  "bill": ["invoice-generator", "tractor-calculator", "gst-calculator"],
+  "bil": ["invoice-generator", "tractor-calculator"],
+  "invoice": ["invoice-generator"],
+  "invoce": ["invoice-generator"],
+  "invois": ["invoice-generator"],
+  "hisab": ["tractor-calculator", "invoice-generator", "gst-calculator", "profit-loss-calculator"],
+  "parchi": ["invoice-generator", "tractor-calculator"],
+  "rasid": ["invoice-generator", "tractor-calculator"],
+  "receipt": ["invoice-generator", "tractor-calculator"],
+  "gst": ["gst-calculator", "invoice-generator"],
+  "tax": ["gst-calculator", "invoice-generator"],
+  "emi": ["emi-calculator"],
+  "loan": ["emi-calculator"],
+  "byaj": ["emi-calculator"],
+  "vyaj": ["emi-calculator"],
+  "interest": ["emi-calculator"],
+  "karz": ["emi-calculator"],
+  "kist": ["emi-calculator"],
+  "percentage": ["percentage-calculator"],
+  "persentage": ["percentage-calculator"],
+  "pratishat": ["percentage-calculator"],
+  "discount": ["discount-calculator"],
+  "discont": ["discount-calculator"],
+  "chhoot": ["discount-calculator"],
+  "offer": ["discount-calculator"],
+  "profit": ["profit-loss-calculator", "crop-profit-calculator"],
+  "loss": ["profit-loss-calculator"],
+  "fayda": ["profit-loss-calculator", "crop-profit-calculator"],
+  "nuksan": ["profit-loss-calculator"],
+
+  // Age & Time & Date
+  "age": ["age-calculator"],
+  "umar": ["age-calculator"],
+  "umra": ["age-calculator"],
+  "dob": ["age-calculator"],
+  "janam": ["age-calculator"],
+  "janam tithi": ["age-calculator"],
+  "birthday": ["age-calculator"],
+  "calendar": ["calendar"],
+  "din": ["calendar", "age-calculator"],
+  "tarikh": ["calendar", "age-calculator"],
+  "stopwatch": ["stopwatch"],
+  "timer": ["timer"],
+  "samay": ["stopwatch", "timer"],
+  "ghadi": ["stopwatch", "timer"],
+
+  // QR Code
+  "qr": ["qr-code-generator", "wifi-qr-code", "whatsapp-qr-code", "website-qr-code"],
+  "qr code": ["qr-code-generator", "wifi-qr-code", "whatsapp-qr-code", "website-qr-code"],
+  "scaner": ["qr-code-generator"],
+  "scanner": ["qr-code-generator"],
+  "wifi qr": ["wifi-qr-code"],
+  "wifi": ["wifi-qr-code"],
+  "whatsapp qr": ["whatsapp-qr-code"],
+  "link qr": ["website-qr-code"],
+  "url qr": ["website-qr-code"],
+  "barcode": ["qr-code-generator"],
+  "bar code": ["qr-code-generator"],
+
+  // Developer & Utilities
+  "password": ["password-generator"],
+  "pass": ["password-generator"],
+  "pin": ["password-generator"],
+  "json": ["json-formatter"],
+  "html": ["html-formatter"],
+  "css": ["css-minifier"],
+  "base64": ["base64-encoder"],
+  "random": ["random-number-generator"],
+  "lottery": ["random-number-generator"],
+  "shabd": ["word-counter", "character-counter"],
+  "word counter": ["word-counter"],
+  "akshar": ["character-counter"],
+  "space": ["remove-extra-spaces"],
+  "sound": ["text-to-speech"],
+  "bolna": ["text-to-speech"],
+  "awaaz": ["text-to-speech"],
+  "voice": ["text-to-speech"],
+
+  // Unit Converters
+  "kg": ["kg-to-pounds"],
+  "kilo": ["kg-to-pounds"],
+  "vajan": ["kg-to-pounds"],
+  "weight": ["kg-to-pounds"],
+  "pounds": ["kg-to-pounds"],
+  "km": ["km-to-miles"],
+  "kilometer": ["km-to-miles"],
+  "duri": ["km-to-miles"],
+  "distance": ["km-to-miles"],
+  "miles": ["km-to-miles"],
+  "celsius": ["celsius-to-fahrenheit"],
+  "fahrenheit": ["celsius-to-fahrenheit"],
+  "tapman": ["celsius-to-fahrenheit"],
+  "temperature": ["celsius-to-fahrenheit"],
+  "mb": ["mb-to-gb"],
+  "gb": ["mb-to-gb"],
+  "data": ["mb-to-gb"]
+};
+
+// Similar Search Topics with Tap Suggestions
+const SIMILAR_SEARCH_TOPICS = [
+  {
+    topic: "Farmer Tools (किसान टूल्स)",
+    triggerWords: ["tractor", "tracter", "trector", "kisan", "farmer", "kheti", "khet", "bigha", "vigha", "begha", "zamin", "jamin", "jotai", "jutai", "hal", "rotavator", "fasal", "khad", "urea", "dap", "sinchai", "tubewell", "diesel", "rakba"],
+    suggestions: [
+      { label: "🚜 Tractor Calculator", query: "tractor" },
+      { label: "🌾 Bigha Land Calculator", query: "bigha" },
+      { label: "🌱 Crop Profit Yield", query: "crop profit" },
+      { label: "🌿 Fertilizer NPK", query: "fertilizer" },
+      { label: "💧 Tubewell Irrigation", query: "irrigation" }
+    ]
+  },
+  {
+    topic: "Resume & Jobs (नौकरी और बायोडाटा)",
+    triggerWords: ["resume", "recume", "rezume", "cv", "biodata", "bio data", "naukri", "job", "career", "fresher", "interview", "application", "email", "letter"],
+    suggestions: [
+      { label: "📄 AI Resume Builder", query: "resume" },
+      { label: "✉️ AI Email Writer", query: "email" },
+      { label: "📝 AI Grammar Checker", query: "grammar" },
+      { label: "🔄 Paragraph Rewriter", query: "paragraph" }
+    ]
+  },
+  {
+    topic: "Photo & Image (फोटो और तस्वीर)",
+    triggerWords: ["photo", "foto", "pic", "picture", "tasveer", "tasvir", "image", "dp", "passport", "pasport", "compress", "resize", "crop", "bg", "background"],
+    suggestions: [
+      { label: "🖼️ Photo MB to KB", query: "image compressor" },
+      { label: "📸 Passport / Resizer", query: "image resizer" },
+      { label: "✂️ Remove BG", query: "background remover" },
+      { label: "📐 Crop Image", query: "crop" },
+      { label: "📑 Image to PDF", query: "image to pdf" }
+    ]
+  },
+  {
+    topic: "PDF Documents (पीडीएफ टूल्स)",
+    triggerWords: ["pdf", "doc", "docx", "word", "wrd", "merge", "split", "combine", "rotate", "extract"],
+    suggestions: [
+      { label: "📑 PDF to Word", query: "pdf to word" },
+      { label: "📦 Compress PDF Size", query: "compress pdf" },
+      { label: "🔗 Merge Multiple PDFs", query: "merge pdf" },
+      { label: "✂️ Split PDF Pages", query: "split pdf" },
+      { label: "🔄 Rotate PDF", query: "rotate pdf" }
+    ]
+  },
+  {
+    topic: "Finance & Bills (बिल और हिसाब)",
+    triggerWords: ["bill", "bil", "invoice", "invoce", "hisab", "rasid", "parchi", "receipt", "gst", "tax", "emi", "loan", "byaj", "vyaj", "interest", "discount", "profit"],
+    suggestions: [
+      { label: "🧾 Invoice Bill Generator", query: "invoice" },
+      { label: "📊 GST Calculator", query: "gst" },
+      { label: "💰 Loan EMI Calculator", query: "emi" },
+      { label: "🚜 Tractor Work Bill", query: "tractor" },
+      { label: "🏷️ Discount Calculator", query: "discount" }
+    ]
+  },
+  {
+    topic: "Age & Time (उम्र और समय)",
+    triggerWords: ["age", "umar", "umra", "dob", "janam", "birthday", "date", "calendar", "timer", "stopwatch", "samay", "ghadi"],
+    suggestions: [
+      { label: "🎂 Age Calculator", query: "age" },
+      { label: "📅 Interactive Calendar", query: "calendar" },
+      { label: "⏱️ Precision Stopwatch", query: "stopwatch" },
+      { label: "⏳ Countdown Timer", query: "timer" }
+    ]
+  },
+  {
+    topic: "QR Code & Sharing (क्यूआर कोड)",
+    triggerWords: ["qr", "wifi", "whatsapp", "scanner", "scaner", "barcode", "link qr", "url", "scan"],
+    suggestions: [
+      { label: "📱 QR Code Generator", query: "qr" },
+      { label: "📶 WiFi QR (No Password)", query: "wifi qr" },
+      { label: "💬 WhatsApp Chat QR", query: "whatsapp qr" },
+      { label: "🌐 Website URL QR", query: "website qr" }
+    ]
+  }
+];
+
+// Popular Searches for Empty Focus
+const POPULAR_SEARCH_CHIPS = [
+  { label: "🚜 Tractor Bill", query: "tractor" },
+  { label: "🌾 Bigha Nap", query: "bigha" },
+  { label: "📄 AI Resume", query: "resume" },
+  { label: "🖼️ Photo MB to KB", query: "image compressor" },
+  { label: "📑 PDF to Word", query: "pdf to word" },
+  { label: "🎂 Age Calculator", query: "age" },
+  { label: "🧾 Invoice Bill", query: "invoice" },
+  { label: "📱 WiFi QR", query: "wifi qr" },
+  { label: "💰 Loan EMI", query: "emi" },
+  { label: "✂️ Remove BG", query: "background remover" }
+];
+
+// Find Similar Suggestions for any Query
+function findSimilarSuggestions(query) {
+  if (!query) return [];
+  const q = query.trim().toLowerCase();
+  const qWords = q.split(/\s+/).filter(Boolean);
+  const matchedSuggestions = [];
+  const seenQueries = new Set();
+
+  SIMILAR_SEARCH_TOPICS.forEach(topic => {
+    let matchesTopic = false;
+    // Check direct trigger words
+    for (const tw of topic.triggerWords) {
+      if (q.includes(tw) || tw.includes(q) || qWords.some(w => tw.startsWith(w) || w.startsWith(tw))) {
+        matchesTopic = true;
+        break;
+      }
+      // Check typo tolerance for words >= 4 chars
+      if (q.length >= 4 && getLevenshteinDistance(q, tw) <= 2) {
+        matchesTopic = true;
+        break;
+      }
+    }
+
+    if (matchesTopic) {
+      topic.suggestions.forEach(s => {
+        if (!seenQueries.has(s.query)) {
+          seenQueries.add(s.query);
+          matchedSuggestions.push(s);
+        }
+      });
+    }
+  });
+
+  return matchedSuggestions.slice(0, 6);
+}
+
+// Global Search Suggestion Trigger Handler
+window.applySearchSuggestion = function(queryText) {
+  const globalInput = document.getElementById('global-search-input');
+  const dirInput = document.getElementById('directory-search');
+  const targetInput = globalInput || dirInput;
+  if (targetInput) {
+    targetInput.value = queryText;
+    targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+    targetInput.focus();
+  }
+};
+
 function initGlobalSearch() {
   const searchInput = document.getElementById('global-search-input');
   const searchDropdown = document.getElementById('search-dropdown');
   const searchClear = document.getElementById('search-clear');
 
   if (!searchInput) return;
+
+  // Render Popular Searches on Focus
+  function renderPopularDropdown() {
+    if (!searchDropdown) return;
+    const chipsHtml = POPULAR_SEARCH_CHIPS.map(c => `
+      <button type="button" class="search-chip" onclick="applySearchSuggestion('${escapeHtml(c.query)}')">
+        ${c.label}
+      </button>
+    `).join('');
+
+    const topTrendingTools = typeof SMARTHUB_TOOLS !== 'undefined'
+      ? SMARTHUB_TOOLS.filter(t => t.popular || t.trending).slice(0, 5)
+      : [];
+
+    const trendingItemsHtml = topTrendingTools.map(tool => `
+      <a href="${getToolUrl(tool.id)}" class="search-result-item">
+        <div class="search-result-icon">${tool.icon}</div>
+        <div class="search-result-info" style="flex:1;">
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.15rem;">
+            <h4 style="margin:0;">${escapeHtml(tool.name)}</h4>
+            <span class="badge ${tool.category === 'agriculture' ? 'badge-warning' : 'badge-primary'}" style="font-size:0.65rem;">${tool.categoryName}</span>
+            <span style="font-size:0.65rem; color:#f59e0b; font-weight:700;">🔥 Trending</span>
+          </div>
+          <p style="margin:0; font-size:0.8125rem; color:var(--text-muted); line-height:1.4;">${escapeHtml(tool.desc)}</p>
+        </div>
+      </a>
+    `).join('');
+
+    searchDropdown.innerHTML = `
+      <div class="search-suggestion-box">
+        <div class="search-suggestion-title">
+          <span>🔥 Popular &amp; Trending Searches (लोकप्रिय टूल्स)</span>
+        </div>
+        <div class="search-chips-scroll">
+          ${chipsHtml}
+        </div>
+      </div>
+      <div style="padding:0.4rem 1rem; background:var(--bg-surface-alt); border-bottom:1px solid var(--border-color); font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+        <span>⭐ Recommended Quick Picks</span>
+        <span style="font-size:0.7rem;">Tap to open</span>
+      </div>
+      ${trendingItemsHtml}
+    `;
+    searchDropdown.style.display = 'block';
+  }
+
+  // Show dropdown on click/focus
+  searchInput.addEventListener('focus', () => {
+    if (!searchInput.value.trim()) {
+      renderPopularDropdown();
+    }
+  });
 
   // Keyboard shortcut Ctrl+K or / to focus search
   document.addEventListener('keydown', (e) => {
@@ -4187,18 +4703,28 @@ function initGlobalSearch() {
     if (!searchDropdown) return;
 
     if (query.length < 1) {
-      searchDropdown.style.display = 'none';
-      searchDropdown.innerHTML = '';
+      renderPopularDropdown();
       return;
     }
 
     if (typeof SMARTHUB_TOOLS === 'undefined') return;
 
+    const words = query.split(/\s+/).filter(Boolean);
+
+    // Collect Synonym matches
+    const synonymMatchedIds = new Set();
+    Object.keys(SEARCH_SYNONYMS).forEach(synKey => {
+      if (query === synKey || query.includes(synKey) || synKey.includes(query) || words.some(w => synKey.startsWith(w) || w.startsWith(synKey))) {
+        SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
+      } else if (query.length >= 4 && getLevenshteinDistance(query, synKey) <= 2) {
+        SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
+      }
+    });
+
     // Smart Relevance Scoring
     const scoredTools = [];
     SMARTHUB_TOOLS.forEach(tool => {
-      const q = query.toLowerCase();
-      const words = q.split(/\s+/).filter(Boolean);
+      const q = query;
       const name = tool.name.toLowerCase();
       const cat = (tool.categoryName || '').toLowerCase();
       const desc = (tool.desc || '').toLowerCase();
@@ -4208,49 +4734,82 @@ function initGlobalSearch() {
       let matchedKeyword = '';
 
       // 1. Exact full name match
-      if (name === q) score += 3000;
+      if (name === q) score += 3500;
       // 2. Name starts with query
-      else if (name.startsWith(q)) score += 1800;
+      else if (name.startsWith(q)) score += 2000;
       // 3. Any word in name starts with query
-      else if (name.split(/\s+/).some(w => w.startsWith(q))) score += 1200;
+      else if (name.split(/\s+/).some(w => w.startsWith(q))) score += 1400;
       // 4. Name contains query
-      else if (name.includes(q)) score += 600;
+      else if (name.includes(q)) score += 700;
 
-      // 5. Keywords match
+      // 5. Synonym / Hinglish match
+      if (synonymMatchedIds.has(tool.id)) {
+        score += 1600;
+        if (!matchedKeyword) matchedKeyword = 'Direct Concept Match';
+      }
+
+      // 6. Keywords match
       for (const kw of keywords) {
         if (kw === q) {
           score += 1500;
           if (!matchedKeyword) matchedKeyword = kw;
         } else if (kw.startsWith(q)) {
-          score += 1000;
+          score += 1100;
           if (!matchedKeyword) matchedKeyword = kw;
         } else if (kw.split(/\s+/).some(w => w.startsWith(q))) {
-          score += 750;
+          score += 850;
           if (!matchedKeyword) matchedKeyword = kw;
         } else if (kw.includes(q)) {
-          score += 400;
+          score += 450;
           if (!matchedKeyword) matchedKeyword = kw;
         }
       }
 
-      // 6. Category match
+      // 7. Typo Tolerance / Fuzzy Match (Levenshtein distance)
+      if (words.length > 0) {
+        words.forEach(w => {
+          if (w.length >= 4) {
+            // Check name words
+            name.split(/\s+/).forEach(nw => {
+              if (nw.length >= 4) {
+                const dist = getLevenshteinDistance(w, nw);
+                if (dist === 1) score += 950;
+                else if (dist === 2 && w.length >= 5) score += 500;
+              }
+            });
+            // Check keywords
+            keywords.forEach(kw => {
+              const dist = getLevenshteinDistance(w, kw);
+              if (dist <= 1) {
+                score += 800;
+                if (!matchedKeyword) matchedKeyword = kw;
+              } else if (dist === 2 && w.length >= 5) {
+                score += 450;
+                if (!matchedKeyword) matchedKeyword = kw;
+              }
+            });
+          }
+        });
+      }
+
+      // 8. Category match
       if (cat === q) score += 900;
       else if (cat.startsWith(q)) score += 700;
       else if (cat.split(/\s+/).some(w => w.startsWith(q))) score += 500;
       else if (cat.includes(q)) score += 250;
 
-      // 7. Description match
-      if (desc.split(/\s+/).some(w => w.startsWith(q))) score += 150;
-      else if (desc.includes(q)) score += 80;
+      // 9. Description match
+      if (desc.split(/\s+/).some(w => w.startsWith(q))) score += 180;
+      else if (desc.includes(q)) score += 90;
 
-      // 8. Multi-word match bonus
+      // 10. Multi-word match bonus
       if (words.length > 1) {
         const full = `${name} ${cat} ${keywords.join(' ')} ${desc}`;
         if (words.every(w => full.includes(w))) score += 500;
       }
 
-      if (tool.popular) score += 20;
-      if (tool.trending) score += 15;
+      if (tool.popular) score += 25;
+      if (tool.trending) score += 20;
 
       if (score > 0) {
         scoredTools.push({ ...tool, score, matchedKeyword });
@@ -4266,7 +4825,7 @@ function initGlobalSearch() {
       searchInput.value = '';
       searchClear.style.display = 'none';
       if (searchDropdown) {
-        searchDropdown.style.display = 'none';
+        renderPopularDropdown();
       }
       searchInput.focus();
     });
@@ -4274,17 +4833,50 @@ function initGlobalSearch() {
 
   // Close dropdown on outside click
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-container') && searchDropdown) {
+    if (!e.target.closest('.search-container') && !e.target.closest('.search-box-wrapper') && searchDropdown) {
       searchDropdown.style.display = 'none';
     }
   });
 }
 
 function renderSearchResults(results, query, container) {
+  const suggestions = findSimilarSuggestions(query);
+  let suggestionHtml = '';
+  if (suggestions.length > 0) {
+    const chips = suggestions.map(s => `
+      <button type="button" class="search-chip" onclick="applySearchSuggestion('${escapeHtml(s.query)}')">
+        ${s.label}
+      </button>
+    `).join('');
+    suggestionHtml = `
+      <div class="search-suggestion-box">
+        <div class="search-suggestion-title">
+          <span>💡 Similar Searches (मिलते-जुलते शब्द):</span>
+        </div>
+        <div class="search-chips-scroll">
+          ${chips}
+        </div>
+      </div>
+    `;
+  }
+
   if (results.length === 0) {
+    const fallbackChips = POPULAR_SEARCH_CHIPS.slice(0, 6).map(c => `
+      <button type="button" class="search-chip" onclick="applySearchSuggestion('${escapeHtml(c.query)}')">
+        ${c.label}
+      </button>
+    `).join('');
+
     container.innerHTML = `
+      ${suggestionHtml}
       <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.9375rem;">
-        No tools found matching "<strong>${escapeHtml(query)}</strong>". Try searching for <em>tractor, bigha, PDF, image, calculator</em>.
+        No direct tools found matching "<strong>${escapeHtml(query)}</strong>".
+        <div style="margin-top:0.75rem; font-size:0.8125rem; color:var(--text-main); font-weight:600;">
+          Try these popular suggestions (क्लिक करें):
+        </div>
+        <div class="search-chips-scroll" style="justify-content:center; margin-top:0.6rem;">
+          ${fallbackChips}
+        </div>
       </div>
     `;
     container.style.display = 'block';
@@ -4306,9 +4898,10 @@ function renderSearchResults(results, query, container) {
   `).join('');
 
   container.innerHTML = `
-    <div style="padding:0.5rem 1rem; background:var(--bg-surface-alt); border-bottom:1px solid var(--border-color); font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+    ${suggestionHtml}
+    <div style="padding:0.45rem 1rem; background:var(--bg-surface-alt); border-bottom:1px solid var(--border-color); font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
       <span>Found <strong>${results.length}</strong> matching tools</span>
-      <span style="font-size:0.7rem;">Top results by relevance</span>
+      <span style="font-size:0.7rem;">Top relevance match</span>
     </div>
     ${itemsHtml}
   `;
@@ -4600,7 +5193,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=6').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=7').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
