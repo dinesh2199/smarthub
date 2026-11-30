@@ -539,6 +539,31 @@ function initToolRating(toolId) {
 =================================================================== */
 let deferredInstallPrompt = null;
 
+function updateAppNow() {
+  if (typeof showToast === 'function') {
+    showToast('Clearing cache & updating SmartHub... 🔄', 'info');
+  }
+  if ('caches' in window) {
+    caches.keys().then((names) => {
+      return Promise.all(names.map((name) => caches.delete(name)));
+    }).then(() => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          for (let reg of regs) {
+            reg.update();
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      }
+      setTimeout(() => {
+        window.location.reload(true);
+      }, 500);
+    });
+  } else {
+    window.location.reload(true);
+  }
+}
+
 function initPWA() {
   if ('serviceWorker' in navigator) {
     let refreshing = false;
@@ -553,12 +578,18 @@ function initPWA() {
       navigator.serviceWorker.register('sw.js').then((reg) => {
         if (reg) {
           reg.update();
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (newWorker) {
               newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  showToast('SmartHub updated to latest version! 🚀', 'success');
+                if (newWorker.state === 'installed') {
+                  newWorker.postMessage({ type: 'SKIP_WAITING' });
+                  if (typeof showToast === 'function') {
+                    showToast('SmartHub Mobile App updated! Refreshing... 🚀', 'success');
+                  }
                 }
               });
             }
@@ -813,3 +844,4 @@ window.initToolRating = initToolRating;
 window.getSmartHubLanguage = getSmartHubLanguage;
 window.setSmartHubLanguage = setSmartHubLanguage;
 window.applySmartHubLanguage = applySmartHubLanguage;
+window.updateAppNow = updateAppNow;

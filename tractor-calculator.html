@@ -1279,6 +1279,13 @@ body {
     gap: 0.35rem;
   }
 
+  .lang-selector {
+    font-size: 0.7rem !important;
+    padding: 2px 4px !important;
+    height: 32px !important;
+    max-width: 86px !important;
+  }
+
   .btn-icon {
     width: 38px !important;
     height: 38px !important;
@@ -2710,6 +2717,9 @@ body {
 
         <a href="about.html" class="nav-link ">About Us</a>
         <a href="contact.html" class="nav-link ">Contact</a>
+        <button type="button" class="nav-link" onclick="if(window.updateAppNow)window.updateAppNow();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:600; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
+          🔄 <span>Update App (रिफ्रेश)</span>
+        </button>
       </nav>
 
       <div class="header-actions">
@@ -4545,6 +4555,31 @@ function initToolRating(toolId) {
 =================================================================== */
 let deferredInstallPrompt = null;
 
+function updateAppNow() {
+  if (typeof showToast === 'function') {
+    showToast('Clearing cache & updating SmartHub... 🔄', 'info');
+  }
+  if ('caches' in window) {
+    caches.keys().then((names) => {
+      return Promise.all(names.map((name) => caches.delete(name)));
+    }).then(() => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          for (let reg of regs) {
+            reg.update();
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      }
+      setTimeout(() => {
+        window.location.reload(true);
+      }, 500);
+    });
+  } else {
+    window.location.reload(true);
+  }
+}
+
 function initPWA() {
   if ('serviceWorker' in navigator) {
     let refreshing = false;
@@ -4559,12 +4594,18 @@ function initPWA() {
       navigator.serviceWorker.register('sw.js').then((reg) => {
         if (reg) {
           reg.update();
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (newWorker) {
               newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  showToast('SmartHub updated to latest version! 🚀', 'success');
+                if (newWorker.state === 'installed') {
+                  newWorker.postMessage({ type: 'SKIP_WAITING' });
+                  if (typeof showToast === 'function') {
+                    showToast('SmartHub Mobile App updated! Refreshing... 🚀', 'success');
+                  }
                 }
               });
             }
@@ -4819,6 +4860,7 @@ window.initToolRating = initToolRating;
 window.getSmartHubLanguage = getSmartHubLanguage;
 window.setSmartHubLanguage = setSmartHubLanguage;
 window.applySmartHubLanguage = applySmartHubLanguage;
+window.updateAppNow = updateAppNow;
 
   </script>
   <script>

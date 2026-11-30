@@ -54,6 +54,9 @@ function getHeader(activePage = '') {
 
         <a href="../about.html" class="nav-link">About Us</a>
         <a href="../contact.html" class="nav-link">Contact</a>
+        <button type="button" class="nav-link" onclick="if(window.updateAppNow)window.updateAppNow();" style="background:none; border:none; text-align:left; cursor:pointer; font:inherit; color:var(--primary); font-weight:600; display:flex; align-items:center; gap:0.4rem; padding:0.5rem 0;">
+          🔄 <span>Update App (रिफ्रेश)</span>
+        </button>
       </nav>
 
       <div class="header-actions">

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'smarthub-v3';
+// SmartHub Progressive Web App Service Worker v4 (Updated 2026-11-30)
+const CACHE_NAME = 'smarthub-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -28,10 +29,11 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
@@ -43,6 +45,12 @@ self.addEventListener('activate', (event) => {
       );
     }).then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
