@@ -2873,7 +2873,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2898,8 +2898,7 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About JPG to PDF Converter</h2>
-      <p>SmartHub's <strong>JPG to PDF Converter</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Batch convert JPG photos into high-quality PDFs with custom orientation and margins. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>JPG to PDF Converter</strong> is an in-browser PDF productivity utility powered by PDF-Lib and WebAssembly. It delivers professional document manipulation without compromising document security.</p><p>Unlike cloud services that require uploading your private PDFs, SmartHub handles reading, modification, and generation directly in your browser memory. Your contracts, financial records, and personal documents remain strictly confidential on your local device.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
@@ -2932,24 +2931,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the JPG to PDF Converter interface above.</p>
+              <h4>Add Photos & Images</h4>
+              <p>Upload multiple JPG or PNG images from your phone or computer.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Rearrange Page Order & Margins</h4>
+              <p>Drag photos to reorder pages, select portrait or landscape orientation, and configure page margins.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Compile & Download PDF</h4>
+              <p>PDF-Lib compiles your images into a clean single PDF document in seconds.</p>
             </div>
           </div>
         
@@ -4402,7 +4401,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4412,11 +4413,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

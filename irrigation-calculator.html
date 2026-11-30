@@ -2922,7 +2922,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2947,8 +2947,7 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About Tubewell & Irrigation Water Calculator</h2>
-      <p>SmartHub's <strong>Tubewell & Irrigation Water Calculator</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Calculate total water required, tubewell/motor run time in hours and minutes, power consumption in kWh, and diesel or electricity cost for farm irrigation. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>Tubewell & Irrigation Water Calculator</strong> is engineered specifically for Indian farmers, agriculturalists, and rural contractors. It simplifies rural bookkeeping and field calculations using authentic regional standards.</p><p>Every calculation occurs 100% inside your device's browser, enabling smooth operation even in remote fields with patchy internet connections. Results feature instant WhatsApp sharing formatted for clear communication between farmers and service providers.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
@@ -2981,24 +2980,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the Tubewell & Irrigation Water Calculator interface above.</p>
+              <h4>Choose Soil Type & Crop Stage</h4>
+              <p>Select sandy, loamy, or clay soil and indicate vegetative, flowering, or grain filling stage.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Enter Tubewell / Pump Specs</h4>
+              <p>Provide pump horsepower (HP), discharge capacity, and field acreage to compute water volume required.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Get Run Time & Electricity/Fuel Cost</h4>
+              <p>View required pumping hours and estimated electricity units or diesel fuel cost for the irrigation cycle.</p>
             </div>
           </div>
         
@@ -4451,7 +4450,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4461,11 +4462,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

@@ -2855,7 +2855,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2880,8 +2880,7 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About QR Code Generator</h2>
-      <p>SmartHub's <strong>QR Code Generator</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Create custom QR codes from any text or links with customizable colors and instant PNG download. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>QR Code Generator</strong> creates clean, permanent static QR codes for links, WiFi networks, WhatsApp chats, and digital business cards.</p><p>The generated QR codes directly encode data into standard matrix formats. They do not expire, require no monthly subscription, and have no scan limitations, making them ideal for packaging, signage, and personal sharing.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
@@ -2914,24 +2913,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the QR Code Generator interface above.</p>
+              <h4>Enter URL or Text</h4>
+              <p>Paste the website link, plain text, or contact information to encode into the QR code.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Set Resolution & Error Correction</h4>
+              <p>Choose output image size and error correction level for reliable scanning.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Download High-Res PNG</h4>
+              <p>Save high-clarity QR code image ready for printing on business cards, brochures, or stickers.</p>
             </div>
           </div>
         
@@ -4384,7 +4383,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4394,11 +4395,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

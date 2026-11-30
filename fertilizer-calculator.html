@@ -2924,7 +2924,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2949,8 +2949,7 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About Fertilizer & NPK Dosage Calculator</h2>
-      <p>SmartHub's <strong>Fertilizer & NPK Dosage Calculator</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Calculate exact number of bags and kg required for Urea, DAP, MOP (Potash), and SSP based on crop type, land area in Bigha/Acre, and N-P-K recommendation. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>Fertilizer & NPK Dosage Calculator</strong> is engineered specifically for Indian farmers, agriculturalists, and rural contractors. It simplifies rural bookkeeping and field calculations using authentic regional standards.</p><p>Every calculation occurs 100% inside your device's browser, enabling smooth operation even in remote fields with patchy internet connections. Results feature instant WhatsApp sharing formatted for clear communication between farmers and service providers.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
@@ -2983,24 +2982,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the Fertilizer & NPK Dosage Calculator interface above.</p>
+              <h4>Select Crop & Soil Target</h4>
+              <p>Choose your crop and enter land size in Bighas or Acres to calculate required N-P-K (Nitrogen, Phosphorus, Potassium) dosages.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Calculate Urea, DAP & MOP Bags</h4>
+              <p>Instantly see the exact number of 45kg/50kg fertilizer bags needed for balanced soil nutrition without wastage.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Review Application Schedule</h4>
+              <p>Get basal dose timings and top-dressing irrigation guidelines for maximum crop health.</p>
             </div>
           </div>
         
@@ -4453,7 +4452,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4463,11 +4464,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

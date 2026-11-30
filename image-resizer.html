@@ -2908,7 +2908,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2933,8 +2933,7 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About Image Resizer</h2>
-      <p>SmartHub's <strong>Image Resizer</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Resize pictures by pixel dimensions or percentage with quick presets for Passport photo, Instagram, YouTube, and PAN card. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>Image Resizer</strong> delivers high-speed, browser-based image processing using HTML5 Canvas bicubic interpolation algorithms.</p><p>Whether you are compressing photos for government application portals, resizing pictures for social media, or cropping graphics, all rendering happens on your local GPU/CPU. Your private pictures are never uploaded, stored, or analyzed on external servers.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
@@ -2967,24 +2966,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the Image Resizer interface above.</p>
+              <h4>Upload Image</h4>
+              <p>Drag and drop your picture into the resizer window.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Set Custom Dimensions or Preset</h4>
+              <p>Enter exact pixel width and height, or select presets for Passport photo, Instagram, or YouTube thumbnail.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Download Resized Image</h4>
+              <p>Export your photo in JPG, PNG, or WebP with exact dimensions and aspect ratio maintained.</p>
             </div>
           </div>
         
@@ -4437,7 +4436,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4447,11 +4448,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

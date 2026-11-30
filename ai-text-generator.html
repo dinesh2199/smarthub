@@ -2788,6 +2788,10 @@ body {
 
       <div class="tool-workspace">
         
+      <div class="ai-privacy-banner" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius-md); padding:0.65rem 0.9rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem; font-size:0.8125rem; color:var(--text-main);">
+        <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
+        <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
+      </div>
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="form-group">
@@ -2840,7 +2844,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2865,21 +2869,20 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About AI Text & Idea Generator</h2>
-      <p>SmartHub's <strong>AI Text & Idea Generator</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Generate viral blog intros, engaging social media posts, e-commerce descriptions, and brand slogans. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>AI Text & Idea Generator</strong> is a 100% private in-browser writing and productivity assistant. Built using smart client-side algorithmic natural language formatting and structural templates, it runs completely inside your web browser.</p><p>Unlike third-party cloud AI tools that transmit your private thoughts, emails, and confidential work to external servers for AI model training, SmartHub executes all generation locally on your device. Zero API keys are needed, no subscription is required, and your data never leaves your computer or phone.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
       <div class="seo-features-grid">
         <div class="seo-feature-box">
           <div class="seo-feature-icon">⚡</div>
-          <div class="seo-feature-title">Instant Speed</div>
-          <p class="seo-feature-desc">All calculations and processing execute in milliseconds right in your browser with zero server latency.</p>
+          <div class="seo-feature-title">Instant In-Browser Speed</div>
+          <p class="seo-feature-desc">Drafts are composed instantly in milliseconds right in your browser with zero network lag.</p>
         </div>
         <div class="seo-feature-box">
           <div class="seo-feature-icon">🔒</div>
-          <div class="seo-feature-title">100% Client-Side Privacy</div>
-          <p class="seo-feature-desc">Your files and data never leave your computer or phone. Guaranteed zero server storage or transmission.</p>
+          <div class="seo-feature-title">100% In-Browser Privacy</div>
+          <p class="seo-feature-desc">Smart algorithmic rules run locally. No external API key required & zero data sent to cloud servers.</p>
         </div>
         <div class="seo-feature-box">
           <div class="seo-feature-icon">📱</div>
@@ -2899,24 +2902,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the AI Text & Idea Generator interface above.</p>
+              <h4>Enter Topic & Key Points</h4>
+              <p>Type your main subject or outline ideas for generation.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Choose Content Format</h4>
+              <p>Select article structure, bulleted takeaways, summary, or structured brief.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Generate & Copy Output</h4>
+              <p>Instant algorithmic generation produces structured, readable content ready for editing or publication.</p>
             </div>
           </div>
         
@@ -4369,7 +4372,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4379,11 +4384,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

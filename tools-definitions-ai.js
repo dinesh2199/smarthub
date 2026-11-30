@@ -8,6 +8,10 @@ module.exports = {
   "ai-email-writer": {
     extraHead: ``,
     renderWorkspace: () => `
+      <div class="ai-privacy-banner" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius-md); padding:0.65rem 0.9rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem; font-size:0.8125rem; color:var(--text-main);">
+        <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
+        <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
+      </div>
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="form-group">
@@ -160,6 +164,10 @@ module.exports = {
   "ai-paragraph-rewriter": {
     extraHead: ``,
     renderWorkspace: () => `
+      <div class="ai-privacy-banner" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius-md); padding:0.65rem 0.9rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem; font-size:0.8125rem; color:var(--text-main);">
+        <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
+        <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
+      </div>
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="form-group">
@@ -327,6 +335,10 @@ module.exports = {
   "ai-grammar-checker": {
     extraHead: ``,
     renderWorkspace: () => `
+      <div class="ai-privacy-banner" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius-md); padding:0.65rem 0.9rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem; font-size:0.8125rem; color:var(--text-main);">
+        <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
+        <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
+      </div>
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="form-group">
@@ -505,6 +517,10 @@ module.exports = {
       </style>
     `,
     renderWorkspace: () => `
+      <div class="ai-privacy-banner" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius-md); padding:0.65rem 0.9rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem; font-size:0.8125rem; color:var(--text-main);">
+        <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
+        <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
+      </div>
       <div class="workspace-grid" style="grid-template-columns: 1fr 1fr; gap:1.5rem;">
         <!-- Left: Form Editor -->
         <div class="workspace-col" style="max-height:85vh; overflow-y:auto; padding-right:0.5rem;">
@@ -749,6 +765,10 @@ module.exports = {
   "ai-text-generator": {
     extraHead: ``,
     renderWorkspace: () => `
+      <div class="ai-privacy-banner" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:var(--radius-md); padding:0.65rem 0.9rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem; font-size:0.8125rem; color:var(--text-main);">
+        <span style="font-size:1.15rem; flex-shrink:0;">🔒</span>
+        <span><strong>100% Client-Side Privacy:</strong> Generated locally inside your browser using smart algorithmic templates. No external API key required &amp; zero data sent to external servers.</span>
+      </div>
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="form-group">

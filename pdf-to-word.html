@@ -2852,7 +2852,7 @@ body {
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       
@@ -2877,8 +2877,7 @@ body {
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About PDF to Word Converter</h2>
-      <p>SmartHub's <strong>PDF to Word Converter</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>Extract text, headings, and formatting from PDF documents into editable Microsoft Word (.doc) and .txt files. It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      <p>SmartHub's <strong>PDF to Word Converter</strong> is a private, client-side document extraction tool that converts static PDF documents into editable Word (.docx) files without uploading documents to remote cloud servers.</p><p>Traditional online PDF converters transfer your confidential documents, bank statements, and agreements to unknown third-party servers. SmartHub processes the document locally inside your browser using HTML5 WebAssembly and PDF parsing algorithms, preserving text paragraphs, headings, and formatting while safeguarding your private data.</p>
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
@@ -2911,24 +2910,24 @@ body {
           <div class="step-item">
             <div class="step-number">1</div>
             <div class="step-text">
-              <h4>Select or Enter Input</h4>
-              <p>Upload your files or enter your numbers, text, or parameters directly into the PDF to Word Converter interface above.</p>
+              <h4>Upload PDF File</h4>
+              <p>Select or drag and drop your PDF document into the browser reader. No files leave your device.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">2</div>
             <div class="step-text">
-              <h4>Configure Settings</h4>
-              <p>Adjust real-time sliders, conversion units, formats, or options according to your requirements.</p>
+              <h4>Client-Side Document Parsing</h4>
+              <p>SmartHub's local text extraction engine scans layout, paragraphs, tables, and typography right in your browser memory.</p>
             </div>
           </div>
         
           <div class="step-item">
             <div class="step-number">3</div>
             <div class="step-text">
-              <h4>Instant Result & Download</h4>
-              <p>View instant results calculated securely on your device. Click Download or Copy to save your output.</p>
+              <h4>Edit & Export to Word (DOCX)</h4>
+              <p>Review the extracted text in the live editor, make any edits, and download as an editable DOCX document.</p>
             </div>
           </div>
         
@@ -4381,7 +4380,9 @@ function initToolRating(toolId) {
 
   if (savedRating) {
     highlightStars(savedRating);
-    if (countEl) countEl.textContent = 'Thanks for your rating! ⭐';
+    if (countEl) countEl.textContent = `Your rating: ${savedRating} / 5 ⭐`;
+  } else {
+    if (countEl) countEl.textContent = 'Click stars to rate (Saved on device)';
   }
 
   if (starsContainer) {
@@ -4391,11 +4392,11 @@ function initToolRating(toolId) {
         localStorage.setItem(`smarthub_rating_${toolId}`, val);
         highlightStars(val);
         showToast(`Rated ${val}/5! Thank you for your feedback 🙏`, 'success');
-        if (countEl) countEl.textContent = 'Thanks for your feedback! ⭐';
+        if (countEl) countEl.textContent = `Your rating: ${val} / 5 ⭐`;
       });
       btn.addEventListener('mouseenter', () => highlightStars(btn.dataset.value));
       btn.addEventListener('mouseleave', () => {
-        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 5;
+        const cur = localStorage.getItem(`smarthub_rating_${toolId}`) || 0;
         highlightStars(cur);
       });
     });

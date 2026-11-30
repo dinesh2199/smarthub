@@ -761,7 +761,7 @@ ${JSON.stringify(schemaData, null, 2)}
             <button class="star-btn" data-value="5" aria-label="5 stars">★</button>
           </div>
         </div>
-        <div class="rating-count">Rated 4.9 / 5 from 1,280+ users</div>
+        <div class="rating-count">Click stars to rate (Saved on device)</div>
       </div>
 
       ${getAdSlot('responsive')}
@@ -941,7 +941,22 @@ function buildStandaloneToolsDirectory() {
         <span style="font-size:0.9375rem; font-weight:600; color:var(--text-muted);" id="showing-count">Showing ${SMARTHUB_TOOLS.length} of ${SMARTHUB_TOOLS.length} Tools</span>
       </div>
 
-      <div class="tools-grid" id="directory-tools-grid"></div>
+      <div class="tools-grid" id="directory-tools-grid">
+        ${SMARTHUB_TOOLS.map(t => `
+          <a href="${t.id}.html" class="tool-card" data-tool-id="${t.id}" data-category="${t.category}">
+            <div class="tool-card-header">
+              <div class="tool-icon-wrapper">${t.icon}</div>
+              <span class="badge badge-primary tool-card-category">${t.categoryName}</span>
+            </div>
+            <h3 class="tool-card-title">${t.name}</h3>
+            <p class="tool-card-desc">${t.desc}</p>
+            <div class="tool-card-footer">
+              <span>Open Tool</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </a>
+        `).join('')}
+      </div>
 
       <div id="no-results-state" style="display:none; text-align:center; padding:4rem 1rem;">
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 1rem; color:var(--text-light);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>

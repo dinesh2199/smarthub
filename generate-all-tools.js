@@ -306,36 +306,294 @@ function getCategoryFAQs(tool) {
   }
 }
 
+// Function to generate tool-specific steps
+function getToolSpecificSteps(tool) {
+  const customToolSteps = {
+    'tractor-calculator': [
+      { title: "Select Calculation Mode & Unit", desc: "Choose between Hourly Billing (hours & minutes worked) or Land Area (Bigha / Acre) depending on how you charge your tractor work." },
+      { title: "Configure Rates, Implements & Fuel", desc: "Select the implement (Rotavator, Plough, Cultivator, Trolley), enter your hourly or per-bigha rate, and input diesel consumed & fuel price to track real operating expenses." },
+      { title: "Record Advance & Share WhatsApp Slip", desc: "Enter any advance cash received. The calculator automatically computes the balance due and net owner profit. Click 'Share Bill Slip on WhatsApp' to send a digital invoice to the farmer." }
+    ],
+    'bigha-calculator': [
+      { title: "Select Regional State Standard", desc: "Choose your state standard (Gujarat, Rajasthan, UP Pucca, UP Kaccha, Bihar, Bengal, Punjab) and choose regular rectangle or irregular 4-sided field boundary." },
+      { title: "Enter Land Boundaries or Area", desc: "Input 4-side field measurements or enter area in Bigha, Acre, Hectare, Guntha, Biswa, Katha, Gaj, or Square Feet." },
+      { title: "Instant Multi-Unit Conversion & Share", desc: "View instant bidirectional conversions across all units and click the WhatsApp button to share the official land measurement slip." }
+    ],
+    'crop-profit-calculator': [
+      { title: "Enter Crop & Land Area", desc: "Specify crop type (Wheat, Paddy, Mustard, Cotton, Vegetables) and cultivated area in Bigha or Acre." },
+      { title: "Add Cultivation & Input Costs", desc: "Itemize seed expenses, fertilizers, tractor tilling, irrigation water, pesticide sprays, and harvesting labor." },
+      { title: "Calculate Net Yield Profit", desc: "Enter expected harvest yield in Quintals and current Mandi market price to get total revenue and net farmer profit." }
+    ],
+    'fertilizer-calculator': [
+      { title: "Select Crop & Soil Target", desc: "Choose your crop and enter land size in Bighas or Acres to calculate required N-P-K (Nitrogen, Phosphorus, Potassium) dosages." },
+      { title: "Calculate Urea, DAP & MOP Bags", desc: "Instantly see the exact number of 45kg/50kg fertilizer bags needed for balanced soil nutrition without wastage." },
+      { title: "Review Application Schedule", desc: "Get basal dose timings and top-dressing irrigation guidelines for maximum crop health." }
+    ],
+    'irrigation-calculator': [
+      { title: "Choose Soil Type & Crop Stage", desc: "Select sandy, loamy, or clay soil and indicate vegetative, flowering, or grain filling stage." },
+      { title: "Enter Tubewell / Pump Specs", desc: "Provide pump horsepower (HP), discharge capacity, and field acreage to compute water volume required." },
+      { title: "Get Run Time & Electricity/Fuel Cost", desc: "View required pumping hours and estimated electricity units or diesel fuel cost for the irrigation cycle." }
+    ],
+    'pdf-to-word': [
+      { title: "Upload PDF File", desc: "Select or drag and drop your PDF document into the browser reader. No files leave your device." },
+      { title: "Client-Side Document Parsing", desc: "SmartHub's local text extraction engine scans layout, paragraphs, tables, and typography right in your browser memory." },
+      { title: "Edit & Export to Word (DOCX)", desc: "Review the extracted text in the live editor, make any edits, and download as an editable DOCX document." }
+    ],
+    'pdf-to-jpg': [
+      { title: "Upload PDF Document", desc: "Drag and drop your PDF file into the converter area." },
+      { title: "Render Pages to High-Res Canvas", desc: "Each document page is rendered client-side into crystal-clear image frames with adjustable DPI." },
+      { title: "Download HD JPG Images", desc: "Save individual page images or download all rendered pages at once in high quality." }
+    ],
+    'jpg-to-pdf': [
+      { title: "Add Photos & Images", desc: "Upload multiple JPG or PNG images from your phone or computer." },
+      { title: "Rearrange Page Order & Margins", desc: "Drag photos to reorder pages, select portrait or landscape orientation, and configure page margins." },
+      { title: "Compile & Download PDF", desc: "PDF-Lib compiles your images into a clean single PDF document in seconds." }
+    ],
+    'merge-pdf': [
+      { title: "Select Multiple PDF Files", desc: "Add two or more PDF documents you need to combine into a single file." },
+      { title: "Arrange Document Sequence", desc: "Reorder files to ensure chapters or attachments appear in the correct sequence." },
+      { title: "Merge & Save Unified Document", desc: "Download the merged PDF instantly with zero server uploads and 100% data confidentiality." }
+    ],
+    'split-pdf': [
+      { title: "Select PDF Document", desc: "Upload the PDF document you wish to divide." },
+      { title: "Define Page Range or Split Mode", desc: "Enter custom page numbers (e.g., 1-5, 8, 11-14) or extract every page into separate files." },
+      { title: "Download Split PDFs", desc: "Instantly download your extracted PDF files directly to your storage." }
+    ],
+    'compress-pdf': [
+      { title: "Select PDF Document", desc: "Choose the PDF file you need to reduce for email, job portals, or government uploads." },
+      { title: "Select Compression Level", desc: "Pick recommended, extreme, or high quality compression to balance file size and visual clarity." },
+      { title: "Download Compressed File", desc: "Save your optimized, lightweight PDF file ready for instant sharing." }
+    ],
+    'rotate-pdf': [
+      { title: "Upload PDF Document", desc: "Select the PDF file with incorrectly oriented pages." },
+      { title: "Rotate Left, Right or 180°", desc: "Rotate specific pages or all pages simultaneously to upright orientation." },
+      { title: "Save Corrected PDF", desc: "Download the permanently rotated PDF file with original quality preserved." }
+    ],
+    'background-remover': [
+      { title: "Upload Portrait or Product Photo", desc: "Select any JPG, PNG, or WebP picture with clear subject boundaries." },
+      { title: "Canvas Alpha Segmentation", desc: "The in-browser image algorithm analyzes color boundaries and isolates the foreground subject." },
+      { title: "Choose Backdrop & Download PNG", desc: "Preview with transparent alpha, crisp white, or custom solid backdrops and download high-resolution PNG." }
+    ],
+    'image-compressor': [
+      { title: "Upload Photos", desc: "Select one or multiple JPG, PNG, or WebP images from your phone or computer." },
+      { title: "Adjust Compression Quality", desc: "Use the live slider to control KB/MB size while maintaining sharp details." },
+      { title: "Download Optimized Photos", desc: "Save optimized images with up to 80% smaller file sizes for fast web loading." }
+    ],
+    'image-resizer': [
+      { title: "Upload Image", desc: "Drag and drop your picture into the resizer window." },
+      { title: "Set Custom Dimensions or Preset", desc: "Enter exact pixel width and height, or select presets for Passport photo, Instagram, or YouTube thumbnail." },
+      { title: "Download Resized Image", desc: "Export your photo in JPG, PNG, or WebP with exact dimensions and aspect ratio maintained." }
+    ],
+    'image-cropper': [
+      { title: "Select Image to Crop", desc: "Upload any picture you want to reframe or crop." },
+      { title: "Adjust Crop Boundary", desc: "Use the interactive bounding box to select 1:1 square, 16:9 widescreen, 4:5 portrait, or freeform crop." },
+      { title: "Download Cropped Photo", desc: "Export your newly framed image in full clarity." }
+    ],
+    'invoice-generator': [
+      { title: "Enter Business & Client Information", desc: "Add your shop/company name, address, GSTIN, invoice date, and customer billing address." },
+      { title: "Add Items, Quantities & GST Slabs", desc: "Enter item descriptions, quantity, rates, and assign 0%, 5%, 12%, 18%, or 28% GST per line." },
+      { title: "Print / Save PDF Invoice", desc: "Review automatic tax breakdowns, discounts, and total due, then click 'Print / Save as PDF' for a professional invoice." }
+    ],
+    'gst-calculator': [
+      { title: "Enter Amount", desc: "Input the transaction base amount or gross billing price in Indian Rupees." },
+      { title: "Choose GST Slab & Mode", desc: "Select 0%, 5%, 12%, 18%, or 28% tax rate and choose GST Exclusive (add tax) or GST Inclusive (deduct tax)." },
+      { title: "Copy Detailed Tax Breakdown", desc: "Instantly view CGST, SGST, IGST, and final payable amount with one-click copy." }
+    ],
+    'emi-calculator': [
+      { title: "Enter Loan Amount", desc: "Input your total loan requirement (Home loan, Car loan, or Personal loan)." },
+      { title: "Set Interest Rate & Tenure", desc: "Specify annual interest rate (%) and loan repayment tenure in years or months." },
+      { title: "View EMI & Amortization", desc: "View monthly EMI installment, total interest payable, and overall repayment cost with visual breakdown." }
+    ],
+    'ai-email-writer': [
+      { title: "Select Email Purpose & Tone", desc: "Choose from job application, cold sales outreach, polite follow-up, resignation notice, or leave request." },
+      { title: "Enter Key Points & Recipient", desc: "Provide recipient details and bullet points of what you want to communicate." },
+      { title: "Generate In-Browser & Send", desc: "SmartHub drafts a structured, polite email locally. Copy text or open directly in your mail application." }
+    ],
+    'ai-paragraph-rewriter': [
+      { title: "Paste Original Draft", desc: "Enter sentences, paragraphs, or articles needing clarity or flow improvements." },
+      { title: "Select Rewriting Style", desc: "Choose Fluent, Professional, Simplified, Shorten, Creative, or Academic style." },
+      { title: "Review & Copy Enhanced Text", desc: "Compare original and rewritten text side-by-side, then copy the refined result with one click." }
+    ],
+    'ai-grammar-checker': [
+      { title: "Input Text or Essay", desc: "Paste your written content or click 'Load Sample' to run diagnostics." },
+      { title: "Run Local Diagnostics", desc: "Scans for spelling mistakes, passive voice, double spaces, punctuation errors, and readability." },
+      { title: "Auto-Fix & Copy Clean Text", desc: "Inspect highlighted issues or click 'Fix All Mistakes' to generate clean, error-free copy." }
+    ],
+    'ai-resume-builder': [
+      { title: "Fill Profile & Experience", desc: "Enter contact details, career objective, work history, education, and key skills." },
+      { title: "Select Clean ATS Layout", desc: "Choose from modern, recruiter-friendly layouts optimized for applicant tracking systems." },
+      { title: "Print / Save PDF Resume", desc: "Generate a formatted, ready-to-send PDF resume directly from your browser." }
+    ],
+    'ai-text-generator': [
+      { title: "Enter Topic & Key Points", desc: "Type your main subject or outline ideas for generation." },
+      { title: "Choose Content Format", desc: "Select article structure, bulleted takeaways, summary, or structured brief." },
+      { title: "Generate & Copy Output", desc: "Instant algorithmic generation produces structured, readable content ready for editing or publication." }
+    ],
+    'qr-code-generator': [
+      { title: "Enter URL or Text", desc: "Paste the website link, plain text, or contact information to encode into the QR code." },
+      { title: "Set Resolution & Error Correction", desc: "Choose output image size and error correction level for reliable scanning." },
+      { title: "Download High-Res PNG", desc: "Save high-clarity QR code image ready for printing on business cards, brochures, or stickers." }
+    ],
+    'wifi-qr-code': [
+      { title: "Enter WiFi Network Name (SSID)", desc: "Type your wireless network name and choose security type (WPA/WPA2/WPA3 or WEP)." },
+      { title: "Enter WiFi Password", desc: "Type your password securely into the local generator." },
+      { title: "Print & Share WiFi Card", desc: "Guests can scan the generated QR code with their camera to join your WiFi instantly without typing passwords." }
+    ],
+    'whatsapp-qr-code': [
+      { title: "Enter WhatsApp Number", desc: "Input your mobile number with international country code (e.g. +91)." },
+      { title: "Add Optional Pre-filled Message", desc: "Add a custom greeting message that users will automatically see when they scan." },
+      { title: "Download & Display QR Code", desc: "Print on shop counters, flyers, or business cards for immediate customer chats." }
+    ]
+  };
+
+  if (customToolSteps[tool.id]) {
+    return customToolSteps[tool.id];
+  }
+
+  // Category-based intelligent fallbacks
+  const cat = tool.category || '';
+  if (cat === 'agriculture') {
+    return [
+      { title: "Select Agricultural Parameters", desc: `Enter your land size, tractor hours, crop type, or field requirements in the ${tool.name} interface.` },
+      { title: "Configure Regional Rates & Slabs", desc: "Adjust rates per Bigha/Acre, fuel prices, or fertilizer dosages according to your local mandi and farming conditions." },
+      { title: "Review Calculation & Share on WhatsApp", desc: "Get instant itemized cost breakdowns and share formatted slips with farmers or clients via WhatsApp." }
+    ];
+  } else if (cat === 'pdf') {
+    return [
+      { title: "Select & Upload PDF Files", desc: `Drag and drop your PDF documents into the ${tool.name} tool. Files never leave your browser.` },
+      { title: "Configure Processing Options", desc: "Select pages, rotation angle, merge order, or compression level based on your requirements." },
+      { title: "Download Processed PDF", desc: "Click Process and download your finished document immediately with zero server latency." }
+    ];
+  } else if (cat === 'image') {
+    return [
+      { title: "Select or Drop Images", desc: `Upload photos from your computer or smartphone to start with ${tool.name}.` },
+      { title: "Adjust Visual Settings", desc: "Configure dimensions, crop frame, compression ratio, or output format (JPG, PNG, WebP)." },
+      { title: "Save High-Quality Result", desc: "Preview the real-time result on canvas and download your optimized image directly." }
+    ];
+  } else if (cat === 'calculators') {
+    return [
+      { title: "Enter Financial / Numeric Data", desc: `Type your values, interest rates, principal, or dates into the ${tool.name} form fields.` },
+      { title: "Select Calculation Options", desc: "Toggle inclusive/exclusive tax, calculation frequencies, or compounding intervals." },
+      { title: "Instant Accurate Result", desc: "Inspect itemized calculation summaries and copy or print figures for your records." }
+    ];
+  } else if (cat === 'ai') {
+    return [
+      { title: "Provide Context & Input", desc: `Type your talking points, paste your draft, or specify the prompt for ${tool.name}.` },
+      { title: "Select Tone & Output Format", desc: "Pick communication tone, style parameters, or target structure to suit your goals." },
+      { title: "Generate Privately in Browser", desc: "Execution runs 100% locally with client-side NLP rules. Copy output with one click." }
+    ];
+  } else if (cat === 'qr') {
+    return [
+      { title: "Input Destination Information", desc: `Enter your website link, WiFi credentials, or contact details in ${tool.name}.` },
+      { title: "Customize QR Dimensions", desc: "Adjust pixel resolution and error correction level for optimal scanning reliability." },
+      { title: "Download Permanent QR Code", desc: "Save high-resolution PNG image suitable for digital display or commercial printing." }
+    ];
+  } else if (cat === 'text') {
+    return [
+      { title: "Paste or Type Your Text", desc: `Enter or paste your text content into the ${tool.name} input box.` },
+      { title: "Select Text Operations", desc: "Choose case transformations, space trimming, character counting, or audio voice controls." },
+      { title: "Copy or Listen to Output", desc: "Get instant live results and copy formatted text to your clipboard with one click." }
+    ];
+  } else if (cat === 'developer') {
+    return [
+      { title: "Paste Code or Data", desc: `Input your raw JSON, HTML, CSS, or strings into ${tool.name}.` },
+      { title: "Choose Formatting Options", desc: "Select indentation spacing, minify options, or encoding formats." },
+      { title: "Validate & Copy Output", desc: "View syntax-checked output and copy directly to your clipboard or download files." }
+    ];
+  } else if (cat === 'converters') {
+    return [
+      { title: "Enter Starting Measurement", desc: `Type the numerical value you want to convert in ${tool.name}.` },
+      { title: "Choose Source & Target Units", desc: "Select from standard metric, imperial, or regional measurement units." },
+      { title: "Instant Exact Conversion", desc: "Get real-time converted results with high decimal precision and formula explanations." }
+    ];
+  } else {
+    return [
+      { title: "Enter Details or Start Tool", desc: `Fill in the required parameters or activate the interactive controls in ${tool.name}.` },
+      { title: "Configure Preferences", desc: "Adjust settings, timers, or options to match your personal requirements." },
+      { title: "View Output & Save", desc: "Review instant results computed privately on your device." }
+    ];
+  }
+}
+
+// Function to generate tool-specific About text
+function getToolAboutText(tool) {
+  const cat = tool.category || '';
+  let intro = '';
+  let details = '';
+
+  if (tool.id === 'tractor-calculator') {
+    intro = `SmartHub's <strong>Tractor Work & Rent Calculator</strong> (ट्रैक्टर हिसाब और बिलिंग कैलकुलेटर) is a specialized agricultural utility built for tractor owners, custom hiring operators, and Indian farmers. Managing field billing by memory or paper diaries often leads to disputed hours, unpaid balances, and uncalculated diesel losses.`;
+    details = `This tool solves that challenge by offering two flexible calculation modes: <strong>Hourly Billing</strong> (exact hours and minutes worked) and <strong>Land Area Billing</strong> (Bigha or Acre worked multiplied by passing count). It also tracks operational diesel consumption, fuel cost per liter, and driver charges to reveal the owner's true net profit. With one click, generate an itemized bill slip and share it directly on WhatsApp with the farmer.`;
+  } else if (tool.id === 'bigha-calculator') {
+    intro = `SmartHub's <strong>Bigha Land Area Calculator & Converter</strong> (बीघा जमीन नाप और रूपांतरण कैलकुलेटर) provides standardized land measurement tailored to Indian state land revenue systems. Because the physical size of a Bigha differs drastically between Gujarat, Rajasthan, Uttar Pradesh, Madhya Pradesh, Bihar, and Punjab, generic area converters produce serious errors.`;
+    details = `Our calculator supports both standard rectangular plots and irregular 4-sided fields (चार भुजाओं वाला खेत) using the Indian Patwari average method. Instantly convert land area across Bigha, Acre, Hectare, Guntha, Biswa, Katha, Gaj (Square Yards), Square Feet, and Square Meters, complete with WhatsApp shareable measurement receipts.`;
+  } else if (tool.id === 'pdf-to-word') {
+    intro = `SmartHub's <strong>PDF to Word Converter</strong> is a private, client-side document extraction tool that converts static PDF documents into editable Word (.docx) files without uploading documents to remote cloud servers.`;
+    details = `Traditional online PDF converters transfer your confidential documents, bank statements, and agreements to unknown third-party servers. SmartHub processes the document locally inside your browser using HTML5 WebAssembly and PDF parsing algorithms, preserving text paragraphs, headings, and formatting while safeguarding your private data.`;
+  } else if (tool.id === 'background-remover') {
+    intro = `SmartHub's <strong>Background Remover</strong> provides fast, private foreground isolation for portraits, product photography, and ID photos right inside your web browser.`;
+    details = `Using HTML5 Canvas pixel analysis and alpha channel segmentation, this tool isolates the primary subject and removes unwanted backgrounds without sending your private photos across the web. You can preview cutouts against transparent, solid white, or custom studio backgrounds and download high-resolution PNGs ready for e-commerce listings, passports, or social media.`;
+  } else if (cat === 'ai') {
+    intro = `SmartHub's <strong>${tool.name}</strong> is a 100% private in-browser writing and productivity assistant. Built using smart client-side algorithmic natural language formatting and structural templates, it runs completely inside your web browser.`;
+    details = `Unlike third-party cloud AI tools that transmit your private thoughts, emails, and confidential work to external servers for AI model training, SmartHub executes all generation locally on your device. Zero API keys are needed, no subscription is required, and your data never leaves your computer or phone.`;
+  } else if (cat === 'agriculture') {
+    intro = `SmartHub's <strong>${tool.name}</strong> is engineered specifically for Indian farmers, agriculturalists, and rural contractors. It simplifies rural bookkeeping and field calculations using authentic regional standards.`;
+    details = `Every calculation occurs 100% inside your device's browser, enabling smooth operation even in remote fields with patchy internet connections. Results feature instant WhatsApp sharing formatted for clear communication between farmers and service providers.`;
+  } else if (cat === 'pdf') {
+    intro = `SmartHub's <strong>${tool.name}</strong> is an in-browser PDF productivity utility powered by PDF-Lib and WebAssembly. It delivers professional document manipulation without compromising document security.`;
+    details = `Unlike cloud services that require uploading your private PDFs, SmartHub handles reading, modification, and generation directly in your browser memory. Your contracts, financial records, and personal documents remain strictly confidential on your local device.`;
+  } else if (cat === 'image') {
+    intro = `SmartHub's <strong>${tool.name}</strong> delivers high-speed, browser-based image processing using HTML5 Canvas bicubic interpolation algorithms.`;
+    details = `Whether you are compressing photos for government application portals, resizing pictures for social media, or cropping graphics, all rendering happens on your local GPU/CPU. Your private pictures are never uploaded, stored, or analyzed on external servers.`;
+  } else if (cat === 'calculators') {
+    intro = `SmartHub's <strong>${tool.name}</strong> provides reliable, instant computations based on verified financial, mathematical, and tax formulas.`;
+    details = `The calculator updates figures in real time as you adjust inputs. All entered figures remain strictly on your local device with zero data collection, giving you complete peace of mind while planning finances, loans, or business transactions.`;
+  } else if (cat === 'qr') {
+    intro = `SmartHub's <strong>${tool.name}</strong> creates clean, permanent static QR codes for links, WiFi networks, WhatsApp chats, and digital business cards.`;
+    details = `The generated QR codes directly encode data into standard matrix formats. They do not expire, require no monthly subscription, and have no scan limitations, making them ideal for packaging, signage, and personal sharing.`;
+  } else if (cat === 'text') {
+    intro = `SmartHub's <strong>${tool.name}</strong> offers fast, real-time string manipulation, formatting, and character analysis directly in your browser.`;
+    details = `Process large passages of text, code, or dialogue with instant visual feedback and one-click clipboard copying. Your entered text is processed in local memory and is never transmitted across the network.`;
+  } else if (cat === 'developer') {
+    intro = `SmartHub's <strong>${tool.name}</strong> is a dedicated developer utility designed to streamline coding, debugging, and data formatting workflows.`;
+    details = `All validation, formatting, and encoding execute client-side in milliseconds. Protect your proprietary code, API tokens, and private data structures from external logging or transmission.`;
+  } else if (cat === 'converters') {
+    intro = `SmartHub's <strong>${tool.name}</strong> delivers instant, precision unit conversions across international standard and metric measurement systems.`;
+    details = `Convert values bidirectionally with high decimal accuracy and clear conversion factor explanations. Designed for engineers, students, and professionals needing dependable, fast unit results.`;
+  } else {
+    intro = `SmartHub's <strong>${tool.name}</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow.`;
+    details = `${tool.desc} It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.`;
+  }
+
+  return `<p>${intro}</p><p>${details}</p>`;
+}
+
 // Function to generate tool-specific SEO content (About, Highlights, Steps, FAQs)
 function getToolSEOContent(tool) {
-  const steps = [
-    { title: "Select or Enter Input", desc: `Upload your files or enter your numbers, text, or parameters directly into the ${tool.name} interface above.` },
-    { title: "Configure Settings", desc: `Adjust real-time sliders, conversion units, formats, or options according to your requirements.` },
-    { title: "Instant Result & Download", desc: `View instant results calculated securely on your device. Click Download or Copy to save your output.` }
-  ];
-
+  const steps = getToolSpecificSteps(tool);
   const faqs = getCategoryFAQs(tool);
+  const aboutHtml = getToolAboutText(tool);
+  const isAI = tool.category === 'ai';
 
   return `
   <!-- SEO Educational Content & FAQs -->
   <div class="tool-seo-content">
     <div class="seo-card">
       <h2>About ${tool.name}</h2>
-      <p>SmartHub's <strong>${tool.name}</strong> is an intuitive, fast, and free online utility designed to simplify your digital workflow. Whether you are a professional, student, developer, or creator, this tool eliminates tedious tasks with zero installation and instant client-side execution.</p>
-      <p>${tool.desc} It delivers premium precision while keeping your sensitive documents, images, and calculations completely private on your local device.</p>
+      ${aboutHtml}
       
       <!-- Key Features & Highlights -->
       <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
       <div class="seo-features-grid">
         <div class="seo-feature-box">
           <div class="seo-feature-icon">⚡</div>
-          <div class="seo-feature-title">Instant Speed</div>
-          <p class="seo-feature-desc">All calculations and processing execute in milliseconds right in your browser with zero server latency.</p>
+          <div class="seo-feature-title">${isAI ? 'Instant In-Browser Speed' : 'Instant Speed'}</div>
+          <p class="seo-feature-desc">${isAI ? 'Drafts are composed instantly in milliseconds right in your browser with zero network lag.' : 'All calculations and processing execute in milliseconds right in your browser with zero server latency.'}</p>
         </div>
         <div class="seo-feature-box">
           <div class="seo-feature-icon">🔒</div>
-          <div class="seo-feature-title">100% Client-Side Privacy</div>
-          <p class="seo-feature-desc">Your files and data never leave your computer or phone. Guaranteed zero server storage or transmission.</p>
+          <div class="seo-feature-title">${isAI ? '100% In-Browser Privacy' : '100% Client-Side Privacy'}</div>
+          <p class="seo-feature-desc">${isAI ? 'Smart algorithmic rules run locally. No external API key required & zero data sent to cloud servers.' : 'Your files and data never leave your computer or phone. Guaranteed zero server storage or transmission.'}</p>
         </div>
         <div class="seo-feature-box">
           <div class="seo-feature-icon">📱</div>
