@@ -1544,24 +1544,39 @@ body {
   padding: 2.25rem;
   margin-bottom: 2.5rem;
   transition: all var(--transition-normal);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 @media (max-width: 768px) {
   .tool-workspace {
-    padding: 1.25rem;
+    padding: 1.15rem 0.85rem !important;
+    border-radius: var(--radius-lg) !important;
   }
 }
 
 /* Two-column Workspace Layout */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 2rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.workspace-col {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 @media (max-width: 880px) {
   .workspace-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2238,13 +2253,35 @@ body {
 
   /* Workspace Grid */
   .workspace-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 1.25rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .workspace-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
 
   .form-row {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 0.75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .calc-mode-btn,
+  .land-tab-btn {
+    white-space: normal !important;
+    min-width: 0 !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+  }
+
+  body {
+    padding-bottom: 75px !important;
   }
 
   /* Form Controls & Touch Targets */
@@ -4560,17 +4597,18 @@ function initPWA() {
 }
 
 function showPWAInstallBanner() {
+  if (localStorage.getItem('smarthub_pwa_dismissed')) return;
   let banner = document.getElementById('pwa-install-banner');
   if (!banner) {
     banner = document.createElement('div');
     banner.id = 'pwa-install-banner';
-    banner.style.cssText = 'position:fixed; bottom:76px; left:50%; transform:translateX(-50%); z-index:99998; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:9999px; padding:0.45rem 1rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); display:flex; align-items:center; gap:0.75rem; max-width:90vw;';
+    banner.style.cssText = 'position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:99998; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:9999px; padding:0.4rem 0.9rem; box-shadow:0 8px 24px rgba(0,0,0,0.18); display:flex; align-items:center; gap:0.6rem; max-width:92vw;';
     banner.innerHTML = `
-      <div style="display:flex; align-items:center; gap:0.4rem; font-size:0.85rem; font-weight:600; color:var(--text-main); white-space:nowrap;">
+      <div style="display:flex; align-items:center; gap:0.35rem; font-size:0.8125rem; font-weight:600; color:var(--text-main); white-space:nowrap;">
         <span>📱 Install SmartHub App</span>
         <span style="font-size:0.75rem; color:var(--text-muted);">(No Login)</span>
       </div>
-      <button id="btn-pwa-install" class="btn btn-sm btn-primary" style="padding:0.3rem 0.75rem; font-size:0.8rem; border-radius:9999px;">Install</button>
+      <button id="btn-pwa-install" class="btn btn-sm btn-primary" style="padding:0.25rem 0.65rem; font-size:0.75rem; border-radius:9999px;">Install</button>
       <button id="btn-pwa-close" style="background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; padding:0 4px;" title="Dismiss">✕</button>
     `;
     document.body.appendChild(banner);
@@ -4587,7 +4625,10 @@ function showPWAInstallBanner() {
       }
     });
 
-    document.getElementById('btn-pwa-close').addEventListener('click', hidePWAInstallBanner);
+    document.getElementById('btn-pwa-close').addEventListener('click', () => {
+      localStorage.setItem('smarthub_pwa_dismissed', '1');
+      hidePWAInstallBanner();
+    });
   }
   banner.style.display = 'flex';
 }

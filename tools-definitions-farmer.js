@@ -23,12 +23,12 @@ module.exports = {
     renderWorkspace: () => `
       <div class="workspace-grid">
         <div class="workspace-col">
-          <div style="background:var(--bg-surface-alt); padding:0.5rem; border-radius:var(--radius-md); display:flex; gap:0.5rem; margin-bottom:1.5rem; border:1px solid var(--border-color);">
-            <button type="button" class="btn btn-sm btn-primary calc-mode-btn" data-mode="time" id="mode-btn-time" style="flex:1;">
-              ⏱️ By Hours / Time (समय अनुसार)
+          <div class="calc-mode-selector" style="background:var(--bg-surface-alt); padding:0.35rem; border-radius:var(--radius-md); display:flex; gap:0.4rem; margin-bottom:1.25rem; border:1px solid var(--border-color); width:100%; box-sizing:border-box;">
+            <button type="button" class="btn btn-sm btn-primary calc-mode-btn" data-mode="time" id="mode-btn-time" style="flex:1 1 50%; min-width:0; white-space:normal; line-height:1.25; padding:0.5rem 0.35rem; font-size:0.8125rem; text-align:center;">
+              ⏱️ By Hours / Time<br><span style="font-size:0.75rem; font-weight:500; opacity:0.85;">(समय अनुसार)</span>
             </button>
-            <button type="button" class="btn btn-sm btn-secondary calc-mode-btn" data-mode="area" id="mode-btn-area" style="flex:1;">
-              🌾 By Land Area (बीघा/एकड़ अनुसार)
+            <button type="button" class="btn btn-sm btn-secondary calc-mode-btn" data-mode="area" id="mode-btn-area" style="flex:1 1 50%; min-width:0; white-space:normal; line-height:1.25; padding:0.5rem 0.35rem; font-size:0.8125rem; text-align:center;">
+              🌾 By Land Area<br><span style="font-size:0.75rem; font-weight:500; opacity:0.85;">(बीघा/एकड़ अनुसार)</span>
             </button>
           </div>
 
@@ -416,12 +416,12 @@ module.exports = {
   "bigha-calculator": {
     extraHead: ``,
     renderWorkspace: () => `
-      <div style="background:var(--bg-surface-alt); padding:0.5rem; border-radius:var(--radius-md); display:flex; gap:0.5rem; margin-bottom:1.5rem; border:1px solid var(--border-color);">
-        <button type="button" class="btn btn-sm btn-primary land-tab-btn" data-tab="converter" id="tab-btn-converter" style="flex:1;">
-          🔄 Land Unit Converter (बीघा, एकड़, हेक्टेयर कनवर्टर)
+      <div class="land-tab-selector" style="background:var(--bg-surface-alt); padding:0.35rem; border-radius:var(--radius-md); display:flex; gap:0.4rem; margin-bottom:1.25rem; border:1px solid var(--border-color); width:100%; box-sizing:border-box;">
+        <button type="button" class="btn btn-sm btn-primary land-tab-btn" data-tab="converter" id="tab-btn-converter" style="flex:1 1 50%; min-width:0; white-space:normal; line-height:1.25; padding:0.5rem 0.35rem; font-size:0.8125rem; text-align:center;">
+          🔄 Unit Converter<br><span style="font-size:0.75rem; font-weight:500; opacity:0.85;">(इकाई रूपांतरण)</span>
         </button>
-        <button type="button" class="btn btn-sm btn-secondary land-tab-btn" data-tab="shape" id="tab-btn-shape" style="flex:1;">
-          📐 Field Area Calculator (खेत का नाप व रकबा निकालें)
+        <button type="button" class="btn btn-sm btn-secondary land-tab-btn" data-tab="shape" id="tab-btn-shape" style="flex:1 1 50%; min-width:0; white-space:normal; line-height:1.25; padding:0.5rem 0.35rem; font-size:0.8125rem; text-align:center;">
+          📐 Field Area<br><span style="font-size:0.75rem; font-weight:500; opacity:0.85;">(खेत नापें)</span>
         </button>
       </div>
 

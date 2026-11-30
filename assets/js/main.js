@@ -615,17 +615,18 @@ function initPWA() {
 }
 
 function showPWAInstallBanner() {
+  if (localStorage.getItem('smarthub_pwa_dismissed')) return;
   let banner = document.getElementById('pwa-install-banner');
   if (!banner) {
     banner = document.createElement('div');
     banner.id = 'pwa-install-banner';
-    banner.style.cssText = 'position:fixed; bottom:76px; left:50%; transform:translateX(-50%); z-index:99998; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:9999px; padding:0.45rem 1rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); display:flex; align-items:center; gap:0.75rem; max-width:90vw;';
+    banner.style.cssText = 'position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:99998; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:9999px; padding:0.4rem 0.9rem; box-shadow:0 8px 24px rgba(0,0,0,0.18); display:flex; align-items:center; gap:0.6rem; max-width:92vw;';
     banner.innerHTML = `
-      <div style="display:flex; align-items:center; gap:0.4rem; font-size:0.85rem; font-weight:600; color:var(--text-main); white-space:nowrap;">
+      <div style="display:flex; align-items:center; gap:0.35rem; font-size:0.8125rem; font-weight:600; color:var(--text-main); white-space:nowrap;">
         <span>📱 Install SmartHub App</span>
         <span style="font-size:0.75rem; color:var(--text-muted);">(No Login)</span>
       </div>
-      <button id="btn-pwa-install" class="btn btn-sm btn-primary" style="padding:0.3rem 0.75rem; font-size:0.8rem; border-radius:9999px;">Install</button>
+      <button id="btn-pwa-install" class="btn btn-sm btn-primary" style="padding:0.25rem 0.65rem; font-size:0.75rem; border-radius:9999px;">Install</button>
       <button id="btn-pwa-close" style="background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; padding:0 4px;" title="Dismiss">✕</button>
     `;
     document.body.appendChild(banner);
@@ -642,7 +643,10 @@ function showPWAInstallBanner() {
       }
     });
 
-    document.getElementById('btn-pwa-close').addEventListener('click', hidePWAInstallBanner);
+    document.getElementById('btn-pwa-close').addEventListener('click', () => {
+      localStorage.setItem('smarthub_pwa_dismissed', '1');
+      hidePWAInstallBanner();
+    });
   }
   banner.style.display = 'flex';
 }
