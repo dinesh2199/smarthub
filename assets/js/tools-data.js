@@ -14,9 +14,9 @@ const SMARTHUB_CATEGORIES = [
   {
     id: "image",
     name: "Image Tools",
-    desc: "Compress, resize, remove background, crop and convert your pictures privately.",
+    desc: "All-in-one Canva-style photo editor, filters, brightness, compress, resize, remove background, crop and convert.",
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
-    badge: "7 Tools"
+    badge: "8 Tools"
   },
   {
     id: "pdf",
@@ -77,7 +77,19 @@ const SMARTHUB_CATEGORIES = [
 ];
 
 const SMARTHUB_TOOLS = [
-  // Image Tools (6)
+  // Image Tools (8)
+  {
+    id: "photo-editor",
+    name: "Photo Editor Studio",
+    category: "image",
+    categoryName: "Image Tools",
+    desc: "All-in-one Canva-style photo editor: 20+ filters, brightness, light, contrast, crop, rotate, text, stickers, brush draw, frames & HD export.",
+    popular: true,
+    recent: true,
+    trending: true,
+    keywords: ["photo editor", "photo editing", "canva photo editor", "image editor", "photo filter", "brightness", "contrast", "saturation", "crop rotate", "add text to photo", "stickers", "photo frame", "friler", "brishlight", "tasveer edit", "foto edit", "edit picture"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+  },
   {
     id: "image-compressor",
     name: "Image Compressor",

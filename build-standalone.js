@@ -132,6 +132,7 @@ function getStandaloneFooter() {
         <div class="footer-col">
           <h4>Popular Tools</h4>
           <ul class="footer-links">
+            <li><a href="photo-editor.html">Photo Editor Studio</a></li>
             <li><a href="tractor-calculator.html">Tractor Calculator</a></li>
             <li><a href="bigha-calculator.html">Bigha Calculator</a></li>
             <li><a href="ai-email-writer.html">AI Email Writer</a></li>
@@ -266,6 +267,7 @@ function buildStandaloneIndex() {
         <!-- Quick Search Tags -->
         <div class="quick-tags">
           <span style="font-size:0.8125rem; color:var(--text-muted); align-self:center;">Popular Searches:</span>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('photo editor')">🎨 Photo Editor</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('tractor')">🚜 Tractor Bill</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('bigha')">🌾 Bigha Nap</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('resume')">📄 AI Resume</button>

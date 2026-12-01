@@ -3024,6 +3024,534 @@ body {
   }
 }
 
+/* ===================================================================
+   Canva-Style Photo Editor Studio (.pe-*)
+=================================================================== */
+.pe-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pe-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pe-topbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.pe-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.pe-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pe-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.pe-btn-canva {
+  background: linear-gradient(135deg, #00c4cc 0%, #5a32fa 55%, #7d2ae8 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(125, 42, 232, 0.25);
+}
+
+.pe-btn-canva:hover:not(:disabled) {
+  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.pe-workspace-body {
+  display: grid;
+  grid-template-columns: 76px 320px minmax(0, 1fr);
+  gap: 0.85rem;
+  min-height: 580px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pe-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 0.5rem 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pe-rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.25rem;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.pe-rail-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pe-rail-btn:hover {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.pe-rail-btn.active {
+  background: var(--bg-surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.pe-panel {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-height: 640px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pe-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pe-panel-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.pe-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0.35rem 0 0.25rem;
+}
+
+.pe-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.pe-filter-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.pe-filter-card:hover {
+  border-color: var(--primary-light);
+  transform: translateY(-1px);
+}
+
+.pe-filter-card.active {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.pe-filter-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--bg-surface-alt);
+}
+
+.pe-filter-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pe-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.pe-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.pe-slider-val {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 38px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.pe-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-color);
+  outline: none;
+  cursor: pointer;
+}
+
+.pe-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.pe-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.pe-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pe-chip-btn {
+  padding: 0.45rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.pe-chip-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pe-chip-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.pe-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pe-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.pe-swatch:hover,
+.pe-swatch.active {
+  transform: scale(1.15);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.pe-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.pe-sticker-btn {
+  font-size: 1.35rem;
+  padding: 0.45rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.pe-sticker-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--primary);
+}
+
+/* Center Interactive Canvas Stage */
+.pe-stage-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: repeating-conic-gradient(rgba(148, 163, 184, 0.16) 0% 25%, transparent 0% 50%) 50% / 18px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  min-height: 540px;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.pe-canvas-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 560px;
+  user-select: none;
+  touch-action: none;
+}
+
+.pe-canvas-box canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 540px;
+  width: auto;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.pe-compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  z-index: 15;
+  cursor: ew-resize;
+  display: none;
+}
+
+.pe-compare-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.pe-crop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: none;
+  cursor: crosshair;
+}
+
+.pe-crop-box {
+  position: absolute;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  cursor: move;
+}
+
+.pe-crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+}
+
+.pe-crop-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border: 2px solid var(--primary);
+  border-radius: 3px;
+}
+
+.pe-crop-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
+.pe-crop-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
+.pe-crop-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+.pe-crop-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+
+.pe-empty-stage {
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.pe-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 1024px) {
+  .pe-workspace-body {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .pe-rail {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0.4rem;
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .pe-rail-btn {
+    min-width: 68px;
+    padding: 0.45rem 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .pe-panel {
+    order: 3;
+    max-height: 380px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pe-stage-wrap {
+    order: 1;
+    min-height: 340px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pe-canvas-box canvas {
+    max-height: 340px;
+  }
+}
+
+
 
 
   </style>
@@ -3634,6 +4162,7 @@ body {
         <div class="footer-col">
           <h4>Popular Tools</h4>
           <ul class="footer-links">
+            <li><a href="photo-editor.html">Photo Editor Studio</a></li>
             <li><a href="tractor-calculator.html">Tractor Calculator</a></li>
             <li><a href="bigha-calculator.html">Bigha Calculator</a></li>
             <li><a href="ai-email-writer.html">AI Email Writer</a></li>
@@ -3701,9 +4230,9 @@ const SMARTHUB_CATEGORIES = [
   {
     id: "image",
     name: "Image Tools",
-    desc: "Compress, resize, remove background, crop and convert your pictures privately.",
+    desc: "All-in-one Canva-style photo editor, filters, brightness, compress, resize, remove background, crop and convert.",
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
-    badge: "7 Tools"
+    badge: "8 Tools"
   },
   {
     id: "pdf",
@@ -3764,7 +4293,19 @@ const SMARTHUB_CATEGORIES = [
 ];
 
 const SMARTHUB_TOOLS = [
-  // Image Tools (6)
+  // Image Tools (8)
+  {
+    id: "photo-editor",
+    name: "Photo Editor Studio",
+    category: "image",
+    categoryName: "Image Tools",
+    desc: "All-in-one Canva-style photo editor: 20+ filters, brightness, light, contrast, crop, rotate, text, stickers, brush draw, frames & HD export.",
+    popular: true,
+    recent: true,
+    trending: true,
+    keywords: ["photo editor", "photo editing", "canva photo editor", "image editor", "photo filter", "brightness", "contrast", "saturation", "crop rotate", "add text to photo", "stickers", "photo frame", "friler", "brishlight", "tasveer edit", "foto edit", "edit picture"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+  },
   {
     id: "image-compressor",
     name: "Image Compressor",
@@ -4629,13 +5170,21 @@ const SEARCH_SYNONYMS = {
   "content": ["ai-text-generator", "ai-paragraph-rewriter"],
 
   // Images & Photos
-  "photo": ["image-compressor", "image-resizer", "background-remover", "passport-photo-maker", "image-to-pdf", "image-cropper"],
-  "foto": ["image-compressor", "image-resizer", "background-remover"],
-  "tasveer": ["image-compressor", "image-resizer", "background-remover", "image-cropper"],
-  "tasvir": ["image-compressor", "image-resizer", "background-remover"],
-  "pic": ["image-compressor", "image-resizer", "background-remover"],
-  "picture": ["image-compressor", "image-resizer", "background-remover"],
-  "dp": ["image-compressor", "image-cropper", "background-remover", "image-resizer"],
+  "photo": ["photo-editor", "image-compressor", "image-resizer", "background-remover", "image-to-pdf", "image-cropper"],
+  "photo editor": ["photo-editor"],
+  "photo editing": ["photo-editor"],
+  "canva": ["photo-editor"],
+  "filter": ["photo-editor"],
+  "friler": ["photo-editor"],
+  "brightness": ["photo-editor"],
+  "brishlight": ["photo-editor"],
+  "edit photo": ["photo-editor"],
+  "foto": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "tasveer": ["photo-editor", "image-compressor", "image-resizer", "background-remover", "image-cropper"],
+  "tasvir": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "pic": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "picture": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "dp": ["photo-editor", "image-compressor", "image-cropper", "background-remover", "image-resizer"],
   "compress": ["image-compressor", "compress-pdf"],
   "compres": ["image-compressor", "compress-pdf"],
   "size kam": ["image-compressor", "compress-pdf"],
@@ -4796,8 +5345,9 @@ const SIMILAR_SEARCH_TOPICS = [
   },
   {
     topic: "Photo & Image (फोटो और तस्वीर)",
-    triggerWords: ["photo", "foto", "pic", "picture", "tasveer", "tasvir", "image", "dp", "passport", "pasport", "compress", "resize", "crop", "bg", "background"],
+    triggerWords: ["photo", "foto", "pic", "picture", "tasveer", "tasvir", "image", "dp", "passport", "pasport", "compress", "resize", "crop", "bg", "background", "filter", "brightness", "edit", "canva"],
     suggestions: [
+      { label: "🎨 Photo Editor (Canva Style)", query: "photo editor" },
       { label: "🖼️ Photo MB to KB", query: "image compressor" },
       { label: "📸 Passport / Resizer", query: "image resizer" },
       { label: "✂️ Remove BG", query: "background remover" },
@@ -4851,6 +5401,7 @@ const SIMILAR_SEARCH_TOPICS = [
 
 // Popular Searches for Empty Focus
 const POPULAR_SEARCH_CHIPS = [
+  { label: "🎨 Photo Editor", query: "photo editor" },
   { label: "🚜 Tractor Bill", query: "tractor" },
   { label: "🌾 Bigha Nap", query: "bigha" },
   { label: "📄 AI Resume", query: "resume" },
@@ -5482,7 +6033,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=13').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=14').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

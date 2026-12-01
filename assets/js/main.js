@@ -238,13 +238,21 @@ const SEARCH_SYNONYMS = {
   "content": ["ai-text-generator", "ai-paragraph-rewriter"],
 
   // Images & Photos
-  "photo": ["image-compressor", "image-resizer", "background-remover", "passport-photo-maker", "image-to-pdf", "image-cropper"],
-  "foto": ["image-compressor", "image-resizer", "background-remover"],
-  "tasveer": ["image-compressor", "image-resizer", "background-remover", "image-cropper"],
-  "tasvir": ["image-compressor", "image-resizer", "background-remover"],
-  "pic": ["image-compressor", "image-resizer", "background-remover"],
-  "picture": ["image-compressor", "image-resizer", "background-remover"],
-  "dp": ["image-compressor", "image-cropper", "background-remover", "image-resizer"],
+  "photo": ["photo-editor", "image-compressor", "image-resizer", "background-remover", "image-to-pdf", "image-cropper"],
+  "photo editor": ["photo-editor"],
+  "photo editing": ["photo-editor"],
+  "canva": ["photo-editor"],
+  "filter": ["photo-editor"],
+  "friler": ["photo-editor"],
+  "brightness": ["photo-editor"],
+  "brishlight": ["photo-editor"],
+  "edit photo": ["photo-editor"],
+  "foto": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "tasveer": ["photo-editor", "image-compressor", "image-resizer", "background-remover", "image-cropper"],
+  "tasvir": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "pic": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "picture": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
+  "dp": ["photo-editor", "image-compressor", "image-cropper", "background-remover", "image-resizer"],
   "compress": ["image-compressor", "compress-pdf"],
   "compres": ["image-compressor", "compress-pdf"],
   "size kam": ["image-compressor", "compress-pdf"],
@@ -405,8 +413,9 @@ const SIMILAR_SEARCH_TOPICS = [
   },
   {
     topic: "Photo & Image (फोटो और तस्वीर)",
-    triggerWords: ["photo", "foto", "pic", "picture", "tasveer", "tasvir", "image", "dp", "passport", "pasport", "compress", "resize", "crop", "bg", "background"],
+    triggerWords: ["photo", "foto", "pic", "picture", "tasveer", "tasvir", "image", "dp", "passport", "pasport", "compress", "resize", "crop", "bg", "background", "filter", "brightness", "edit", "canva"],
     suggestions: [
+      { label: "🎨 Photo Editor (Canva Style)", query: "photo editor" },
       { label: "🖼️ Photo MB to KB", query: "image compressor" },
       { label: "📸 Passport / Resizer", query: "image resizer" },
       { label: "✂️ Remove BG", query: "background remover" },
@@ -460,6 +469,7 @@ const SIMILAR_SEARCH_TOPICS = [
 
 // Popular Searches for Empty Focus
 const POPULAR_SEARCH_CHIPS = [
+  { label: "🎨 Photo Editor", query: "photo editor" },
   { label: "🚜 Tractor Bill", query: "tractor" },
   { label: "🌾 Bigha Nap", query: "bigha" },
   { label: "📄 AI Resume", query: "resume" },
@@ -1091,7 +1101,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=13').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=14').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

@@ -1,5 +1,5 @@
 /**
- * Workspace definitions & client-side scripts for Image Tools (6 tools)
+ * Workspace definitions & client-side scripts for Image Tools (8 tools)
  */
 
 module.exports = {
@@ -1349,6 +1349,2121 @@ module.exports = {
         link.href = canvas.toDataURL('image/png');
         link.click();
       });
+    `
+  },
+
+  // 8. Canva-Style All-in-One Photo Editor Studio
+  "photo-editor": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="pe-studio" id="pe-studio">
+        <input type="file" id="pe-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+
+        <!-- Top Studio Toolbar -->
+        <div class="pe-topbar">
+          <div class="pe-topbar-group">
+            <button type="button" class="pe-btn" id="pe-btn-upload" title="Upload Photo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Upload Photo</span>
+            </button>
+            <button type="button" class="pe-btn" id="pe-btn-sample" title="Load Demo Photo">
+              <span>✨ Demo Photo</span>
+            </button>
+            <button type="button" class="pe-btn" id="pe-btn-undo" disabled title="Undo (Ctrl+Z)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <span>Undo</span>
+            </button>
+            <button type="button" class="pe-btn" id="pe-btn-redo" disabled title="Redo (Ctrl+Y)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+              <span>Redo</span>
+            </button>
+            <button type="button" class="pe-btn" id="pe-btn-compare" disabled title="Compare Original vs Edited">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+              <span>Compare</span>
+            </button>
+            <button type="button" class="pe-btn" id="pe-btn-reset" disabled title="Reset All Edits">
+              <span>↺ Reset</span>
+            </button>
+          </div>
+
+          <div class="pe-topbar-group">
+            <select id="pe-export-format" class="form-control" style="width:auto; padding:0.4rem 0.65rem; font-size:0.8rem;" aria-label="Export Format">
+              <option value="image/png">PNG (HD)</option>
+              <option value="image/jpeg">JPG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+            <div id="pe-quality-wrap" style="display:none; align-items:center; gap:0.35rem; font-size:0.78rem; color:var(--text-muted);">
+              <span>Q:</span>
+              <input type="range" id="pe-export-quality" min="30" max="100" value="92" style="width:70px;">
+              <span id="pe-quality-label">92%</span>
+            </div>
+            <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-download" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Canva-Style 3-Column Studio Body -->
+        <div class="pe-workspace-body">
+          <!-- Tool Rail -->
+          <div class="pe-rail" role="tablist" aria-label="Photo Editing Tools">
+            <button type="button" class="pe-rail-btn active" data-tab="filters" role="tab" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+              <span>Filters</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="adjust" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <span>Adjust</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="crop" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+              <span>Crop</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="text" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              <span>Text</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="stickers" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              <span>Stickers</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="draw" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+              <span>Draw</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="frames" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+              <span>Frames</span>
+            </button>
+          </div>
+
+          <!-- Active Tool Panel -->
+          <div class="pe-panel" id="pe-panel">
+            <!-- Panel 1: Filters -->
+            <div class="pe-tab-pane" data-pane="filters">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Photo Filters</h3>
+                <button type="button" class="pe-btn" id="pe-btn-clear-filter" style="padding:0.25rem 0.55rem; font-size:0.72rem;">None</button>
+              </div>
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Filter Intensity</span>
+                  <span class="pe-slider-val" id="pe-val-filterIntensity">100%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-filter-intensity" min="0" max="100" value="100">
+              </div>
+              <div class="pe-section-label">Canva-Style Presets</div>
+              <div class="pe-filter-grid" id="pe-filter-grid"></div>
+            </div>
+
+            <!-- Panel 2: Adjust (Brightness, Light, Color, Effects) -->
+            <div class="pe-tab-pane" data-pane="adjust" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Adjust &amp; Light</h3>
+                <button type="button" class="pe-btn" id="pe-btn-reset-adjust" style="padding:0.25rem 0.55rem; font-size:0.72rem;">Reset</button>
+              </div>
+
+              <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-auto-enhance" style="width:100%; padding:0.55rem;">
+                <span>✨ Auto Enhance (Magic Fix)</span>
+              </button>
+
+              <div class="pe-section-label">Light &amp; Exposure</div>
+              <div id="pe-adjust-light"></div>
+
+              <div class="pe-section-label">Color &amp; Tone</div>
+              <div id="pe-adjust-color"></div>
+
+              <div class="pe-section-label">Clarity &amp; Effects</div>
+              <div id="pe-adjust-effects"></div>
+
+              <div class="pe-section-label">Duotone Color Tint</div>
+              <div class="pe-chip-grid" id="pe-duotone-grid"></div>
+              <div class="pe-slider-row" style="margin-top:0.35rem;">
+                <div class="pe-slider-head">
+                  <span>Duotone Intensity</span>
+                  <span class="pe-slider-val" id="pe-val-duotoneIntensity">60%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-duotone-intensity" min="0" max="100" value="60">
+              </div>
+            </div>
+
+            <!-- Panel 3: Crop, Rotate, Flip & Resize -->
+            <div class="pe-tab-pane" data-pane="crop" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Crop &amp; Transform</h3>
+              </div>
+
+              <div class="pe-section-label">Crop Aspect Ratio</div>
+              <div class="pe-chip-grid" id="pe-crop-ratios">
+                <button type="button" class="pe-chip-btn active" data-ratio="free">Free</button>
+                <button type="button" class="pe-chip-btn" data-ratio="1">1:1 Square</button>
+                <button type="button" class="pe-chip-btn" data-ratio="0.8">4:5 Portrait</button>
+                <button type="button" class="pe-chip-btn" data-ratio="1.7778">16:9 Wide</button>
+                <button type="button" class="pe-chip-btn" data-ratio="0.5625">9:16 Story</button>
+                <button type="button" class="pe-chip-btn" data-ratio="1.3333">4:3</button>
+                <button type="button" class="pe-chip-btn" data-ratio="1.5">3:2</button>
+                <button type="button" class="pe-chip-btn" data-ratio="0.7778">Passport</button>
+                <button type="button" class="pe-chip-btn" data-ratio="original">Original</button>
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-apply-crop" style="flex:1;">✓ Apply Crop</button>
+                <button type="button" class="pe-btn" id="pe-btn-toggle-crop" style="flex:1;">Hide Box</button>
+              </div>
+
+              <div class="pe-section-label">Rotate &amp; Flip</div>
+              <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.45rem;">
+                <button type="button" class="pe-btn" id="pe-btn-rot-left">↺ Rotate -90°</button>
+                <button type="button" class="pe-btn" id="pe-btn-rot-right">↻ Rotate +90°</button>
+                <button type="button" class="pe-btn" id="pe-btn-flip-h">⇄ Flip Horiz</button>
+                <button type="button" class="pe-btn" id="pe-btn-flip-v">⇅ Flip Vert</button>
+              </div>
+
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Straighten Angle</span>
+                  <span class="pe-slider-val" id="pe-val-straighten">0°</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-straighten" min="-45" max="45" value="0">
+              </div>
+
+              <div class="pe-section-label">Resize Export Dimensions</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+                <div>
+                  <label class="form-label" style="font-size:0.75rem; margin-bottom:0.2rem;">Width (px)</label>
+                  <input type="number" class="form-control" id="pe-resize-w" min="16" max="8000" style="padding:0.45rem 0.6rem; font-size:0.82rem;">
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem; margin-bottom:0.2rem;">Height (px)</label>
+                  <input type="number" class="form-control" id="pe-resize-h" min="16" max="8000" style="padding:0.45rem 0.6rem; font-size:0.82rem;">
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="pe-resize-lock" checked> Lock Aspect Ratio
+              </label>
+              <button type="button" class="pe-btn" id="pe-btn-apply-resize" style="width:100%;">Apply Resize</button>
+            </div>
+
+            <!-- Panel 4: Text Overlays -->
+            <div class="pe-tab-pane" data-pane="text" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Add &amp; Style Text</h3>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+                <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-add-heading">+ Heading</button>
+                <button type="button" class="pe-btn" id="pe-btn-add-sub">+ Subheading</button>
+              </div>
+              <button type="button" class="pe-btn" id="pe-btn-add-badge" style="width:100%;">+ Stylish Badge Text</button>
+
+              <div id="pe-text-props" style="display:none; flex-direction:column; gap:0.7rem; padding-top:0.4rem; border-top:1px solid var(--border-color);">
+                <div>
+                  <label class="form-label" style="font-size:0.75rem; margin-bottom:0.2rem;">Text Content</label>
+                  <textarea class="form-control" id="pe-text-content" rows="2" style="padding:0.45rem 0.6rem; font-size:0.85rem;"></textarea>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+                  <div>
+                    <label class="form-label" style="font-size:0.75rem; margin-bottom:0.2rem;">Font</label>
+                    <select class="form-control" id="pe-text-font" style="padding:0.4rem; font-size:0.8rem;">
+                      <option value="Plus Jakarta Sans, sans-serif">Modern Sans</option>
+                      <option value="Georgia, serif">Classic Serif</option>
+                      <option value="Impact, Arial Black, sans-serif">Bold Display</option>
+                      <option value="Brush Script MT, cursive">Script</option>
+                      <option value="Courier New, monospace">Monospace</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" style="font-size:0.75rem; margin-bottom:0.2rem;">Size</label>
+                    <input type="number" class="form-control" id="pe-text-size" min="12" max="220" value="48" style="padding:0.4rem; font-size:0.8rem;">
+                  </div>
+                </div>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                  <input type="color" id="pe-text-color" value="#ffffff" title="Text Color" style="width:36px; height:32px; border:none; background:none; cursor:pointer;">
+                  <button type="button" class="pe-btn" id="pe-text-bold" style="padding:0.35rem 0.6rem;"><strong>B</strong></button>
+                  <button type="button" class="pe-btn" id="pe-text-italic" style="padding:0.35rem 0.6rem;"><em>I</em></button>
+                  <button type="button" class="pe-btn" id="pe-text-shadow" style="padding:0.35rem 0.6rem;">Shadow</button>
+                  <button type="button" class="pe-btn" id="pe-text-bg-toggle" style="padding:0.35rem 0.6rem;">Pill BG</button>
+                  <input type="color" id="pe-text-bg-color" value="#111827" title="Background Pill Color" style="width:32px; height:32px; border:none; background:none; cursor:pointer;">
+                </div>
+                <div style="display:flex; gap:0.45rem;">
+                  <button type="button" class="pe-btn" id="pe-text-dup" style="flex:1;">Duplicate</button>
+                  <button type="button" class="pe-btn" id="pe-text-del" style="flex:1; color:var(--danger);">Delete</button>
+                </div>
+              </div>
+              <div id="pe-text-empty-hint" style="font-size:0.78rem; color:var(--text-muted); text-align:center; padding:0.75rem 0;">
+                Click a button above to add text, then drag it directly on the photo!
+              </div>
+            </div>
+
+            <!-- Panel 5: Stickers & Badges -->
+            <div class="pe-tab-pane" data-pane="stickers" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Stickers &amp; Elements</h3>
+              </div>
+              <div class="pe-sticker-grid" id="pe-sticker-grid"></div>
+
+              <div id="pe-sticker-props" style="display:none; flex-direction:column; gap:0.65rem; padding-top:0.5rem; border-top:1px solid var(--border-color);">
+                <div class="pe-slider-row">
+                  <div class="pe-slider-head">
+                    <span>Sticker Size</span>
+                    <span class="pe-slider-val" id="pe-val-stickerSize">72px</span>
+                  </div>
+                  <input type="range" class="pe-range" id="pe-sticker-size" min="24" max="260" value="72">
+                </div>
+                <div class="pe-slider-row">
+                  <div class="pe-slider-head">
+                    <span>Rotation</span>
+                    <span class="pe-slider-val" id="pe-val-stickerRot">0°</span>
+                  </div>
+                  <input type="range" class="pe-range" id="pe-sticker-rot" min="-180" max="180" value="0">
+                </div>
+                <div class="pe-slider-row">
+                  <div class="pe-slider-head">
+                    <span>Opacity</span>
+                    <span class="pe-slider-val" id="pe-val-stickerAlpha">100%</span>
+                  </div>
+                  <input type="range" class="pe-range" id="pe-sticker-alpha" min="15" max="100" value="100">
+                </div>
+                <button type="button" class="pe-btn" id="pe-sticker-del" style="color:var(--danger);">Remove Selected Sticker</button>
+              </div>
+            </div>
+
+            <!-- Panel 6: Draw & Brush -->
+            <div class="pe-tab-pane" data-pane="draw" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Draw &amp; Markup</h3>
+              </div>
+              <div class="pe-chip-grid" id="pe-draw-modes">
+                <button type="button" class="pe-chip-btn active" data-mode="pen">✏️ Pen</button>
+                <button type="button" class="pe-chip-btn" data-mode="highlighter">🖍️ Marker</button>
+                <button type="button" class="pe-chip-btn" data-mode="eraser">🧽 Eraser</button>
+              </div>
+              <div class="pe-section-label">Brush Color</div>
+              <div class="pe-swatch-row" id="pe-draw-swatches">
+                <button type="button" class="pe-swatch active" data-color="#ef4444" style="background:#ef4444;"></button>
+                <button type="button" class="pe-swatch" data-color="#f59e0b" style="background:#f59e0b;"></button>
+                <button type="button" class="pe-swatch" data-color="#10b981" style="background:#10b981;"></button>
+                <button type="button" class="pe-swatch" data-color="#2563eb" style="background:#2563eb;"></button>
+                <button type="button" class="pe-swatch" data-color="#7c3aed" style="background:#7c3aed;"></button>
+                <button type="button" class="pe-swatch" data-color="#ffffff" style="background:#ffffff;"></button>
+                <button type="button" class="pe-swatch" data-color="#111827" style="background:#111827;"></button>
+                <input type="color" id="pe-draw-color" value="#ef4444" title="Custom Brush Color" style="width:28px; height:28px; border:none; background:none; cursor:pointer;">
+              </div>
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Brush Size</span>
+                  <span class="pe-slider-val" id="pe-val-brushSize">8px</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-brush-size" min="2" max="60" value="8">
+              </div>
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Brush Opacity</span>
+                  <span class="pe-slider-val" id="pe-val-brushAlpha">100%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-brush-alpha" min="10" max="100" value="100">
+              </div>
+              <div style="display:flex; gap:0.45rem;">
+                <button type="button" class="pe-btn" id="pe-draw-undo" style="flex:1;">Undo Stroke</button>
+                <button type="button" class="pe-btn" id="pe-draw-clear" style="flex:1; color:var(--danger);">Clear All</button>
+              </div>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">
+                Drag directly on the photo preview to draw!
+              </p>
+            </div>
+
+            <!-- Panel 7: Frames & Borders -->
+            <div class="pe-tab-pane" data-pane="frames" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">Frames &amp; Borders</h3>
+              </div>
+              <div class="pe-chip-grid" id="pe-frame-presets">
+                <button type="button" class="pe-chip-btn active" data-frame="none">None</button>
+                <button type="button" class="pe-chip-btn" data-frame="white">Classic White</button>
+                <button type="button" class="pe-chip-btn" data-frame="polaroid">Polaroid</button>
+                <button type="button" class="pe-chip-btn" data-frame="dark">Dark Studio</button>
+                <button type="button" class="pe-chip-btn" data-frame="gold">Gold Frame</button>
+                <button type="button" class="pe-chip-btn" data-frame="neon">Canva Neon</button>
+                <button type="button" class="pe-chip-btn" data-frame="rounded">Rounded</button>
+                <button type="button" class="pe-chip-btn" data-frame="circle">Circle DP</button>
+              </div>
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Border Width</span>
+                  <span class="pe-slider-val" id="pe-val-frameWidth">0px</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-frame-width" min="0" max="80" value="0">
+              </div>
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Corner Radius</span>
+                  <span class="pe-slider-val" id="pe-val-frameRadius">0%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-frame-radius" min="0" max="50" value="0">
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:0.8rem; font-weight:600;">Frame Color</span>
+                <input type="color" id="pe-frame-color" value="#ffffff" style="width:40px; height:32px; border:none; background:none; cursor:pointer;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Canvas Stage -->
+          <div class="pe-stage-wrap" id="pe-stage-wrap">
+            <div class="pe-empty-stage" id="pe-empty-stage">
+              <div class="dropzone" id="pe-dropzone" style="cursor:pointer;">
+                <div class="dropzone-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <div class="dropzone-title">Upload Photo to Start Editing</div>
+                <div class="dropzone-subtitle">Filters, Brightness, Light, Crop, Text, Stickers, Draw &amp; Frames — Canva Style!</div>
+              </div>
+              <div style="margin-top:0.85rem; display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="pe-empty-upload-btn">📁 Choose Photo</button>
+                <button type="button" class="btn btn-secondary" id="pe-empty-sample-btn">✨ Try Demo Photo</button>
+              </div>
+            </div>
+
+            <div class="pe-canvas-box" id="pe-canvas-box" style="display:none;">
+              <canvas id="pe-main-canvas"></canvas>
+              <div class="pe-compare-divider" id="pe-compare-divider" style="left:50%;">
+                <div class="pe-compare-handle">⇄</div>
+              </div>
+              <div class="pe-crop-overlay" id="pe-crop-overlay">
+                <div class="pe-crop-box" id="pe-crop-box">
+                  <div class="pe-crop-grid"></div>
+                  <div class="pe-crop-handle nw" data-dir="nw"></div>
+                  <div class="pe-crop-handle ne" data-dir="ne"></div>
+                  <div class="pe-crop-handle sw" data-dir="sw"></div>
+                  <div class="pe-crop-handle se" data-dir="se"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Status Bar -->
+        <div class="pe-stage-footer">
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.8rem; color:var(--text-muted);">
+            <span id="pe-status-dims">No photo loaded</span>
+            <span id="pe-status-filter" class="badge badge-primary" style="display:none;">Filter: Original</span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">
+            Tip: Double-click any slider value to reset it • 100% private in-browser editing
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        var fileInput = document.getElementById('pe-file-input');
+        var btnUpload = document.getElementById('pe-btn-upload');
+        var btnSample = document.getElementById('pe-btn-sample');
+        var emptyUploadBtn = document.getElementById('pe-empty-upload-btn');
+        var emptySampleBtn = document.getElementById('pe-empty-sample-btn');
+        var dropzone = document.getElementById('pe-dropzone');
+        var stageWrap = document.getElementById('pe-stage-wrap');
+        var emptyStage = document.getElementById('pe-empty-stage');
+        var canvasBox = document.getElementById('pe-canvas-box');
+        var mainCanvas = document.getElementById('pe-main-canvas');
+        var mainCtx = mainCanvas.getContext('2d');
+
+        var btnUndo = document.getElementById('pe-btn-undo');
+        var btnRedo = document.getElementById('pe-btn-redo');
+        var btnCompare = document.getElementById('pe-btn-compare');
+        var btnReset = document.getElementById('pe-btn-reset');
+        var btnDownload = document.getElementById('pe-btn-download');
+        var exportFormat = document.getElementById('pe-export-format');
+        var qualityWrap = document.getElementById('pe-quality-wrap');
+        var exportQuality = document.getElementById('pe-export-quality');
+        var qualityLabel = document.getElementById('pe-quality-label');
+        var statusDims = document.getElementById('pe-status-dims');
+        var statusFilter = document.getElementById('pe-status-filter');
+
+        var compareDivider = document.getElementById('pe-compare-divider');
+        var cropOverlay = document.getElementById('pe-crop-overlay');
+        var cropBoxEl = document.getElementById('pe-crop-box');
+
+        var FILTERS = [
+          { id: 'none', name: 'Original', fn: function(r,g,b){ return [r,g,b]; } },
+          { id: 'fresco', name: 'Fresco', fn: function(r,g,b){ return [r*1.08+10, g*1.06+8, b*1.02+6]; } },
+          { id: 'belvedere', name: 'Belvedere', fn: function(r,g,b){ return [r*1.12+8, g*1.03+2, b*0.86-4]; } },
+          { id: 'flint', name: 'Flint', fn: function(r,g,b){ return [r*0.95+4, g*1.0+4, b*1.12+10]; } },
+          { id: 'bali', name: 'Bali', fn: function(r,g,b){ var avg=(r+g+b)/3; return [avg+(r-avg)*1.32+6, avg+(g-avg)*1.35+4, avg+(b-avg)*1.22]; } },
+          { id: 'capri', name: 'Capri', fn: function(r,g,b){ return [r*1.04+14, g*1.1+14, b*1.15+16]; } },
+          { id: 'nordic', name: 'Nordic', fn: function(r,g,b){ var avg=(r+g+b)/3; return [avg+(r-avg)*0.72+2, avg+(g-avg)*0.78+6, avg+(b-avg)*0.88+14]; } },
+          { id: 'cali', name: 'Cali', fn: function(r,g,b){ return [r*1.1+14, g*1.04+10, b*0.92+12]; } },
+          { id: 'rosy', name: 'Rosy', fn: function(r,g,b){ return [r*1.12+10, g*0.95+6, b*1.05+10]; } },
+          { id: 'retro', name: 'Retro', fn: function(r,g,b){ return [r*1.05+18, g*0.96+12, b*0.78+16]; } },
+          { id: 'vivid', name: 'Vivid', fn: function(r,g,b){ var avg=(r+g+b)/3; return [avg+(r-avg)*1.45, avg+(g-avg)*1.45, avg+(b-avg)*1.45]; } },
+          { id: 'drama', name: 'Drama', fn: function(r,g,b){ var avg=(r+g+b)/3; return [(avg+(r-avg)*0.85-128)*1.32+128, (avg+(g-avg)*0.85-128)*1.32+128, (avg+(b-avg)*0.85-128)*1.32+128]; } },
+          { id: 'golden', name: 'Golden', fn: function(r,g,b){ return [r*1.18+12, g*1.06+6, b*0.80]; } },
+          { id: 'noir', name: 'Noir B&W', fn: function(r,g,b){ var l=0.299*r+0.587*g+0.114*b; var c=(l-128)*1.38+128; return [c,c,c]; } },
+          { id: 'silver', name: 'Silver B&W', fn: function(r,g,b){ var l=0.299*r+0.587*g+0.114*b; var c=(l-128)*1.08+134; return [c,c,c]; } },
+          { id: 'sepia', name: 'Sepia', fn: function(r,g,b){ return [r*0.393+g*0.769+b*0.189, r*0.349+g*0.686+b*0.168, r*0.272+g*0.534+b*0.131]; } },
+          { id: 'cinema', name: 'Cinema', fn: function(r,g,b){ return [r*1.08-4, g*0.98+4, b*1.14-8]; } },
+          { id: 'cyber', name: 'Cyber', fn: function(r,g,b){ return [r*1.12, g*0.88+6, b*1.28+14]; } },
+          { id: 'fade', name: 'Matte', fn: function(r,g,b){ return [24+r*0.84, 22+g*0.84, 26+b*0.84]; } },
+          { id: 'crisp', name: 'Crisp', fn: function(r,g,b){ return [(r-128)*1.16+132, (g-128)*1.16+132, (b-128)*1.16+132]; } },
+          { id: 'dreamy', name: 'Dreamy', fn: function(r,g,b){ return [r*0.92+28, g*0.92+24, b*0.96+30]; } }
+        ];
+
+        var DUOTONES = [
+          { id: 'none', name: 'None', shadow: [0,0,0], highlight: [255,255,255] },
+          { id: 'sunset', name: 'Sunset', shadow: [88,28,135], highlight: [251,146,60] },
+          { id: 'ocean', name: 'Ocean', shadow: [15,23,42], highlight: [34,211,238] },
+          { id: 'berry', name: 'Berry', shadow: [76,5,25], highlight: [244,114,182] },
+          { id: 'forest', name: 'Forest', shadow: [6,78,59], highlight: [163,230,53] },
+          { id: 'gold', name: 'Gold', shadow: [41,37,36], highlight: [250,204,21] }
+        ];
+
+        var STICKERS = [
+          '⭐','✨','❤️','🔥','✅','👑','💯','🎉','📸','🚀',
+          '🌸','☀️','🏆','👉','💬','💎','🌈','⚡','🎯','🥳'
+        ];
+
+        var ADJUST_CONFIG = {
+          light: [
+            { key: 'brightness', label: 'Brightness', min: -100, max: 100, def: 0 },
+            { key: 'contrast', label: 'Contrast', min: -100, max: 100, def: 0 },
+            { key: 'exposure', label: 'Exposure', min: -100, max: 100, def: 0 },
+            { key: 'highlights', label: 'Highlights', min: -100, max: 100, def: 0 },
+            { key: 'shadows', label: 'Shadows', min: -100, max: 100, def: 0 }
+          ],
+          color: [
+            { key: 'warmth', label: 'Temperature (Warmth)', min: -100, max: 100, def: 0 },
+            { key: 'tint', label: 'Tint (Green / Magenta)', min: -100, max: 100, def: 0 },
+            { key: 'vibrance', label: 'Vibrance', min: -100, max: 100, def: 0 },
+            { key: 'saturation', label: 'Saturation', min: -100, max: 100, def: 0 }
+          ],
+          effects: [
+            { key: 'sharpness', label: 'Sharpness', min: 0, max: 100, def: 0 },
+            { key: 'clarity', label: 'Clarity / Punch', min: 0, max: 100, def: 0 },
+            { key: 'blur', label: 'Blur', min: 0, max: 20, def: 0, unit: 'px' },
+            { key: 'vignette', label: 'Vignette', min: 0, max: 100, def: 0, unit: '%' },
+            { key: 'fade', label: 'Fade', min: 0, max: 100, def: 0, unit: '%' },
+            { key: 'grain', label: 'Film Grain', min: 0, max: 100, def: 0, unit: '%' }
+          ]
+        };
+
+        var fullSourceCanvas = document.createElement('canvas');
+        var previewSourceCanvas = document.createElement('canvas');
+        var hasImage = false;
+        var activeTab = 'filters';
+        var compareMode = false;
+        var compareRatio = 0.5;
+        var cropActive = false;
+        var cropAspect = 'free';
+        var cropNorm = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+        var renderPending = false;
+
+        var historyStack = [];
+        var historyIndex = -1;
+
+        var state = createDefaultState();
+
+        function createDefaultState() {
+          return {
+            filter: 'none',
+            filterIntensity: 100,
+            duotone: 'none',
+            duotoneIntensity: 60,
+            brightness: 0,
+            contrast: 0,
+            exposure: 0,
+            highlights: 0,
+            shadows: 0,
+            warmth: 0,
+            tint: 0,
+            vibrance: 0,
+            saturation: 0,
+            sharpness: 0,
+            clarity: 0,
+            blur: 0,
+            vignette: 0,
+            fade: 0,
+            grain: 0,
+            rotate90: 0,
+            straighten: 0,
+            flipH: false,
+            flipV: false,
+            frameType: 'none',
+            frameWidth: 0,
+            frameRadius: 0,
+            frameColor: '#ffffff',
+            texts: [],
+            stickers: [],
+            strokes: []
+          };
+        }
+
+        var selectedTextId = null;
+        var selectedStickerId = null;
+        var drawMode = 'pen';
+        var drawColor = '#ef4444';
+        var brushSize = 8;
+        var brushAlpha = 100;
+
+        // Build Adjust Sliders UI
+        function buildAdjustUI() {
+          function buildGroup(containerId, list) {
+            var el = document.getElementById(containerId);
+            el.innerHTML = '';
+            list.forEach(function(item) {
+              var row = document.createElement('div');
+              row.className = 'pe-slider-row';
+              var head = document.createElement('div');
+              head.className = 'pe-slider-head';
+              var lbl = document.createElement('span');
+              lbl.textContent = item.label;
+              var valSpan = document.createElement('span');
+              valSpan.className = 'pe-slider-val';
+              valSpan.id = 'pe-val-' + item.key;
+              valSpan.title = 'Double-click to reset';
+              valSpan.textContent = item.def + (item.unit || '');
+              head.appendChild(lbl);
+              head.appendChild(valSpan);
+
+              var input = document.createElement('input');
+              input.type = 'range';
+              input.className = 'pe-range';
+              input.id = 'pe-adj-' + item.key;
+              input.min = item.min;
+              input.max = item.max;
+              input.value = item.def;
+
+              input.addEventListener('input', function() {
+                state[item.key] = parseInt(input.value, 10);
+                valSpan.textContent = state[item.key] + (item.unit || '');
+                scheduleRender();
+              });
+              input.addEventListener('change', function() {
+                pushHistory();
+              });
+              valSpan.addEventListener('dblclick', function() {
+                state[item.key] = item.def;
+                input.value = item.def;
+                valSpan.textContent = item.def + (item.unit || '');
+                pushHistory();
+                scheduleRender();
+              });
+
+              row.appendChild(head);
+              row.appendChild(input);
+              el.appendChild(row);
+            });
+          }
+          buildGroup('pe-adjust-light', ADJUST_CONFIG.light);
+          buildGroup('pe-adjust-color', ADJUST_CONFIG.color);
+          buildGroup('pe-adjust-effects', ADJUST_CONFIG.effects);
+
+          var duoGrid = document.getElementById('pe-duotone-grid');
+          duoGrid.innerHTML = '';
+          DUOTONES.forEach(function(d) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pe-chip-btn' + (d.id === 'none' ? ' active' : '');
+            b.dataset.duotone = d.id;
+            b.textContent = d.name;
+            b.addEventListener('click', function() {
+              state.duotone = d.id;
+              syncUIFromState();
+              pushHistory();
+              scheduleRender();
+            });
+            duoGrid.appendChild(b);
+          });
+        }
+
+        // Build Sticker Grid UI
+        function buildStickerGrid() {
+          var grid = document.getElementById('pe-sticker-grid');
+          grid.innerHTML = '';
+          STICKERS.forEach(function(emoji) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pe-sticker-btn';
+            btn.textContent = emoji;
+            btn.addEventListener('click', function() {
+              if (!hasImage) { showToast('Please upload or load a photo first!', 'error'); return; }
+              var id = 'st_' + Date.now() + '_' + Math.floor(Math.random()*999);
+              state.stickers.push({
+                id: id,
+                char: emoji,
+                x: 0.5,
+                y: 0.5,
+                size: 76,
+                rot: 0,
+                alpha: 100
+              });
+              selectedStickerId = id;
+              selectedTextId = null;
+              syncStickerPropsUI();
+              pushHistory();
+              scheduleRender();
+            });
+            grid.appendChild(btn);
+          });
+        }
+
+        buildAdjustUI();
+        buildStickerGrid();
+
+        // Tab Switching
+        document.querySelectorAll('.pe-rail-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var tab = btn.dataset.tab;
+            activeTab = tab;
+            document.querySelectorAll('.pe-rail-btn').forEach(function(b) {
+              b.classList.toggle('active', b === btn);
+              b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+            });
+            document.querySelectorAll('.pe-tab-pane').forEach(function(pane) {
+              pane.style.display = pane.dataset.pane === tab ? 'flex' : 'none';
+              if (pane.dataset.pane === tab) {
+                pane.style.flexDirection = 'column';
+                pane.style.gap = '0.85rem';
+              }
+            });
+            if (tab === 'crop' && hasImage) {
+              cropActive = true;
+              updateCropOverlayUI();
+            } else {
+              cropActive = false;
+              cropOverlay.style.display = 'none';
+            }
+            mainCanvas.style.cursor = tab === 'draw' ? 'crosshair' : 'default';
+          });
+        });
+
+        // Upload & Sample Photo Handlers
+        function triggerUpload() { fileInput.click(); }
+        btnUpload.addEventListener('click', triggerUpload);
+        emptyUploadBtn.addEventListener('click', triggerUpload);
+        dropzone.addEventListener('click', triggerUpload);
+
+        stageWrap.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          dropzone.classList.add('dragover');
+        });
+        stageWrap.addEventListener('dragleave', function() {
+          dropzone.classList.remove('dragover');
+        });
+        stageWrap.addEventListener('drop', function(e) {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+          if (e.dataTransfer.files && e.dataTransfer.files.length) {
+            loadImageFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        fileInput.addEventListener('change', function(e) {
+          if (e.target.files && e.target.files.length) {
+            loadImageFile(e.target.files[0]);
+          }
+        });
+
+        function loadImageFile(file) {
+          if (!file.type.startsWith('image/')) {
+            showToast('Please select a valid JPG, PNG, or WebP image.', 'error');
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              initLoadedImage(img);
+              showToast('Photo loaded into studio! 🎨', 'success');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function loadDemoPhoto() {
+          var c = document.createElement('canvas');
+          c.width = 1200;
+          c.height = 800;
+          var x = c.getContext('2d');
+          var sky = x.createLinearGradient(0, 0, 0, 520);
+          sky.addColorStop(0, '#1e3a8a');
+          sky.addColorStop(0.45, '#ec4899');
+          sky.addColorStop(1, '#fbbf24');
+          x.fillStyle = sky;
+          x.fillRect(0, 0, 1200, 800);
+
+          // Sun
+          var sunGrad = x.createRadialGradient(780, 320, 15, 780, 320, 160);
+          sunGrad.addColorStop(0, '#fffbeb');
+          sunGrad.addColorStop(0.35, '#fde047');
+          sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          x.fillStyle = sunGrad;
+          x.beginPath();
+          x.arc(780, 320, 160, 0, Math.PI * 2);
+          x.fill();
+
+          // Back Mountains
+          x.fillStyle = '#4c1d95';
+          x.beginPath();
+          x.moveTo(0, 520); x.lineTo(240, 330); x.lineTo(500, 480);
+          x.lineTo(760, 300); x.lineTo(1040, 460); x.lineTo(1200, 370);
+          x.lineTo(1200, 800); x.lineTo(0, 800); x.closePath();
+          x.fill();
+
+          // Front Hills
+          x.fillStyle = '#312e81';
+          x.beginPath();
+          x.moveTo(0, 590); x.lineTo(350, 440); x.lineTo(660, 560);
+          x.lineTo(960, 450); x.lineTo(1200, 540);
+          x.lineTo(1200, 800); x.lineTo(0, 800); x.closePath();
+          x.fill();
+
+          // Lake Reflection
+          var lake = x.createLinearGradient(0, 560, 0, 800);
+          lake.addColorStop(0, '#7c3aed');
+          lake.addColorStop(0.5, '#db2777');
+          lake.addColorStop(1, '#1e1b4b');
+          x.fillStyle = lake;
+          x.fillRect(0, 560, 1200, 240);
+
+          // Sun Reflection Ripples
+          x.fillStyle = 'rgba(253, 224, 71, 0.55)';
+          for (var i = 0; i < 14; i++) {
+            var w = 130 - i * 6;
+            x.fillRect(780 - w/2 + (i%2===0?6:-6), 575 + i*14, w, 5);
+          }
+
+          // Foreground Silhouette Trees
+          x.fillStyle = '#0f172a';
+          [110, 160, 210, 1050, 1110].forEach(function(tx, idx) {
+            var h = 90 + (idx % 2) * 35;
+            x.beginPath();
+            x.moveTo(tx, 580 - h);
+            x.lineTo(tx - 32, 580);
+            x.lineTo(tx + 32, 580);
+            x.closePath();
+            x.fill();
+          });
+
+          var img = new Image();
+          img.onload = function() {
+            initLoadedImage(img);
+            showToast('Demo photo loaded! Try Filters, Brightness & Text ✨', 'success');
+          };
+          img.src = c.toDataURL('image/png');
+        }
+
+        btnSample.addEventListener('click', loadDemoPhoto);
+        emptySampleBtn.addEventListener('click', loadDemoPhoto);
+
+        function initLoadedImage(img) {
+          fullSourceCanvas.width = img.naturalWidth || img.width;
+          fullSourceCanvas.height = img.naturalHeight || img.height;
+          fullSourceCanvas.getContext('2d').drawImage(img, 0, 0);
+
+          rebuildPreviewSource();
+          state = createDefaultState();
+          selectedTextId = null;
+          selectedStickerId = null;
+          compareMode = false;
+          btnCompare.classList.remove('active');
+          compareDivider.style.display = 'none';
+          cropNorm = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+          cropActive = (activeTab === 'crop');
+          hasImage = true;
+
+          emptyStage.style.display = 'none';
+          canvasBox.style.display = 'inline-flex';
+          btnCompare.disabled = false;
+          btnReset.disabled = false;
+          btnDownload.disabled = false;
+
+          historyStack = [];
+          historyIndex = -1;
+          pushHistory();
+
+          syncUIFromState();
+          buildFilterThumbnails();
+          renderPreview();
+        }
+
+        function rebuildPreviewSource() {
+          var fw = fullSourceCanvas.width;
+          var fh = fullSourceCanvas.height;
+          var maxDim = 960;
+          var scale = Math.min(1, maxDim / Math.max(fw, fh));
+          previewSourceCanvas.width = Math.max(1, Math.round(fw * scale));
+          previewSourceCanvas.height = Math.max(1, Math.round(fh * scale));
+          var pctx = previewSourceCanvas.getContext('2d');
+          pctx.clearRect(0, 0, previewSourceCanvas.width, previewSourceCanvas.height);
+          pctx.drawImage(fullSourceCanvas, 0, 0, previewSourceCanvas.width, previewSourceCanvas.height);
+        }
+
+        // Build Live Filter Thumbnails
+        function buildFilterThumbnails() {
+          var grid = document.getElementById('pe-filter-grid');
+          grid.innerHTML = '';
+
+          var thumbCanvas = document.createElement('canvas');
+          var tSize = 84;
+          thumbCanvas.width = tSize;
+          thumbCanvas.height = tSize;
+          var tCtx = thumbCanvas.getContext('2d');
+
+          var sw = previewSourceCanvas.width;
+          var sh = previewSourceCanvas.height;
+          var minSide = Math.min(sw, sh);
+          var sx = (sw - minSide) / 2;
+          var sy = (sh - minSide) / 2;
+          tCtx.drawImage(previewSourceCanvas, sx, sy, minSide, minSide, 0, 0, tSize, tSize);
+          var baseData = tCtx.getImageData(0, 0, tSize, tSize);
+
+          FILTERS.forEach(function(flt) {
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'pe-filter-card' + (state.filter === flt.id ? ' active' : '');
+            card.dataset.filter = flt.id;
+
+            var c = document.createElement('canvas');
+            c.className = 'pe-filter-thumb';
+            c.width = tSize;
+            c.height = tSize;
+            var cx = c.getContext('2d');
+            var imgD = cx.createImageData(tSize, tSize);
+            var src = baseData.data;
+            var dst = imgD.data;
+            for (var i = 0; i < src.length; i += 4) {
+              var out = flt.fn(src[i], src[i+1], src[i+2]);
+              dst[i] = clamp(out[0]);
+              dst[i+1] = clamp(out[1]);
+              dst[i+2] = clamp(out[2]);
+              dst[i+3] = src[i+3];
+            }
+            cx.putImageData(imgD, 0, 0);
+
+            var nameSpan = document.createElement('span');
+            nameSpan.className = 'pe-filter-name';
+            nameSpan.textContent = flt.name;
+
+            card.appendChild(c);
+            card.appendChild(nameSpan);
+            card.addEventListener('click', function() {
+              state.filter = flt.id;
+              syncUIFromState();
+              pushHistory();
+              scheduleRender();
+            });
+            grid.appendChild(card);
+          });
+        }
+
+        function clamp(v) {
+          return v < 0 ? 0 : (v > 255 ? 255 : v);
+        }
+
+        // Core Rendering Pipeline (used for both Preview and Full-Res Export)
+        function renderToCanvas(sourceCanvas, targetCanvas, st, isExport) {
+          var sw = sourceCanvas.width;
+          var sh = sourceCanvas.height;
+
+          var totalAngle = ((st.rotate90 || 0) + (st.straighten || 0)) * Math.PI / 180;
+          var rot90Abs = Math.abs(st.rotate90 || 0) % 180;
+          var baseW = rot90Abs === 90 ? sh : sw;
+          var baseH = rot90Abs === 90 ? sw : sh;
+
+          // Step 1: Geometric Transform (Rotate + Straighten + Flip)
+          var geoCanvas = document.createElement('canvas');
+          geoCanvas.width = baseW;
+          geoCanvas.height = baseH;
+          var gctx = geoCanvas.getContext('2d');
+
+          if (st.blur > 0) {
+            var blurScale = isExport ? (sw / Math.max(1, previewSourceCanvas.width)) : 1;
+            gctx.filter = 'blur(' + (st.blur * blurScale).toFixed(2) + 'px)';
+          }
+
+          gctx.save();
+          gctx.translate(baseW / 2, baseH / 2);
+          gctx.rotate(totalAngle);
+          if (st.straighten !== 0) {
+            // Slight zoom to hide rotated corners cleanly when straightening
+            var rad = Math.abs(st.straighten) * Math.PI / 180;
+            var zoomFill = Math.cos(rad) + Math.sin(rad) * Math.max(baseW / baseH, baseH / baseW);
+            gctx.scale(zoomFill, zoomFill);
+          }
+          gctx.scale(st.flipH ? -1 : 1, st.flipV ? -1 : 1);
+          gctx.drawImage(sourceCanvas, -sw / 2, -sh / 2);
+          gctx.restore();
+          gctx.filter = 'none';
+
+          // Step 2: Pixel-Level Filters + Adjustments
+          var fltObj = FILTERS.find(function(f) { return f.id === st.filter; }) || FILTERS[0];
+          var fltAmt = (st.filter === 'none') ? 0 : (st.filterIntensity / 100);
+          var duoObj = DUOTONES.find(function(d) { return d.id === st.duotone; }) || DUOTONES[0];
+          var duoAmt = (st.duotone === 'none') ? 0 : (st.duotoneIntensity / 100);
+
+          var needsPixelPass = (
+            fltAmt > 0 || duoAmt > 0 ||
+            st.brightness !== 0 || st.contrast !== 0 || st.exposure !== 0 ||
+            st.highlights !== 0 || st.shadows !== 0 ||
+            st.warmth !== 0 || st.tint !== 0 || st.vibrance !== 0 || st.saturation !== 0 ||
+            st.fade > 0 || st.grain > 0 || st.clarity > 0 || st.sharpness > 0
+          );
+
+          if (needsPixelPass) {
+            var imgData = gctx.getImageData(0, 0, baseW, baseH);
+            var d = imgData.data;
+
+            var expMult = Math.pow(2, st.exposure / 80);
+            var briAdd = st.brightness * 1.1;
+            var conVal = st.contrast * 1.1 + st.clarity * 0.25;
+            var conFactor = (259 * (conVal + 255)) / (255 * (259 - conVal));
+            var satMult = 1 + (st.saturation / 100);
+            var vibAmt = st.vibrance / 100;
+            var fadeFloor = st.fade * 0.52;
+            var fadeScale = 1 - st.fade * 0.002;
+            var grainAmp = st.grain * 0.85;
+
+            for (var i = 0; i < d.length; i += 4) {
+              var r = d[i];
+              var g = d[i + 1];
+              var b = d[i + 2];
+
+              // Filter preset blend
+              if (fltAmt > 0) {
+                var fo = fltObj.fn(r, g, b);
+                r = r + (fo[0] - r) * fltAmt;
+                g = g + (fo[1] - g) * fltAmt;
+                b = b + (fo[2] - b) * fltAmt;
+              }
+
+              // Exposure + Brightness
+              if (st.exposure !== 0) { r *= expMult; g *= expMult; b *= expMult; }
+              if (briAdd !== 0) { r += briAdd; g += briAdd; b += briAdd; }
+
+              // Contrast
+              if (conVal !== 0) {
+                r = conFactor * (r - 128) + 128;
+                g = conFactor * (g - 128) + 128;
+                b = conFactor * (b - 128) + 128;
+              }
+
+              // Highlights & Shadows
+              if (st.highlights !== 0 || st.shadows !== 0) {
+                var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                if (st.highlights !== 0) {
+                  var hw = Math.max(0, (lum - 0.5) * 2);
+                  var hAdd = hw * st.highlights * 0.85;
+                  r += hAdd; g += hAdd; b += hAdd;
+                }
+                if (st.shadows !== 0) {
+                  var swW = Math.max(0, (0.5 - lum) * 2);
+                  var sAdd = swW * st.shadows * 0.85;
+                  r += sAdd; g += sAdd; b += sAdd;
+                }
+              }
+
+              // Warmth & Tint
+              if (st.warmth !== 0) {
+                r += st.warmth * 0.65;
+                g += st.warmth * 0.1;
+                b -= st.warmth * 0.65;
+              }
+              if (st.tint !== 0) {
+                g -= st.tint * 0.55;
+                r += st.tint * 0.25;
+                b += st.tint * 0.25;
+              }
+
+              // Vibrance
+              if (vibAmt !== 0) {
+                var mx = Math.max(r, g, b);
+                var mn = Math.min(r, g, b);
+                var satN = mx > 0 ? (mx - mn) / mx : 0;
+                var lumV = 0.299 * r + 0.587 * g + 0.114 * b;
+                var vMul = 1 + vibAmt * (1 - satN);
+                r = lumV + (r - lumV) * vMul;
+                g = lumV + (g - lumV) * vMul;
+                b = lumV + (b - lumV) * vMul;
+              }
+
+              // Saturation
+              if (st.saturation !== 0) {
+                var lumS = 0.299 * r + 0.587 * g + 0.114 * b;
+                r = lumS + (r - lumS) * satMult;
+                g = lumS + (g - lumS) * satMult;
+                b = lumS + (b - lumS) * satMult;
+              }
+
+              // Duotone
+              if (duoAmt > 0) {
+                var lD = clamp(0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                var dr = duoObj.shadow[0] + (duoObj.highlight[0] - duoObj.shadow[0]) * lD;
+                var dg = duoObj.shadow[1] + (duoObj.highlight[1] - duoObj.shadow[1]) * lD;
+                var db = duoObj.shadow[2] + (duoObj.highlight[2] - duoObj.shadow[2]) * lD;
+                r = r + (dr - r) * duoAmt;
+                g = g + (dg - g) * duoAmt;
+                b = b + (db - b) * duoAmt;
+              }
+
+              // Fade
+              if (st.fade > 0) {
+                r = fadeFloor + r * fadeScale;
+                g = fadeFloor + g * fadeScale;
+                b = fadeFloor + b * fadeScale;
+              }
+
+              // Grain
+              if (grainAmp > 0) {
+                var noise = (Math.random() - 0.5) * grainAmp;
+                r += noise; g += noise; b += noise;
+              }
+
+              d[i] = clamp(r);
+              d[i + 1] = clamp(g);
+              d[i + 2] = clamp(b);
+            }
+
+            // Sharpness / Clarity 3x3 Unsharp Mask
+            var sharpAmt = (st.sharpness * 0.012) + (st.clarity * 0.005);
+            if (sharpAmt > 0 && baseW > 2 && baseH > 2) {
+              var srcCopy = new Uint8ClampedArray(d);
+              var rowBytes = baseW * 4;
+              for (var y = 1; y < baseH - 1; y++) {
+                var rowOff = y * rowBytes;
+                for (var x = 1; x < baseW - 1; x++) {
+                  var idx = rowOff + x * 4;
+                  for (var ch = 0; ch < 3; ch++) {
+                    var cVal = srcCopy[idx + ch];
+                    var avgN = (
+                      srcCopy[idx - 4 + ch] +
+                      srcCopy[idx + 4 + ch] +
+                      srcCopy[idx - rowBytes + ch] +
+                      srcCopy[idx + rowBytes + ch]
+                    ) * 0.25;
+                    d[idx + ch] = clamp(cVal + (cVal - avgN) * sharpAmt);
+                  }
+                }
+              }
+            }
+
+            gctx.putImageData(imgData, 0, 0);
+          }
+
+          // Step 3: Vignette
+          if (st.vignette > 0) {
+            var cxV = baseW / 2;
+            var cyV = baseH / 2;
+            var outerR = Math.sqrt(cxV * cxV + cyV * cyV);
+            var vGrad = gctx.createRadialGradient(cxV, cyV, outerR * 0.35, cxV, cyV, outerR);
+            vGrad.addColorStop(0, 'rgba(0,0,0,0)');
+            vGrad.addColorStop(1, 'rgba(0,0,0,' + (st.vignette / 100 * 0.85).toFixed(2) + ')');
+            gctx.fillStyle = vGrad;
+            gctx.fillRect(0, 0, baseW, baseH);
+          }
+
+          // Step 4: Draw Strokes (on image coordinate space)
+          if (st.strokes && st.strokes.length) {
+            st.strokes.forEach(function(stroke) {
+              if (!stroke.points || stroke.points.length < 2) return;
+              gctx.save();
+              gctx.lineCap = 'round';
+              gctx.lineJoin = 'round';
+              gctx.lineWidth = stroke.size * (baseW / 600);
+              if (stroke.mode === 'eraser') {
+                gctx.globalCompositeOperation = 'destination-out';
+                gctx.strokeStyle = 'rgba(0,0,0,1)';
+              } else {
+                gctx.globalAlpha = stroke.mode === 'highlighter' ? 0.38 : (stroke.alpha / 100);
+                gctx.strokeStyle = stroke.color;
+              }
+              gctx.beginPath();
+              gctx.moveTo(stroke.points[0].x * baseW, stroke.points[0].y * baseH);
+              for (var p = 1; p < stroke.points.length; p++) {
+                gctx.lineTo(stroke.points[p].x * baseW, stroke.points[p].y * baseH);
+              }
+              gctx.stroke();
+              gctx.restore();
+            });
+          }
+
+          // Step 5: Stickers
+          if (st.stickers && st.stickers.length) {
+            st.stickers.forEach(function(sk) {
+              gctx.save();
+              var px = sk.x * baseW;
+              var py = sk.y * baseH;
+              var fontPx = sk.size * (baseW / 600);
+              gctx.translate(px, py);
+              gctx.rotate((sk.rot || 0) * Math.PI / 180);
+              gctx.globalAlpha = (sk.alpha || 100) / 100;
+              gctx.font = fontPx + 'px sans-serif';
+              gctx.textAlign = 'center';
+              gctx.textBaseline = 'middle';
+              gctx.fillText(sk.char, 0, 0);
+              if (!isExport && sk.id === selectedStickerId && activeTab === 'stickers') {
+                gctx.strokeStyle = '#2563eb';
+                gctx.lineWidth = 2;
+                gctx.setLineDash([4, 4]);
+                gctx.strokeRect(-fontPx * 0.65, -fontPx * 0.65, fontPx * 1.3, fontPx * 1.3);
+              }
+              gctx.restore();
+            });
+          }
+
+          // Step 6: Text Layers
+          if (st.texts && st.texts.length) {
+            st.texts.forEach(function(tx) {
+              gctx.save();
+              var px = tx.x * baseW;
+              var py = tx.y * baseH;
+              var fontPx = Math.max(10, tx.size * (baseW / 600));
+              var fontStr = (tx.italic ? 'italic ' : '') + (tx.bold ? '700 ' : '400 ') + fontPx + 'px ' + tx.font;
+              gctx.font = fontStr;
+              gctx.textAlign = 'center';
+              gctx.textBaseline = 'middle';
+              var lines = (tx.text || '').split('\\n');
+              var lineH = fontPx * 1.25;
+              var maxW = 0;
+              lines.forEach(function(ln) {
+                var w = gctx.measureText(ln).width;
+                if (w > maxW) maxW = w;
+              });
+              var totalH = lines.length * lineH;
+
+              if (tx.bgEnabled) {
+                var padX = fontPx * 0.45;
+                var padY = fontPx * 0.25;
+                gctx.fillStyle = tx.bgColor || '#111827';
+                roundRectPath(gctx, px - maxW/2 - padX, py - totalH/2 - padY, maxW + padX*2, totalH + padY*2, fontPx * 0.25);
+                gctx.fill();
+              }
+
+              if (tx.shadow) {
+                gctx.shadowColor = 'rgba(0,0,0,0.55)';
+                gctx.shadowBlur = fontPx * 0.2;
+                gctx.shadowOffsetY = fontPx * 0.08;
+              }
+              gctx.fillStyle = tx.color || '#ffffff';
+              lines.forEach(function(ln, li) {
+                var ly = py - totalH/2 + lineH*(li + 0.5);
+                gctx.fillText(ln, px, ly);
+              });
+
+              if (!isExport && tx.id === selectedTextId && activeTab === 'text') {
+                gctx.shadowColor = 'transparent';
+                gctx.strokeStyle = '#3b82f6';
+                gctx.lineWidth = 2;
+                gctx.setLineDash([5, 4]);
+                gctx.strokeRect(px - maxW/2 - 10, py - totalH/2 - 8, maxW + 20, totalH + 16);
+              }
+              gctx.restore();
+            });
+          }
+
+          // Step 7: Frame & Corner Radius Output
+          var pad = Math.round((st.frameWidth || 0) * (baseW / 600));
+          var bottomExtra = st.frameType === 'polaroid' ? Math.round(pad * 2.2) : 0;
+          var outW = baseW + pad * 2;
+          var outH = baseH + pad * 2 + bottomExtra;
+
+          targetCanvas.width = outW;
+          targetCanvas.height = outH;
+          var octx = targetCanvas.getContext('2d');
+          octx.clearRect(0, 0, outW, outH);
+
+          if (st.frameType === 'circle') {
+            var side = Math.min(outW, outH);
+            octx.save();
+            octx.beginPath();
+            octx.arc(outW / 2, outH / 2, side / 2, 0, Math.PI * 2);
+            octx.clip();
+            if (pad > 0) {
+              octx.fillStyle = st.frameColor || '#ffffff';
+              octx.fillRect(0, 0, outW, outH);
+            }
+            octx.drawImage(geoCanvas, pad, pad);
+            octx.restore();
+          } else {
+            if (pad > 0) {
+              if (st.frameType === 'neon') {
+                var nGrad = octx.createLinearGradient(0, 0, outW, outH);
+                nGrad.addColorStop(0, '#00c4cc');
+                nGrad.addColorStop(0.5, '#5a32fa');
+                nGrad.addColorStop(1, '#ec4899');
+                octx.fillStyle = nGrad;
+              } else if (st.frameType === 'gold') {
+                var goGrad = octx.createLinearGradient(0, 0, outW, outH);
+                goGrad.addColorStop(0, '#fde047');
+                goGrad.addColorStop(0.5, '#ca8a04');
+                goGrad.addColorStop(1, '#fef08a');
+                octx.fillStyle = goGrad;
+              } else {
+                octx.fillStyle = st.frameColor || '#ffffff';
+              }
+              var rOuter = (st.frameRadius / 100) * Math.min(outW, outH) * 0.5;
+              if (rOuter > 0) {
+                roundRectPath(octx, 0, 0, outW, outH, rOuter);
+                octx.fill();
+              } else {
+                octx.fillRect(0, 0, outW, outH);
+              }
+            }
+
+            var rInner = (st.frameRadius / 100) * Math.min(baseW, baseH) * 0.5;
+            if (rInner > 0) {
+              octx.save();
+              roundRectPath(octx, pad, pad, baseW, baseH, rInner);
+              octx.clip();
+              octx.drawImage(geoCanvas, pad, pad);
+              octx.restore();
+            } else {
+              octx.drawImage(geoCanvas, pad, pad);
+            }
+          }
+        }
+
+        function roundRectPath(ctx, x, y, w, h, r) {
+          var rad = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rad);
+          ctx.arcTo(x + w, y + h, x, y + h, rad);
+          ctx.arcTo(x, y + h, x, y, rad);
+          ctx.arcTo(x, y, x + w, y, rad);
+          ctx.closePath();
+        }
+
+        function scheduleRender() {
+          if (!hasImage || renderPending) return;
+          renderPending = true;
+          requestAnimationFrame(function() {
+            renderPending = false;
+            renderPreview();
+          });
+        }
+
+        function renderPreview() {
+          if (!hasImage) return;
+          renderToCanvas(previewSourceCanvas, mainCanvas, state, false);
+
+          if (compareMode) {
+            var origPreview = document.createElement('canvas');
+            var origState = createDefaultState();
+            origState.rotate90 = state.rotate90;
+            origState.flipH = state.flipH;
+            origState.flipV = state.flipV;
+            renderToCanvas(previewSourceCanvas, origPreview, origState, false);
+
+            var splitX = Math.round(mainCanvas.width * compareRatio);
+            mainCtx.save();
+            mainCtx.beginPath();
+            mainCtx.rect(0, 0, splitX, mainCanvas.height);
+            mainCtx.clip();
+            mainCtx.drawImage(origPreview, 0, 0, mainCanvas.width, mainCanvas.height);
+            mainCtx.restore();
+          }
+
+          var fw = fullSourceCanvas.width;
+          var fh = fullSourceCanvas.height;
+          var rot90 = Math.abs(state.rotate90 || 0) % 180;
+          var expW = rot90 === 90 ? fh : fw;
+          var expH = rot90 === 90 ? fw : fh;
+          statusDims.textContent = 'Resolution: ' + expW + ' × ' + expH + ' px';
+          document.getElementById('pe-resize-w').value = expW;
+          document.getElementById('pe-resize-h').value = expH;
+
+          var fltObj = FILTERS.find(function(f) { return f.id === state.filter; });
+          statusFilter.style.display = 'inline-block';
+          statusFilter.textContent = 'Filter: ' + (fltObj ? fltObj.name : 'Original');
+
+          if (cropActive) updateCropOverlayUI();
+        }
+
+        // Auto Enhance (Histogram Analysis)
+        document.getElementById('pe-btn-auto-enhance').addEventListener('click', function() {
+          if (!hasImage) { showToast('Upload a photo first!', 'error'); return; }
+          var pCtx = previewSourceCanvas.getContext('2d');
+          var data = pCtx.getImageData(0, 0, previewSourceCanvas.width, previewSourceCanvas.height).data;
+          var sumLum = 0;
+          var count = 0;
+          var minL = 255, maxL = 0;
+          for (var i = 0; i < data.length; i += 16) {
+            var l = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+            sumLum += l;
+            if (l < minL) minL = l;
+            if (l > maxL) maxL = l;
+            count++;
+          }
+          var avgLum = sumLum / Math.max(1, count);
+          var spread = maxL - minL;
+
+          state.brightness = Math.max(-25, Math.min(28, Math.round((128 - avgLum) * 0.35)));
+          state.contrast = spread < 180 ? 22 : 12;
+          state.vibrance = 24;
+          state.clarity = 18;
+          state.sharpness = 16;
+          state.shadows = avgLum < 115 ? 18 : 6;
+          state.highlights = avgLum > 145 ? -15 : 5;
+
+          syncUIFromState();
+          pushHistory();
+          scheduleRender();
+          showToast('Auto Enhance applied! ✨', 'success');
+        });
+
+        // Reset Adjustments & Reset All
+        document.getElementById('pe-btn-reset-adjust').addEventListener('click', function() {
+          var def = createDefaultState();
+          Object.keys(ADJUST_CONFIG).forEach(function(g) {
+            ADJUST_CONFIG[g].forEach(function(item) { state[item.key] = def[item.key]; });
+          });
+          state.duotone = 'none';
+          syncUIFromState();
+          pushHistory();
+          scheduleRender();
+        });
+
+        document.getElementById('pe-btn-clear-filter').addEventListener('click', function() {
+          state.filter = 'none';
+          state.filterIntensity = 100;
+          syncUIFromState();
+          pushHistory();
+          scheduleRender();
+        });
+
+        btnReset.addEventListener('click', function() {
+          if (!hasImage) return;
+          state = createDefaultState();
+          selectedTextId = null;
+          selectedStickerId = null;
+          syncUIFromState();
+          pushHistory();
+          scheduleRender();
+          showToast('All edits reset to original.', 'info');
+        });
+
+        // Filter & Duotone Intensity
+        var filterIntEl = document.getElementById('pe-filter-intensity');
+        filterIntEl.addEventListener('input', function() {
+          state.filterIntensity = parseInt(filterIntEl.value, 10);
+          document.getElementById('pe-val-filterIntensity').textContent = state.filterIntensity + '%';
+          scheduleRender();
+        });
+        filterIntEl.addEventListener('change', pushHistory);
+
+        var duoIntEl = document.getElementById('pe-duotone-intensity');
+        duoIntEl.addEventListener('input', function() {
+          state.duotoneIntensity = parseInt(duoIntEl.value, 10);
+          document.getElementById('pe-val-duotoneIntensity').textContent = state.duotoneIntensity + '%';
+          scheduleRender();
+        });
+        duoIntEl.addEventListener('change', pushHistory);
+
+        // Rotate, Straighten & Flip
+        document.getElementById('pe-btn-rot-left').addEventListener('click', function() {
+          if (!hasImage) return;
+          state.rotate90 = (state.rotate90 - 90 + 360) % 360;
+          pushHistory();
+          scheduleRender();
+        });
+        document.getElementById('pe-btn-rot-right').addEventListener('click', function() {
+          if (!hasImage) return;
+          state.rotate90 = (state.rotate90 + 90) % 360;
+          pushHistory();
+          scheduleRender();
+        });
+        document.getElementById('pe-btn-flip-h').addEventListener('click', function() {
+          if (!hasImage) return;
+          state.flipH = !state.flipH;
+          pushHistory();
+          scheduleRender();
+        });
+        document.getElementById('pe-btn-flip-v').addEventListener('click', function() {
+          if (!hasImage) return;
+          state.flipV = !state.flipV;
+          pushHistory();
+          scheduleRender();
+        });
+        var straightenEl = document.getElementById('pe-straighten');
+        straightenEl.addEventListener('input', function() {
+          state.straighten = parseInt(straightenEl.value, 10);
+          document.getElementById('pe-val-straighten').textContent = state.straighten + '°';
+          scheduleRender();
+        });
+        straightenEl.addEventListener('change', pushHistory);
+
+        // Interactive Crop Overlay
+        document.querySelectorAll('#pe-crop-ratios .pe-chip-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            document.querySelectorAll('#pe-crop-ratios .pe-chip-btn').forEach(function(b) {
+              b.classList.toggle('active', b === btn);
+            });
+            cropAspect = btn.dataset.ratio;
+            if (!hasImage) return;
+            cropActive = true;
+            if (cropAspect !== 'free') {
+              var ratio = cropAspect === 'original' ? (mainCanvas.width / mainCanvas.height) : parseFloat(cropAspect);
+              var cRatio = mainCanvas.width / mainCanvas.height;
+              var nw = 0.8;
+              var nh = (nw * cRatio) / ratio;
+              if (nh > 0.85) {
+                nh = 0.85;
+                nw = (nh * ratio) / cRatio;
+              }
+              cropNorm = { x: (1 - nw) / 2, y: (1 - nh) / 2, w: nw, h: nh };
+            } else {
+              cropNorm = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+            }
+            updateCropOverlayUI();
+          });
+        });
+
+        document.getElementById('pe-btn-toggle-crop').addEventListener('click', function() {
+          if (!hasImage) return;
+          cropActive = !cropActive;
+          this.textContent = cropActive ? 'Hide Box' : 'Show Box';
+          updateCropOverlayUI();
+        });
+
+        function updateCropOverlayUI() {
+          if (!cropActive || !hasImage) {
+            cropOverlay.style.display = 'none';
+            return;
+          }
+          cropOverlay.style.display = 'block';
+          cropBoxEl.style.left = (cropNorm.x * 100) + '%';
+          cropBoxEl.style.top = (cropNorm.y * 100) + '%';
+          cropBoxEl.style.width = (cropNorm.w * 100) + '%';
+          cropBoxEl.style.height = (cropNorm.h * 100) + '%';
+        }
+
+        // Crop Drag & Corner Resize
+        (function initCropPointer() {
+          var dragType = null;
+          var startX = 0, startY = 0;
+          var startCrop = null;
+
+          cropBoxEl.addEventListener('pointerdown', function(e) {
+            e.stopPropagation();
+            dragType = e.target.dataset.dir || 'move';
+            startX = e.clientX;
+            startY = e.clientY;
+            startCrop = Object.assign({}, cropNorm);
+            cropBoxEl.setPointerCapture(e.pointerId);
+          });
+
+          cropBoxEl.addEventListener('pointermove', function(e) {
+            if (!dragType || !startCrop) return;
+            var rect = cropOverlay.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            var dx = (e.clientX - startX) / rect.width;
+            var dy = (e.clientY - startY) / rect.height;
+
+            if (dragType === 'move') {
+              cropNorm.x = Math.max(0, Math.min(1 - startCrop.w, startCrop.x + dx));
+              cropNorm.y = Math.max(0, Math.min(1 - startCrop.h, startCrop.y + dy));
+            } else {
+              var nx = startCrop.x, ny = startCrop.y, nw = startCrop.w, nh = startCrop.h;
+              if (dragType.indexOf('e') !== -1) nw = Math.max(0.08, Math.min(1 - nx, startCrop.w + dx));
+              if (dragType.indexOf('s') !== -1) nh = Math.max(0.08, Math.min(1 - ny, startCrop.h + dy));
+              if (dragType.indexOf('w') !== -1) {
+                var maxDx = startCrop.w - 0.08;
+                var clampedDx = Math.max(-startCrop.x, Math.min(maxDx, dx));
+                nx = startCrop.x + clampedDx;
+                nw = startCrop.w - clampedDx;
+              }
+              if (dragType.indexOf('n') !== -1) {
+                var maxDy = startCrop.h - 0.08;
+                var clampedDy = Math.max(-startCrop.y, Math.min(maxDy, dy));
+                ny = startCrop.y + clampedDy;
+                nh = startCrop.h - clampedDy;
+              }
+              cropNorm = { x: nx, y: ny, w: nw, h: nh };
+            }
+            updateCropOverlayUI();
+          });
+
+          cropBoxEl.addEventListener('pointerup', function() { dragType = null; });
+          cropBoxEl.addEventListener('pointercancel', function() { dragType = null; });
+        })();
+
+        document.getElementById('pe-btn-apply-crop').addEventListener('click', function() {
+          if (!hasImage) return;
+          var fw = fullSourceCanvas.width;
+          var fh = fullSourceCanvas.height;
+          var rot90Abs = Math.abs(state.rotate90 || 0) % 180;
+          var baseW = rot90Abs === 90 ? fh : fw;
+          var baseH = rot90Abs === 90 ? fw : fh;
+
+          var rotCanvas = document.createElement('canvas');
+          rotCanvas.width = baseW;
+          rotCanvas.height = baseH;
+          var rctx = rotCanvas.getContext('2d');
+          rctx.save();
+          rctx.translate(baseW / 2, baseH / 2);
+          rctx.rotate(((state.rotate90 || 0) + (state.straighten || 0)) * Math.PI / 180);
+          if (state.straighten !== 0) {
+            var rad = Math.abs(state.straighten) * Math.PI / 180;
+            var zoomFill = Math.cos(rad) + Math.sin(rad) * Math.max(baseW / baseH, baseH / baseW);
+            rctx.scale(zoomFill, zoomFill);
+          }
+          rctx.scale(state.flipH ? -1 : 1, state.flipV ? -1 : 1);
+          rctx.drawImage(fullSourceCanvas, -fw / 2, -fh / 2);
+          rctx.restore();
+
+          var sx = Math.round(cropNorm.x * baseW);
+          var sy = Math.round(cropNorm.y * baseH);
+          var sw = Math.max(16, Math.round(cropNorm.w * baseW));
+          var sh = Math.max(16, Math.round(cropNorm.h * baseH));
+
+          var cropped = document.createElement('canvas');
+          cropped.width = sw;
+          cropped.height = sh;
+          cropped.getContext('2d').drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+          fullSourceCanvas.width = sw;
+          fullSourceCanvas.height = sh;
+          fullSourceCanvas.getContext('2d').drawImage(cropped, 0, 0);
+          state.rotate90 = 0;
+          state.straighten = 0;
+          state.flipH = false;
+          state.flipV = false;
+          rebuildPreviewSource();
+          cropNorm = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+          cropActive = false;
+          cropOverlay.style.display = 'none';
+          syncUIFromState();
+          buildFilterThumbnails();
+          pushHistory();
+          renderPreview();
+          showToast('Image cropped to ' + sw + ' × ' + sh + ' px! ✂️', 'success');
+        });
+
+        // Resize Controls
+        var resizeWEl = document.getElementById('pe-resize-w');
+        var resizeHEl = document.getElementById('pe-resize-h');
+        var resizeLock = document.getElementById('pe-resize-lock');
+
+        resizeWEl.addEventListener('input', function() {
+          if (!hasImage || !resizeLock.checked) return;
+          var w = parseInt(resizeWEl.value, 10) || 1;
+          var ratio = fullSourceCanvas.height / fullSourceCanvas.width;
+          resizeHEl.value = Math.max(1, Math.round(w * ratio));
+        });
+        resizeHEl.addEventListener('input', function() {
+          if (!hasImage || !resizeLock.checked) return;
+          var h = parseInt(resizeHEl.value, 10) || 1;
+          var ratio = fullSourceCanvas.width / fullSourceCanvas.height;
+          resizeWEl.value = Math.max(1, Math.round(h * ratio));
+        });
+
+        document.getElementById('pe-btn-apply-resize').addEventListener('click', function() {
+          if (!hasImage) return;
+          var tw = Math.max(16, Math.min(8000, parseInt(resizeWEl.value, 10) || fullSourceCanvas.width));
+          var th = Math.max(16, Math.min(8000, parseInt(resizeHEl.value, 10) || fullSourceCanvas.height));
+          var tmp = document.createElement('canvas');
+          tmp.width = tw;
+          tmp.height = th;
+          var tctx = tmp.getContext('2d');
+          tctx.imageSmoothingEnabled = true;
+          tctx.imageSmoothingQuality = 'high';
+          tctx.drawImage(fullSourceCanvas, 0, 0, tw, th);
+          fullSourceCanvas.width = tw;
+          fullSourceCanvas.height = th;
+          fullSourceCanvas.getContext('2d').drawImage(tmp, 0, 0);
+          rebuildPreviewSource();
+          pushHistory();
+          renderPreview();
+          showToast('Resized to ' + tw + ' × ' + th + ' px!', 'success');
+        });
+
+        // Text Controls
+        function addTextLayer(textStr, sizeVal, boldVal, bgVal) {
+          if (!hasImage) { showToast('Upload a photo first!', 'error'); return; }
+          var id = 'tx_' + Date.now() + '_' + Math.floor(Math.random()*999);
+          state.texts.push({
+            id: id,
+            text: textStr,
+            x: 0.5,
+            y: 0.5,
+            size: sizeVal,
+            font: 'Plus Jakarta Sans, sans-serif',
+            color: '#ffffff',
+            bgColor: '#2563eb',
+            bgEnabled: bgVal,
+            bold: boldVal,
+            italic: false,
+            shadow: !bgVal
+          });
+          selectedTextId = id;
+          selectedStickerId = null;
+          syncTextPropsUI();
+          pushHistory();
+          scheduleRender();
+        }
+
+        document.getElementById('pe-btn-add-heading').addEventListener('click', function() {
+          addTextLayer('Your Heading', 56, true, false);
+        });
+        document.getElementById('pe-btn-add-sub').addEventListener('click', function() {
+          addTextLayer('Add your subtitle text', 34, false, false);
+        });
+        document.getElementById('pe-btn-add-badge').addEventListener('click', function() {
+          addTextLayer('NEW COLLECTION', 30, true, true);
+        });
+
+        function getSelectedText() {
+          return state.texts.find(function(t) { return t.id === selectedTextId; }) || null;
+        }
+
+        function syncTextPropsUI() {
+          var tx = getSelectedText();
+          var props = document.getElementById('pe-text-props');
+          var hint = document.getElementById('pe-text-empty-hint');
+          if (!tx) {
+            props.style.display = 'none';
+            hint.style.display = 'block';
+            return;
+          }
+          props.style.display = 'flex';
+          hint.style.display = 'none';
+          document.getElementById('pe-text-content').value = tx.text;
+          document.getElementById('pe-text-font').value = tx.font;
+          document.getElementById('pe-text-size').value = tx.size;
+          document.getElementById('pe-text-color').value = tx.color;
+          document.getElementById('pe-text-bg-color').value = tx.bgColor;
+          document.getElementById('pe-text-bold').classList.toggle('active', tx.bold);
+          document.getElementById('pe-text-italic').classList.toggle('active', tx.italic);
+          document.getElementById('pe-text-shadow').classList.toggle('active', tx.shadow);
+          document.getElementById('pe-text-bg-toggle').classList.toggle('active', tx.bgEnabled);
+        }
+
+        document.getElementById('pe-text-content').addEventListener('input', function(e) {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.text = e.target.value;
+          scheduleRender();
+        });
+        document.getElementById('pe-text-content').addEventListener('change', pushHistory);
+        document.getElementById('pe-text-font').addEventListener('change', function(e) {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.font = e.target.value; pushHistory(); scheduleRender();
+        });
+        document.getElementById('pe-text-size').addEventListener('input', function(e) {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.size = Math.max(12, Math.min(220, parseInt(e.target.value, 10) || 36));
+          scheduleRender();
+        });
+        document.getElementById('pe-text-color').addEventListener('input', function(e) {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.color = e.target.value; scheduleRender();
+        });
+        document.getElementById('pe-text-bg-color').addEventListener('input', function(e) {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.bgColor = e.target.value; scheduleRender();
+        });
+        document.getElementById('pe-text-bold').addEventListener('click', function() {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.bold = !tx.bold; syncTextPropsUI(); pushHistory(); scheduleRender();
+        });
+        document.getElementById('pe-text-italic').addEventListener('click', function() {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.italic = !tx.italic; syncTextPropsUI(); pushHistory(); scheduleRender();
+        });
+        document.getElementById('pe-text-shadow').addEventListener('click', function() {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.shadow = !tx.shadow; syncTextPropsUI(); pushHistory(); scheduleRender();
+        });
+        document.getElementById('pe-text-bg-toggle').addEventListener('click', function() {
+          var tx = getSelectedText(); if (!tx) return;
+          tx.bgEnabled = !tx.bgEnabled; syncTextPropsUI(); pushHistory(); scheduleRender();
+        });
+        document.getElementById('pe-text-dup').addEventListener('click', function() {
+          var tx = getSelectedText(); if (!tx) return;
+          var copy = Object.assign({}, tx, { id: 'tx_' + Date.now(), x: Math.min(0.9, tx.x + 0.05), y: Math.min(0.9, tx.y + 0.05) });
+          state.texts.push(copy);
+          selectedTextId = copy.id;
+          syncTextPropsUI(); pushHistory(); scheduleRender();
+        });
+        document.getElementById('pe-text-del').addEventListener('click', function() {
+          if (!selectedTextId) return;
+          state.texts = state.texts.filter(function(t) { return t.id !== selectedTextId; });
+          selectedTextId = state.texts.length ? state.texts[state.texts.length - 1].id : null;
+          syncTextPropsUI(); pushHistory(); scheduleRender();
+        });
+
+        // Sticker Controls
+        function getSelectedSticker() {
+          return state.stickers.find(function(s) { return s.id === selectedStickerId; }) || null;
+        }
+        function syncStickerPropsUI() {
+          var sk = getSelectedSticker();
+          var props = document.getElementById('pe-sticker-props');
+          if (!sk) { props.style.display = 'none'; return; }
+          props.style.display = 'flex';
+          document.getElementById('pe-sticker-size').value = sk.size;
+          document.getElementById('pe-val-stickerSize').textContent = sk.size + 'px';
+          document.getElementById('pe-sticker-rot').value = sk.rot;
+          document.getElementById('pe-val-stickerRot').textContent = sk.rot + '°';
+          document.getElementById('pe-sticker-alpha').value = sk.alpha;
+          document.getElementById('pe-val-stickerAlpha').textContent = sk.alpha + '%';
+        }
+        document.getElementById('pe-sticker-size').addEventListener('input', function(e) {
+          var sk = getSelectedSticker(); if (!sk) return;
+          sk.size = parseInt(e.target.value, 10);
+          document.getElementById('pe-val-stickerSize').textContent = sk.size + 'px';
+          scheduleRender();
+        });
+        document.getElementById('pe-sticker-rot').addEventListener('input', function(e) {
+          var sk = getSelectedSticker(); if (!sk) return;
+          sk.rot = parseInt(e.target.value, 10);
+          document.getElementById('pe-val-stickerRot').textContent = sk.rot + '°';
+          scheduleRender();
+        });
+        document.getElementById('pe-sticker-alpha').addEventListener('input', function(e) {
+          var sk = getSelectedSticker(); if (!sk) return;
+          sk.alpha = parseInt(e.target.value, 10);
+          document.getElementById('pe-val-stickerAlpha').textContent = sk.alpha + '%';
+          scheduleRender();
+        });
+        document.getElementById('pe-sticker-del').addEventListener('click', function() {
+          if (!selectedStickerId) return;
+          state.stickers = state.stickers.filter(function(s) { return s.id !== selectedStickerId; });
+          selectedStickerId = state.stickers.length ? state.stickers[state.stickers.length - 1].id : null;
+          syncStickerPropsUI(); pushHistory(); scheduleRender();
+        });
+
+        // Draw Controls
+        document.querySelectorAll('#pe-draw-modes .pe-chip-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            drawMode = btn.dataset.mode;
+            document.querySelectorAll('#pe-draw-modes .pe-chip-btn').forEach(function(b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+        document.querySelectorAll('#pe-draw-swatches .pe-swatch').forEach(function(sw) {
+          sw.addEventListener('click', function() {
+            drawColor = sw.dataset.color;
+            document.getElementById('pe-draw-color').value = drawColor;
+            document.querySelectorAll('#pe-draw-swatches .pe-swatch').forEach(function(s) {
+              s.classList.toggle('active', s === sw);
+            });
+          });
+        });
+        document.getElementById('pe-draw-color').addEventListener('input', function(e) {
+          drawColor = e.target.value;
+        });
+        document.getElementById('pe-brush-size').addEventListener('input', function(e) {
+          brushSize = parseInt(e.target.value, 10);
+          document.getElementById('pe-val-brushSize').textContent = brushSize + 'px';
+        });
+        document.getElementById('pe-brush-alpha').addEventListener('input', function(e) {
+          brushAlpha = parseInt(e.target.value, 10);
+          document.getElementById('pe-val-brushAlpha').textContent = brushAlpha + '%';
+        });
+        document.getElementById('pe-draw-undo').addEventListener('click', function() {
+          if (state.strokes.length) {
+            state.strokes.pop();
+            pushHistory();
+            scheduleRender();
+          }
+        });
+        document.getElementById('pe-draw-clear').addEventListener('click', function() {
+          state.strokes = [];
+          pushHistory();
+          scheduleRender();
+        });
+
+        // Frames Controls
+        document.querySelectorAll('#pe-frame-presets .pe-chip-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var ft = btn.dataset.frame;
+            state.frameType = ft;
+            if (ft === 'none') { state.frameWidth = 0; state.frameRadius = 0; }
+            else if (ft === 'white') { state.frameWidth = 24; state.frameRadius = 0; state.frameColor = '#ffffff'; }
+            else if (ft === 'polaroid') { state.frameWidth = 26; state.frameRadius = 0; state.frameColor = '#ffffff'; }
+            else if (ft === 'dark') { state.frameWidth = 26; state.frameRadius = 4; state.frameColor = '#0f172a'; }
+            else if (ft === 'gold') { state.frameWidth = 22; state.frameRadius = 0; }
+            else if (ft === 'neon') { state.frameWidth = 20; state.frameRadius = 12; }
+            else if (ft === 'rounded') { state.frameWidth = 0; state.frameRadius = 18; }
+            else if (ft === 'circle') { state.frameWidth = 10; state.frameRadius = 50; state.frameColor = '#ffffff'; }
+            syncUIFromState();
+            pushHistory();
+            scheduleRender();
+          });
+        });
+        var frameWEl = document.getElementById('pe-frame-width');
+        frameWEl.addEventListener('input', function() {
+          state.frameWidth = parseInt(frameWEl.value, 10);
+          if (state.frameWidth > 0 && state.frameType === 'none') state.frameType = 'white';
+          document.getElementById('pe-val-frameWidth').textContent = state.frameWidth + 'px';
+          scheduleRender();
+        });
+        frameWEl.addEventListener('change', pushHistory);
+
+        var frameREl = document.getElementById('pe-frame-radius');
+        frameREl.addEventListener('input', function() {
+          state.frameRadius = parseInt(frameREl.value, 10);
+          document.getElementById('pe-val-frameRadius').textContent = state.frameRadius + '%';
+          scheduleRender();
+        });
+        frameREl.addEventListener('change', pushHistory);
+
+        document.getElementById('pe-frame-color').addEventListener('input', function(e) {
+          state.frameColor = e.target.value;
+          if (state.frameWidth === 0) state.frameWidth = 20;
+          if (state.frameType === 'none' || state.frameType === 'gold' || state.frameType === 'neon') state.frameType = 'white';
+          syncUIFromState();
+          scheduleRender();
+        });
+
+        // Canvas Interactive Pointer (Draw + Drag Text & Stickers)
+        (function initCanvasInteraction() {
+          var draggingItem = null;
+          var isDrawing = false;
+          var currentStroke = null;
+
+          function getNormCoords(e) {
+            var rect = mainCanvas.getBoundingClientRect();
+            return {
+              x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+              y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+            };
+          }
+
+          mainCanvas.addEventListener('pointerdown', function(e) {
+            if (!hasImage || cropActive) return;
+            var pt = getNormCoords(e);
+
+            if (activeTab === 'draw') {
+              isDrawing = true;
+              currentStroke = {
+                mode: drawMode,
+                color: drawColor,
+                size: brushSize,
+                alpha: brushAlpha,
+                points: [pt]
+              };
+              state.strokes.push(currentStroke);
+              mainCanvas.setPointerCapture(e.pointerId);
+              scheduleRender();
+              return;
+            }
+
+            // Hit test Text Layers (reverse order)
+            for (var ti = state.texts.length - 1; ti >= 0; ti--) {
+              var tx = state.texts[ti];
+              if (Math.abs(pt.x - tx.x) < 0.16 && Math.abs(pt.y - tx.y) < 0.08) {
+                selectedTextId = tx.id;
+                selectedStickerId = null;
+                draggingItem = { type: 'text', item: tx, ox: pt.x - tx.x, oy: pt.y - tx.y };
+                syncTextPropsUI();
+                mainCanvas.setPointerCapture(e.pointerId);
+                scheduleRender();
+                return;
+              }
+            }
+
+            // Hit test Stickers (reverse order)
+            for (var si = state.stickers.length - 1; si >= 0; si--) {
+              var sk = state.stickers[si];
+              if (Math.abs(pt.x - sk.x) < 0.09 && Math.abs(pt.y - sk.y) < 0.09) {
+                selectedStickerId = sk.id;
+                selectedTextId = null;
+                draggingItem = { type: 'sticker', item: sk, ox: pt.x - sk.x, oy: pt.y - sk.y };
+                syncStickerPropsUI();
+                mainCanvas.setPointerCapture(e.pointerId);
+                scheduleRender();
+                return;
+              }
+            }
+          });
+
+          mainCanvas.addEventListener('pointermove', function(e) {
+            if (!hasImage) return;
+            var pt = getNormCoords(e);
+            if (isDrawing && currentStroke) {
+              currentStroke.points.push(pt);
+              scheduleRender();
+            } else if (draggingItem) {
+              draggingItem.item.x = Math.max(0.03, Math.min(0.97, pt.x - draggingItem.ox));
+              draggingItem.item.y = Math.max(0.03, Math.min(0.97, pt.y - draggingItem.oy));
+              scheduleRender();
+            }
+          });
+
+          function endPointer() {
+            if (isDrawing || draggingItem) {
+              isDrawing = false;
+              currentStroke = null;
+              draggingItem = null;
+              pushHistory();
+            }
+          }
+          mainCanvas.addEventListener('pointerup', endPointer);
+          mainCanvas.addEventListener('pointercancel', endPointer);
+        })();
+
+        // Before / After Compare Divider
+        btnCompare.addEventListener('click', function() {
+          if (!hasImage) return;
+          compareMode = !compareMode;
+          btnCompare.classList.toggle('active', compareMode);
+          compareDivider.style.display = compareMode ? 'block' : 'none';
+          compareDivider.style.left = (compareRatio * 100) + '%';
+          renderPreview();
+        });
+
+        (function initCompareDrag() {
+          var dragging = false;
+          compareDivider.addEventListener('pointerdown', function(e) {
+            dragging = true;
+            compareDivider.setPointerCapture(e.pointerId);
+          });
+          compareDivider.addEventListener('pointermove', function(e) {
+            if (!dragging) return;
+            var rect = canvasBox.getBoundingClientRect();
+            compareRatio = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+            compareDivider.style.left = (compareRatio * 100) + '%';
+            scheduleRender();
+          });
+          compareDivider.addEventListener('pointerup', function() { dragging = false; });
+        })();
+
+        // Undo / Redo History
+        function pushHistory() {
+          var snap = {
+            state: JSON.parse(JSON.stringify(state)),
+            src: fullSourceCanvas.toDataURL('image/png')
+          };
+          // Reuse src reference if unchanged? Only store when crop/resize changed or keep compact!
+          if (historyIndex >= 0 && historyStack[historyIndex] && historyStack[historyIndex].w === fullSourceCanvas.width && historyStack[historyIndex].h === fullSourceCanvas.height && historyStack[historyIndex].srcTag === currentSrcTag) {
+            snap.src = historyStack[historyIndex].src;
+          }
+          snap.w = fullSourceCanvas.width;
+          snap.h = fullSourceCanvas.height;
+          snap.srcTag = currentSrcTag;
+
+          historyStack = historyStack.slice(0, historyIndex + 1);
+          historyStack.push(snap);
+          if (historyStack.length > 25) historyStack.shift();
+          historyIndex = historyStack.length - 1;
+          updateHistoryButtons();
+        }
+        var currentSrcTag = 0;
+
+        function updateHistoryButtons() {
+          btnUndo.disabled = historyIndex <= 0;
+          btnRedo.disabled = historyIndex >= historyStack.length - 1;
+        }
+
+        function restoreSnapshot(snap) {
+          state = JSON.parse(JSON.stringify(snap.state));
+          if (snap.srcTag !== currentSrcTag) {
+            currentSrcTag = snap.srcTag;
+            var img = new Image();
+            img.onload = function() {
+              fullSourceCanvas.width = snap.w;
+              fullSourceCanvas.height = snap.h;
+              fullSourceCanvas.getContext('2d').drawImage(img, 0, 0);
+              rebuildPreviewSource();
+              buildFilterThumbnails();
+              syncUIFromState();
+              renderPreview();
+            };
+            img.src = snap.src;
+          } else {
+            syncUIFromState();
+            renderPreview();
+          }
+        }
+
+        // Increment srcTag whenever fullSourceCanvas is modified (load / crop / resize)
+        var origInitLoaded = initLoadedImage;
+        initLoadedImage = function(img) {
+          currentSrcTag++;
+          origInitLoaded(img);
+        };
+        var origApplyCropBtn = document.getElementById('pe-btn-apply-crop');
+        origApplyCropBtn.addEventListener('click', function() { currentSrcTag++; }, true);
+        document.getElementById('pe-btn-apply-resize').addEventListener('click', function() { currentSrcTag++; }, true);
+
+        btnUndo.addEventListener('click', function() {
+          if (historyIndex > 0) {
+            historyIndex--;
+            restoreSnapshot(historyStack[historyIndex]);
+            updateHistoryButtons();
+          }
+        });
+        btnRedo.addEventListener('click', function() {
+          if (historyIndex < historyStack.length - 1) {
+            historyIndex++;
+            restoreSnapshot(historyStack[historyIndex]);
+            updateHistoryButtons();
+          }
+        });
+
+        function syncUIFromState() {
+          document.querySelectorAll('#pe-filter-grid .pe-filter-card').forEach(function(c) {
+            c.classList.toggle('active', c.dataset.filter === state.filter);
+          });
+          document.getElementById('pe-filter-intensity').value = state.filterIntensity;
+          document.getElementById('pe-val-filterIntensity').textContent = state.filterIntensity + '%';
+
+          document.querySelectorAll('#pe-duotone-grid .pe-chip-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.duotone === state.duotone);
+          });
+          document.getElementById('pe-duotone-intensity').value = state.duotoneIntensity;
+          document.getElementById('pe-val-duotoneIntensity').textContent = state.duotoneIntensity + '%';
+
+          Object.keys(ADJUST_CONFIG).forEach(function(g) {
+            ADJUST_CONFIG[g].forEach(function(item) {
+              var inp = document.getElementById('pe-adj-' + item.key);
+              var valEl = document.getElementById('pe-val-' + item.key);
+              if (inp) inp.value = state[item.key];
+              if (valEl) valEl.textContent = state[item.key] + (item.unit || '');
+            });
+          });
+
+          document.getElementById('pe-straighten').value = state.straighten;
+          document.getElementById('pe-val-straighten').textContent = state.straighten + '°';
+
+          document.querySelectorAll('#pe-frame-presets .pe-chip-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.frame === state.frameType);
+          });
+          document.getElementById('pe-frame-width').value = state.frameWidth;
+          document.getElementById('pe-val-frameWidth').textContent = state.frameWidth + 'px';
+          document.getElementById('pe-frame-radius').value = state.frameRadius;
+          document.getElementById('pe-val-frameRadius').textContent = state.frameRadius + '%';
+          document.getElementById('pe-frame-color').value = state.frameColor;
+
+          syncTextPropsUI();
+          syncStickerPropsUI();
+        }
+
+        // Export & Download (Full Resolution)
+        exportFormat.addEventListener('change', function() {
+          var isLossy = exportFormat.value !== 'image/png';
+          qualityWrap.style.display = isLossy ? 'flex' : 'none';
+        });
+        exportQuality.addEventListener('input', function() {
+          qualityLabel.textContent = exportQuality.value + '%';
+        });
+
+        btnDownload.addEventListener('click', function() {
+          if (!hasImage) return;
+          var exportCanvas = document.createElement('canvas');
+          renderToCanvas(fullSourceCanvas, exportCanvas, state, true);
+          var fmt = exportFormat.value;
+          var ext = fmt === 'image/jpeg' ? 'jpg' : (fmt === 'image/webp' ? 'webp' : 'png');
+          var q = parseInt(exportQuality.value, 10) / 100;
+          var link = document.createElement('a');
+          link.download = 'smarthub-edited-photo.' + ext;
+          link.href = fmt === 'image/png' ? exportCanvas.toDataURL('image/png') : exportCanvas.toDataURL(fmt, q);
+          link.click();
+          showToast('HD Edited Photo downloaded! 🎉', 'success');
+        });
+      })();
     `
   }
 };

@@ -222,6 +222,14 @@ function getCategoryFAQs(tool) {
       { q: `Can I copy or print the GST calculation summary?`, a: `Yes, click the 'Copy Calculation Summary' button to copy the breakdown or use browser print to save a record.` }
     ];
   }
+  if (tool.id === 'photo-editor') {
+    return [
+      { q: `What features are included in SmartHub Photo Editor Studio?`, a: `Everything in one place: 20+ Canva-style photo filters with intensity slider, Auto Enhance, Brightness, Contrast, Exposure, Highlights, Shadows, Warmth, Tint, Vibrance, Saturation, Sharpness, Blur, Vignette, Duotone, Crop with aspect ratios, Rotate, Flip, Resize, Text Overlays, Stickers, Drawing Brush, Frames, Before/After comparison, Undo/Redo, and HD PNG/JPG/WebP export.` },
+      { q: `Do I need to install Canva or Photoshop to edit my photos?`, a: `No! SmartHub Photo Editor Studio runs 100% free inside your browser on Android, iPhone, and desktop with zero login, zero watermarks, and zero downloads required.` },
+      { q: `Are my photos uploaded to any server during editing?`, a: `Never. All filters, adjustments, crops, and exports are processed locally on your device using HTML5 Canvas.` },
+      { q: `Can I compare the original and edited photo before downloading?`, a: `Yes! Click the Compare button in the top bar and drag the split slider across your photo to see Before and After side by side.` }
+    ];
+  }
   if (tool.id === 'image-resizer') {
     return [
       { q: `What are the standard dimensions for an Indian Passport photo?`, a: `Indian passport photos require 3.5 cm × 4.5 cm (approximately 350 × 450 pixels or 413 × 531 pixels at 300 DPI) with white background.` },
@@ -373,6 +381,11 @@ function getToolSpecificSteps(tool) {
       { title: "Upload Portrait or Product Photo", desc: "Select any JPG, PNG, or WebP picture with clear subject boundaries." },
       { title: "Canvas Alpha Segmentation", desc: "The in-browser image algorithm analyzes color boundaries and isolates the foreground subject." },
       { title: "Choose Backdrop & Download PNG", desc: "Preview with transparent alpha, crisp white, or custom solid backdrops and download high-resolution PNG." }
+    ],
+    'photo-editor': [
+      { title: "Upload or Load Demo Photo", desc: "Drag and drop any JPG, PNG, or WebP photo into the studio, or click 'Demo Photo' to try all tools immediately." },
+      { title: "Apply Filters, Light, Crop, Text & Frames", desc: "Use the all-in-one Canva-style sidebar to pick from 20+ live filter presets, adjust brightness/contrast/exposure/warmth, crop & rotate, add styled text or stickers, draw with the brush, and apply frames." },
+      { title: "Compare & Download HD Photo", desc: "Toggle the Before/After split slider to verify your edits, undo/redo anytime, and export at full resolution in PNG, JPG, or WebP." }
     ],
     'image-compressor': [
       { title: "Upload Photos", desc: "Select one or multiple JPG, PNG, or WebP images from your phone or computer." },
@@ -530,6 +543,9 @@ function getToolAboutText(tool) {
   } else if (tool.id === 'pdf-to-word') {
     intro = `SmartHub's <strong>PDF to Word Converter</strong> is a private, client-side document extraction tool that converts static PDF documents into editable Word (.docx) files without uploading documents to remote cloud servers.`;
     details = `Traditional online PDF converters transfer your confidential documents, bank statements, and agreements to unknown third-party servers. SmartHub processes the document locally inside your browser using HTML5 WebAssembly and PDF parsing algorithms, preserving text paragraphs, headings, and formatting while safeguarding your private data.`;
+  } else if (tool.id === 'photo-editor') {
+    intro = `SmartHub's <strong>Photo Editor Studio</strong> is a complete Canva-style all-in-one online photo editor built directly into your browser. Instead of switching between separate tools for filters, brightness, cropping, rotating, text, or frames, every professional photo editing capability is unified in one fast studio.`;
+    details = `Apply 21 live-preview filter presets with an intensity slider, fine-tune Brightness, Contrast, Exposure, Highlights, Shadows, Warmth, Vibrance, Saturation, Sharpness, Clarity, Blur, Vignette, and Duotone tints, or use 1-click Auto Enhance. Crop with social media & passport ratios, rotate or straighten, add custom styled text & stickers, draw freehand, add Polaroid or neon frames, compare Before/After with a live slider, and download full-resolution HD photos with 100% privacy.`;
   } else if (tool.id === 'background-remover') {
     intro = `SmartHub's <strong>Background Remover</strong> provides fast, private foreground isolation for portraits, product photography, and ID photos right inside your web browser.`;
     details = `Using HTML5 Canvas pixel analysis and alpha channel segmentation, this tool isolates the primary subject and removes unwanted backgrounds without sending your private photos across the web. You can preview cutouts against transparent, solid white, or custom studio backgrounds and download high-resolution PNGs ready for e-commerce listings, passports, or social media.`;
