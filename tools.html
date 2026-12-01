@@ -3675,7 +3675,7 @@ body {
               <span class="badge badge-primary tool-card-category">Image Tools</span>
             </div>
             <h3 class="tool-card-title">Photo Editor Studio</h3>
-            <p class="tool-card-desc">All-in-one Canva-style photo editor: 20+ filters, brightness, light, contrast, crop, rotate, text, stickers, brush draw, frames & HD export.</p>
+            <p class="tool-card-desc">All-in-one Canva-style photo editor: 20+ filters, brightness, light, blur fixer (de-blur), HD / 4K / 8K / 16K upscale, crop, text, stickers, draw, frames & full quality export.</p>
             <div class="tool-card-footer">
               <span>Open Tool</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4620,11 +4620,11 @@ const SMARTHUB_TOOLS = [
     name: "Photo Editor Studio",
     category: "image",
     categoryName: "Image Tools",
-    desc: "All-in-one Canva-style photo editor: 20+ filters, brightness, light, contrast, crop, rotate, text, stickers, brush draw, frames & HD export.",
+    desc: "All-in-one Canva-style photo editor: 20+ filters, brightness, light, blur fixer (de-blur), HD / 4K / 8K / 16K upscale, crop, text, stickers, draw, frames & full quality export.",
     popular: true,
     recent: true,
     trending: true,
-    keywords: ["photo editor", "photo editing", "canva photo editor", "image editor", "photo filter", "brightness", "contrast", "saturation", "crop rotate", "add text to photo", "stickers", "photo frame", "friler", "brishlight", "tasveer edit", "foto edit", "edit picture"],
+    keywords: ["photo editor", "photo editing", "canva photo editor", "image editor", "photo filter", "brightness", "contrast", "saturation", "hd photo", "4k photo", "8k photo", "16k photo", "photo upscale", "deblur", "fix blurry photo", "bload photo", "full quality", "crop rotate", "add text to photo", "stickers", "photo frame", "friler", "brishlight", "tasveer edit", "foto edit", "edit picture"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
   },
   {
@@ -5500,6 +5500,13 @@ const SEARCH_SYNONYMS = {
   "brightness": ["photo-editor"],
   "brishlight": ["photo-editor"],
   "edit photo": ["photo-editor"],
+  "4k": ["photo-editor"],
+  "8k": ["photo-editor"],
+  "16k": ["photo-editor"],
+  "hd": ["photo-editor", "image-resizer"],
+  "deblur": ["photo-editor"],
+  "blur": ["photo-editor"],
+  "upscale": ["photo-editor"],
   "foto": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
   "tasveer": ["photo-editor", "image-compressor", "image-resizer", "background-remover", "image-cropper"],
   "tasvir": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
@@ -6354,7 +6361,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=14').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=15').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

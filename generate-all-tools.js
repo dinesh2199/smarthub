@@ -224,7 +224,7 @@ function getCategoryFAQs(tool) {
   }
   if (tool.id === 'photo-editor') {
     return [
-      { q: `What features are included in SmartHub Photo Editor Studio?`, a: `Everything in one place: 20+ Canva-style photo filters with intensity slider, Auto Enhance, Brightness, Contrast, Exposure, Highlights, Shadows, Warmth, Tint, Vibrance, Saturation, Sharpness, Blur, Vignette, Duotone, Crop with aspect ratios, Rotate, Flip, Resize, Text Overlays, Stickers, Drawing Brush, Frames, Before/After comparison, Undo/Redo, and HD PNG/JPG/WebP export.` },
+      { q: `What features are included in SmartHub Photo Editor Studio?`, a: `Everything in one place: 20+ Canva-style photo filters, Auto Enhance, Brightness, Contrast, Exposure, Highlights, Shadows, Warmth, Vibrance, Saturation, HD / 4K / 8K / 16K Upscaler, Fix Blurry Photo (De-Blur & Denoise), Crop with aspect ratios, Rotate, Flip, Resize, Text Overlays, Stickers, Drawing Brush, Frames, Before/After comparison, Undo/Redo, and 100% Full Quality PNG/JPG/WebP export.` },
       { q: `Do I need to install Canva or Photoshop to edit my photos?`, a: `No! SmartHub Photo Editor Studio runs 100% free inside your browser on Android, iPhone, and desktop with zero login, zero watermarks, and zero downloads required.` },
       { q: `Are my photos uploaded to any server during editing?`, a: `Never. All filters, adjustments, crops, and exports are processed locally on your device using HTML5 Canvas.` },
       { q: `Can I compare the original and edited photo before downloading?`, a: `Yes! Click the Compare button in the top bar and drag the split slider across your photo to see Before and After side by side.` }

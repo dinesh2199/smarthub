@@ -247,6 +247,13 @@ const SEARCH_SYNONYMS = {
   "brightness": ["photo-editor"],
   "brishlight": ["photo-editor"],
   "edit photo": ["photo-editor"],
+  "4k": ["photo-editor"],
+  "8k": ["photo-editor"],
+  "16k": ["photo-editor"],
+  "hd": ["photo-editor", "image-resizer"],
+  "deblur": ["photo-editor"],
+  "blur": ["photo-editor"],
+  "upscale": ["photo-editor"],
   "foto": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
   "tasveer": ["photo-editor", "image-compressor", "image-resizer", "background-remover", "image-cropper"],
   "tasvir": ["photo-editor", "image-compressor", "image-resizer", "background-remover"],
@@ -1101,7 +1108,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=14').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=15').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

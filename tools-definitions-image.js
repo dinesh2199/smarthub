@@ -1387,19 +1387,26 @@ module.exports = {
           </div>
 
           <div class="pe-topbar-group">
+            <select id="pe-export-res" class="form-control" style="width:auto; padding:0.4rem 0.65rem; font-size:0.8rem; font-weight:600;" aria-label="Export Resolution">
+              <option value="original">Original Size</option>
+              <option value="hd">HD (1920px)</option>
+              <option value="4k">4K UHD (3840px)</option>
+              <option value="8k">8K UHD (7680px)</option>
+              <option value="16k">16K Ultra (15360px)</option>
+            </select>
             <select id="pe-export-format" class="form-control" style="width:auto; padding:0.4rem 0.65rem; font-size:0.8rem;" aria-label="Export Format">
-              <option value="image/png">PNG (HD)</option>
-              <option value="image/jpeg">JPG</option>
-              <option value="image/webp">WEBP</option>
+              <option value="image/png">PNG (Full Quality)</option>
+              <option value="image/jpeg">JPG (Full Quality)</option>
+              <option value="image/webp">WEBP (Full Quality)</option>
             </select>
             <div id="pe-quality-wrap" style="display:none; align-items:center; gap:0.35rem; font-size:0.78rem; color:var(--text-muted);">
               <span>Q:</span>
-              <input type="range" id="pe-export-quality" min="30" max="100" value="92" style="width:70px;">
-              <span id="pe-quality-label">92%</span>
+              <input type="range" id="pe-export-quality" min="50" max="100" value="100" style="width:70px;">
+              <span id="pe-quality-label">100%</span>
             </div>
             <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-download" disabled>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Download</span>
+              <span id="pe-download-label">Download</span>
             </button>
           </div>
         </div>
@@ -1415,6 +1422,10 @@ module.exports = {
             <button type="button" class="pe-rail-btn" data-tab="adjust" role="tab">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               <span>Adjust</span>
+            </button>
+            <button type="button" class="pe-rail-btn" data-tab="upscale" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+              <span>HD / 16K</span>
             </button>
             <button type="button" class="pe-rail-btn" data-tab="crop" role="tab">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
@@ -1486,6 +1497,67 @@ module.exports = {
                 </div>
                 <input type="range" class="pe-range" id="pe-duotone-intensity" min="0" max="100" value="60">
               </div>
+            </div>
+
+            <!-- Panel 2B: HD / 4K / 8K / 16K Upscaler & Blur Fixer -->
+            <div class="pe-tab-pane" data-pane="upscale" style="display:none;">
+              <div class="pe-panel-header">
+                <h3 class="pe-panel-title">HD / 4K / 8K / 16K &amp; De-Blur</h3>
+                <button type="button" class="pe-btn" id="pe-btn-reset-upscale" style="padding:0.25rem 0.55rem; font-size:0.72rem;">Reset</button>
+              </div>
+
+              <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-make-16k" style="width:100%; padding:0.6rem;">
+                <span>⚡ Convert Blurry Photo to 16K HD</span>
+              </button>
+
+              <div class="pe-section-label">Output Resolution Preset</div>
+              <div class="pe-chip-grid" id="pe-upscale-presets" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+                <button type="button" class="pe-chip-btn active" data-res="original">Original</button>
+                <button type="button" class="pe-chip-btn" data-res="hd">HD (1920px)</button>
+                <button type="button" class="pe-chip-btn" data-res="4k">4K UHD (3840px)</button>
+                <button type="button" class="pe-chip-btn" data-res="8k">8K UHD (7680px)</button>
+                <button type="button" class="pe-chip-btn" data-res="16k" style="grid-column:span 2; font-weight:700;">🚀 16K Ultra HD (15360px)</button>
+              </div>
+
+              <div id="pe-upscale-dims-preview" style="padding:0.55rem 0.7rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); font-size:0.78rem; color:var(--text-main); font-weight:600; text-align:center;">
+                Upload a photo to see target HD / 16K size
+              </div>
+
+              <div class="pe-section-label">Fix Blurry Photo (De-Blur)</div>
+              <div class="pe-chip-grid" id="pe-deblur-presets" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+                <button type="button" class="pe-chip-btn active" data-deblur="off">Off</button>
+                <button type="button" class="pe-chip-btn" data-deblur="soft">Soft Fix</button>
+                <button type="button" class="pe-chip-btn" data-deblur="strong">Strong De-Blur</button>
+                <button type="button" class="pe-chip-btn" data-deblur="ultra">Ultra Crisp</button>
+              </div>
+
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>De-Blur / Focus Sharp</span>
+                  <span class="pe-slider-val" id="pe-val-deblur">0%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-deblur" min="0" max="100" value="0">
+              </div>
+
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>HD Detail &amp; Texture</span>
+                  <span class="pe-slider-val" id="pe-val-detail">0%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-detail" min="0" max="100" value="0">
+              </div>
+
+              <div class="pe-slider-row">
+                <div class="pe-slider-head">
+                  <span>Denoise (Clean Grain)</span>
+                  <span class="pe-slider-val" id="pe-val-denoise">0%</span>
+                </div>
+                <input type="range" class="pe-range" id="pe-denoise" min="0" max="100" value="0">
+              </div>
+
+              <button type="button" class="pe-btn pe-btn-canva" id="pe-btn-upscale-download" style="width:100%; padding:0.6rem;">
+                <span>⬇ Download Full Quality</span>
+              </button>
             </div>
 
             <!-- Panel 3: Crop, Rotate, Flip & Resize -->
@@ -1772,12 +1844,16 @@ module.exports = {
         var btnCompare = document.getElementById('pe-btn-compare');
         var btnReset = document.getElementById('pe-btn-reset');
         var btnDownload = document.getElementById('pe-btn-download');
+        var btnUpscaleDownload = document.getElementById('pe-btn-upscale-download');
+        var downloadLabel = document.getElementById('pe-download-label');
+        var exportRes = document.getElementById('pe-export-res');
         var exportFormat = document.getElementById('pe-export-format');
         var qualityWrap = document.getElementById('pe-quality-wrap');
         var exportQuality = document.getElementById('pe-export-quality');
         var qualityLabel = document.getElementById('pe-quality-label');
         var statusDims = document.getElementById('pe-status-dims');
         var statusFilter = document.getElementById('pe-status-filter');
+        var upscaleDimsPreview = document.getElementById('pe-upscale-dims-preview');
 
         var compareDivider = document.getElementById('pe-compare-divider');
         var cropOverlay = document.getElementById('pe-crop-overlay');
@@ -1878,6 +1954,10 @@ module.exports = {
             saturation: 0,
             sharpness: 0,
             clarity: 0,
+            deblur: 0,
+            detail: 0,
+            denoise: 0,
+            exportRes: 'original',
             blur: 0,
             vignette: 0,
             fade: 0,
@@ -2306,16 +2386,46 @@ module.exports = {
             st.brightness !== 0 || st.contrast !== 0 || st.exposure !== 0 ||
             st.highlights !== 0 || st.shadows !== 0 ||
             st.warmth !== 0 || st.tint !== 0 || st.vibrance !== 0 || st.saturation !== 0 ||
-            st.fade > 0 || st.grain > 0 || st.clarity > 0 || st.sharpness > 0
+            st.fade > 0 || st.grain > 0 || st.clarity > 0 || st.sharpness > 0 ||
+            st.deblur > 0 || st.detail > 0 || st.denoise > 0
           );
 
           if (needsPixelPass) {
             var imgData = gctx.getImageData(0, 0, baseW, baseH);
             var d = imgData.data;
 
+            // Optional Edge-Preserving Denoise (removes blur/JPEG blockiness before sharpening)
+            if (st.denoise > 0 && baseW > 2 && baseH > 2) {
+              var dnCopy = new Uint8ClampedArray(d);
+              var dnBlend = (st.denoise / 100) * 0.78;
+              var rowB = baseW * 4;
+              var diffThresh = 42;
+              for (var dy = 1; dy < baseH - 1; dy++) {
+                var rOff = dy * rowB;
+                for (var dx = 1; dx < baseW - 1; dx++) {
+                  var dIdx = rOff + dx * 4;
+                  var cr = dnCopy[dIdx], cg = dnCopy[dIdx + 1], cb = dnCopy[dIdx + 2];
+                  var sumR = cr, sumG = cg, sumB = cb, wSum = 1;
+                  var offs = [-4, 4, -rowB, rowB];
+                  for (var k = 0; k < 4; k++) {
+                    var nIdx = dIdx + offs[k];
+                    var nr = dnCopy[nIdx], ng = dnCopy[nIdx + 1], nb = dnCopy[nIdx + 2];
+                    if (Math.abs(nr - cr) + Math.abs(ng - cg) + Math.abs(nb - cb) < diffThresh) {
+                      sumR += nr; sumG += ng; sumB += nb; wSum++;
+                    }
+                  }
+                  if (wSum > 1) {
+                    d[dIdx] = cr + ((sumR / wSum) - cr) * dnBlend;
+                    d[dIdx + 1] = cg + ((sumG / wSum) - cg) * dnBlend;
+                    d[dIdx + 2] = cb + ((sumB / wSum) - cb) * dnBlend;
+                  }
+                }
+              }
+            }
+
             var expMult = Math.pow(2, st.exposure / 80);
             var briAdd = st.brightness * 1.1;
-            var conVal = st.contrast * 1.1 + st.clarity * 0.25;
+            var conVal = st.contrast * 1.1 + st.clarity * 0.25 + (st.detail || 0) * 0.18;
             var conFactor = (259 * (conVal + 255)) / (255 * (259 - conVal));
             var satMult = 1 + (st.saturation / 100);
             var vibAmt = st.vibrance / 100;
@@ -2423,24 +2533,39 @@ module.exports = {
               d[i + 2] = clamp(b);
             }
 
-            // Sharpness / Clarity 3x3 Unsharp Mask
-            var sharpAmt = (st.sharpness * 0.012) + (st.clarity * 0.005);
-            if (sharpAmt > 0 && baseW > 2 && baseH > 2) {
+            // Sharpness / Clarity / Multi-Radius De-Blur Focus Recovery
+            var r1Amt = (st.sharpness * 0.012) + (st.clarity * 0.005) + ((st.deblur || 0) * 0.022) + ((st.detail || 0) * 0.012);
+            var r2Amt = ((st.deblur || 0) * 0.015) + ((st.detail || 0) * 0.006);
+            if ((r1Amt > 0 || r2Amt > 0) && baseW > 4 && baseH > 4) {
               var srcCopy = new Uint8ClampedArray(d);
               var rowBytes = baseW * 4;
-              for (var y = 1; y < baseH - 1; y++) {
+              var row2Bytes = rowBytes * 2;
+              for (var y = 2; y < baseH - 2; y++) {
                 var rowOff = y * rowBytes;
-                for (var x = 1; x < baseW - 1; x++) {
+                for (var x = 2; x < baseW - 2; x++) {
                   var idx = rowOff + x * 4;
                   for (var ch = 0; ch < 3; ch++) {
                     var cVal = srcCopy[idx + ch];
-                    var avgN = (
+                    var avg1 = (
                       srcCopy[idx - 4 + ch] +
                       srcCopy[idx + 4 + ch] +
                       srcCopy[idx - rowBytes + ch] +
                       srcCopy[idx + rowBytes + ch]
                     ) * 0.25;
-                    d[idx + ch] = clamp(cVal + (cVal - avgN) * sharpAmt);
+                    var delta = (cVal - avg1) * r1Amt;
+                    if (r2Amt > 0) {
+                      var avg2 = (
+                        srcCopy[idx - 8 + ch] +
+                        srcCopy[idx + 8 + ch] +
+                        srcCopy[idx - row2Bytes + ch] +
+                        srcCopy[idx + row2Bytes + ch]
+                      ) * 0.25;
+                      delta += (cVal - avg2) * r2Amt;
+                    }
+                    // Guard against harsh overshoot halos
+                    if (delta > 65) delta = 65;
+                    if (delta < -65) delta = -65;
+                    d[idx + ch] = clamp(cVal + delta);
                   }
                 }
               }
@@ -2668,7 +2793,15 @@ module.exports = {
           var rot90 = Math.abs(state.rotate90 || 0) % 180;
           var expW = rot90 === 90 ? fh : fw;
           var expH = rot90 === 90 ? fw : fh;
-          statusDims.textContent = 'Resolution: ' + expW + ' × ' + expH + ' px';
+          var targetDimInfo = getTargetExportInfo();
+          statusDims.textContent = 'Source: ' + expW + ' × ' + expH + ' px | Export: ' + targetDimInfo.w + ' × ' + targetDimInfo.h + ' px (' + targetDimInfo.label + ')';
+          if (upscaleDimsPreview) {
+            var mp = ((targetDimInfo.w * targetDimInfo.h) / 1000000).toFixed(1);
+            upscaleDimsPreview.textContent = 'Target Output: ' + targetDimInfo.w + ' × ' + targetDimInfo.h + ' px (' + mp + ' MP • ' + targetDimInfo.label + ')';
+          }
+          if (downloadLabel) {
+            downloadLabel.textContent = state.exportRes === 'original' ? 'Download' : ('Download ' + targetDimInfo.shortLabel);
+          }
           document.getElementById('pe-resize-w').value = expW;
           document.getElementById('pe-resize-h').value = expH;
 
@@ -2677,6 +2810,71 @@ module.exports = {
           statusFilter.textContent = 'Filter: ' + (fltObj ? fltObj.name : 'Original');
 
           if (cropActive) updateCropOverlayUI();
+        }
+
+        function getTargetExportInfo() {
+          var fw = fullSourceCanvas.width || 1200;
+          var fh = fullSourceCanvas.height || 800;
+          var rot90 = Math.abs(state.rotate90 || 0) % 180;
+          var baseW = rot90 === 90 ? fh : fw;
+          var baseH = rot90 === 90 ? fw : fh;
+          var resMap = {
+            original: { maxEdge: 0, label: 'Original Size', shortLabel: 'HD' },
+            hd: { maxEdge: 1920, label: 'HD 1080p', shortLabel: 'HD' },
+            '4k': { maxEdge: 3840, label: '4K UHD', shortLabel: '4K' },
+            '8k': { maxEdge: 7680, label: '8K UHD', shortLabel: '8K' },
+            '16k': { maxEdge: 15360, label: '16K Ultra HD', shortLabel: '16K' }
+          };
+          var cfg = resMap[state.exportRes] || resMap.original;
+          if (!cfg.maxEdge) {
+            return { w: baseW, h: baseH, label: cfg.label, shortLabel: cfg.shortLabel };
+          }
+          var longEdge = Math.max(baseW, baseH);
+          var scale = cfg.maxEdge / Math.max(1, longEdge);
+          var tw = Math.max(1, Math.round(baseW * scale));
+          var th = Math.max(1, Math.round(baseH * scale));
+          // Safe browser canvas area cap (~225MP)
+          var maxArea = 225000000;
+          if (tw * th > maxArea) {
+            var areaScale = Math.sqrt(maxArea / (tw * th));
+            tw = Math.floor(tw * areaScale);
+            th = Math.floor(th * areaScale);
+          }
+          return { w: tw, h: th, label: cfg.label, shortLabel: cfg.shortLabel };
+        }
+
+        function progressiveScaleCanvas(srcCanvas, targetW, targetH) {
+          var cur = srcCanvas;
+          var cw = cur.width;
+          var ch = cur.height;
+          if (cw === targetW && ch === targetH) return cur;
+
+          while (cw < targetW || ch < targetH) {
+            var nextW = Math.min(targetW, Math.round(cw * 2));
+            var nextH = Math.min(targetH, Math.round(ch * 2));
+            if (nextW === cw && nextH === ch) break;
+            var step = document.createElement('canvas');
+            step.width = nextW;
+            step.height = nextH;
+            var sctx = step.getContext('2d');
+            sctx.imageSmoothingEnabled = true;
+            sctx.imageSmoothingQuality = 'high';
+            sctx.drawImage(cur, 0, 0, nextW, nextH);
+            cur = step;
+            cw = nextW;
+            ch = nextH;
+          }
+          if (cw !== targetW || ch !== targetH) {
+            var finalC = document.createElement('canvas');
+            finalC.width = targetW;
+            finalC.height = targetH;
+            var fctx = finalC.getContext('2d');
+            fctx.imageSmoothingEnabled = true;
+            fctx.imageSmoothingQuality = 'high';
+            fctx.drawImage(cur, 0, 0, targetW, targetH);
+            cur = finalC;
+          }
+          return cur;
         }
 
         // Auto Enhance (Histogram Analysis)
@@ -3437,11 +3635,107 @@ module.exports = {
           document.getElementById('pe-val-frameRadius').textContent = state.frameRadius + '%';
           document.getElementById('pe-frame-color').value = state.frameColor;
 
+          if (exportRes) exportRes.value = state.exportRes || 'original';
+          document.querySelectorAll('#pe-upscale-presets .pe-chip-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.res === (state.exportRes || 'original'));
+          });
+          document.getElementById('pe-deblur').value = state.deblur || 0;
+          document.getElementById('pe-val-deblur').textContent = (state.deblur || 0) + '%';
+          document.getElementById('pe-detail').value = state.detail || 0;
+          document.getElementById('pe-val-detail').textContent = (state.detail || 0) + '%';
+          document.getElementById('pe-denoise').value = state.denoise || 0;
+          document.getElementById('pe-val-denoise').textContent = (state.denoise || 0) + '%';
+
           syncTextPropsUI();
           syncStickerPropsUI();
         }
 
-        // Export & Download (Full Resolution)
+        // HD / 4K / 8K / 16K & De-Blur Controls
+        function setExportResolution(resKey) {
+          state.exportRes = resKey;
+          syncUIFromState();
+          if (hasImage) renderPreview();
+        }
+
+        if (exportRes) {
+          exportRes.addEventListener('change', function() {
+            setExportResolution(exportRes.value);
+            pushHistory();
+          });
+        }
+        document.querySelectorAll('#pe-upscale-presets .pe-chip-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            setExportResolution(btn.dataset.res);
+            pushHistory();
+          });
+        });
+
+        document.querySelectorAll('#pe-deblur-presets .pe-chip-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            document.querySelectorAll('#pe-deblur-presets .pe-chip-btn').forEach(function(b) {
+              b.classList.toggle('active', b === btn);
+            });
+            var mode = btn.dataset.deblur;
+            if (mode === 'off') { state.deblur = 0; state.detail = 0; state.denoise = 0; }
+            else if (mode === 'soft') { state.deblur = 35; state.detail = 22; state.denoise = 15; }
+            else if (mode === 'strong') { state.deblur = 70; state.detail = 42; state.denoise = 25; }
+            else if (mode === 'ultra') { state.deblur = 92; state.detail = 60; state.denoise = 30; state.clarity = Math.max(state.clarity, 20); }
+            syncUIFromState();
+            pushHistory();
+            scheduleRender();
+          });
+        });
+
+        [
+          { id: 'pe-deblur', valId: 'pe-val-deblur', key: 'deblur' },
+          { id: 'pe-detail', valId: 'pe-val-detail', key: 'detail' },
+          { id: 'pe-denoise', valId: 'pe-val-denoise', key: 'denoise' }
+        ].forEach(function(item) {
+          var el = document.getElementById(item.id);
+          var valEl = document.getElementById(item.valId);
+          el.addEventListener('input', function() {
+            state[item.key] = parseInt(el.value, 10);
+            valEl.textContent = state[item.key] + '%';
+            scheduleRender();
+          });
+          el.addEventListener('change', pushHistory);
+          valEl.addEventListener('dblclick', function() {
+            state[item.key] = 0;
+            el.value = 0;
+            valEl.textContent = '0%';
+            pushHistory();
+            scheduleRender();
+          });
+        });
+
+        document.getElementById('pe-btn-reset-upscale').addEventListener('click', function() {
+          state.deblur = 0; state.detail = 0; state.denoise = 0; state.exportRes = 'original';
+          document.querySelectorAll('#pe-deblur-presets .pe-chip-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.deblur === 'off');
+          });
+          syncUIFromState();
+          pushHistory();
+          scheduleRender();
+        });
+
+        document.getElementById('pe-btn-make-16k').addEventListener('click', function() {
+          if (!hasImage) { showToast('Upload a photo first!', 'error'); return; }
+          state.exportRes = '16k';
+          state.deblur = 80;
+          state.detail = 50;
+          state.denoise = 25;
+          state.clarity = Math.max(state.clarity, 20);
+          state.sharpness = Math.max(state.sharpness, 20);
+          document.querySelectorAll('#pe-deblur-presets .pe-chip-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.deblur === 'ultra');
+          });
+          syncUIFromState();
+          pushHistory();
+          renderPreview();
+          showToast('16K Ultra HD + Blur Fix enabled! Click Download for 16K export 🚀', 'success');
+        });
+
+        // Export & Download (Full Quality + HD/4K/8K/16K Progressive Upscale)
         exportFormat.addEventListener('change', function() {
           var isLossy = exportFormat.value !== 'image/png';
           qualityWrap.style.display = isLossy ? 'flex' : 'none';
@@ -3450,19 +3744,111 @@ module.exports = {
           qualityLabel.textContent = exportQuality.value + '%';
         });
 
-        btnDownload.addEventListener('click', function() {
+        function performFullQualityDownload() {
           if (!hasImage) return;
-          var exportCanvas = document.createElement('canvas');
-          renderToCanvas(fullSourceCanvas, exportCanvas, state, true);
+          var info = getTargetExportInfo();
           var fmt = exportFormat.value;
           var ext = fmt === 'image/jpeg' ? 'jpg' : (fmt === 'image/webp' ? 'webp' : 'png');
           var q = parseInt(exportQuality.value, 10) / 100;
-          var link = document.createElement('a');
-          link.download = 'smarthub-edited-photo.' + ext;
-          link.href = fmt === 'image/png' ? exportCanvas.toDataURL('image/png') : exportCanvas.toDataURL(fmt, q);
-          link.click();
-          showToast('HD Edited Photo downloaded! 🎉', 'success');
-        });
+
+          btnDownload.disabled = true;
+          if (btnUpscaleDownload) btnUpscaleDownload.disabled = true;
+          if (downloadLabel) downloadLabel.textContent = 'Processing ' + info.shortLabel + '...';
+          showToast('Rendering ' + info.label + ' (' + info.w + '×' + info.h + ') full quality...', 'info');
+
+          setTimeout(function() {
+            try {
+              var workSrc = fullSourceCanvas;
+              // Step 1: Upscale source up to 4K (3840px) before pixel effects so De-Blur, Text & Stickers are ultra crisp
+              var interCap = 3840;
+              var rot90 = Math.abs(state.rotate90 || 0) % 180;
+              var srcW = rot90 === 90 ? fullSourceCanvas.height : fullSourceCanvas.width;
+              var srcH = rot90 === 90 ? fullSourceCanvas.width : fullSourceCanvas.height;
+              var targetLong = Math.max(info.w, info.h);
+              var curLong = Math.max(srcW, srcH);
+
+              if (state.exportRes !== 'original' && curLong < Math.min(targetLong, interCap)) {
+                var midScale = Math.min(targetLong, interCap) / Math.max(1, curLong);
+                var mw = Math.max(1, Math.round(fullSourceCanvas.width * midScale));
+                var mh = Math.max(1, Math.round(fullSourceCanvas.height * midScale));
+                workSrc = progressiveScaleCanvas(fullSourceCanvas, mw, mh);
+              } else if (curLong > 4096 && state.exportRes !== 'original' && targetLong <= 4096) {
+                var downScale = targetLong / curLong;
+                workSrc = progressiveScaleCanvas(fullSourceCanvas, Math.round(fullSourceCanvas.width * downScale), Math.round(fullSourceCanvas.height * downScale));
+              }
+
+              // Step 2: Render all edits, filters, de-blur, frames, stickers, and text onto stageCanvas
+              var stageCanvas = document.createElement('canvas');
+              renderToCanvas(workSrc, stageCanvas, state, true);
+
+              // Step 3: Final progressive upscale to exact HD / 4K / 8K / 16K target
+              var finalCanvas = stageCanvas;
+              if (state.exportRes !== 'original') {
+                var padRatioW = stageCanvas.width / Math.max(1, (rot90 === 90 ? workSrc.height : workSrc.width));
+                var padRatioH = stageCanvas.height / Math.max(1, (rot90 === 90 ? workSrc.width : workSrc.height));
+                var outTargetW = Math.round(info.w * padRatioW);
+                var outTargetH = Math.round(info.h * padRatioH);
+                var safeArea = 225000000;
+                if (outTargetW * outTargetH > safeArea) {
+                  var aScale = Math.sqrt(safeArea / (outTargetW * outTargetH));
+                  outTargetW = Math.floor(outTargetW * aScale);
+                  outTargetH = Math.floor(outTargetH * aScale);
+                }
+                finalCanvas = progressiveScaleCanvas(stageCanvas, outTargetW, outTargetH);
+              }
+
+              function finishBlobDownload(blob, actualW, actualH) {
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.download = 'smarthub-' + (state.exportRes || 'hd') + '-photo.' + ext;
+                link.href = url;
+                link.click();
+                setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
+                btnDownload.disabled = false;
+                if (btnUpscaleDownload) btnUpscaleDownload.disabled = false;
+                if (downloadLabel) downloadLabel.textContent = state.exportRes === 'original' ? 'Download' : ('Download ' + info.shortLabel);
+                showToast('Downloaded ' + actualW + ' × ' + actualH + ' px (' + info.label + ' Full Quality)! 🎉', 'success');
+              }
+
+              function exportCanvasToBlob(canvasEl) {
+                if (canvasEl.toBlob) {
+                  canvasEl.toBlob(function(blob) {
+                    if (blob && blob.size > 0) {
+                      finishBlobDownload(blob, canvasEl.width, canvasEl.height);
+                    } else if (Math.max(canvasEl.width, canvasEl.height) > 7680) {
+                      // Device memory fallback: step down safely to 8K/4K
+                      var fbScale = 7680 / Math.max(canvasEl.width, canvasEl.height);
+                      var fbCanvas = progressiveScaleCanvas(stageCanvas, Math.round(canvasEl.width * fbScale), Math.round(canvasEl.height * fbScale));
+                      exportCanvasToBlob(fbCanvas);
+                    } else {
+                      btnDownload.disabled = false;
+                      if (btnUpscaleDownload) btnUpscaleDownload.disabled = false;
+                      if (downloadLabel) downloadLabel.textContent = 'Download';
+                      showToast('Device memory limit reached for this size. Try 4K or 8K.', 'error');
+                    }
+                  }, fmt, fmt === 'image/png' ? undefined : q);
+                } else {
+                  var link = document.createElement('a');
+                  link.download = 'smarthub-' + (state.exportRes || 'hd') + '-photo.' + ext;
+                  link.href = fmt === 'image/png' ? canvasEl.toDataURL('image/png') : canvasEl.toDataURL(fmt, q);
+                  link.click();
+                  btnDownload.disabled = false;
+                  if (btnUpscaleDownload) btnUpscaleDownload.disabled = false;
+                }
+              }
+
+              exportCanvasToBlob(finalCanvas);
+            } catch (err) {
+              btnDownload.disabled = false;
+              if (btnUpscaleDownload) btnUpscaleDownload.disabled = false;
+              if (downloadLabel) downloadLabel.textContent = 'Download';
+              showToast('Export error: ' + err.message, 'error');
+            }
+          }, 40);
+        }
+
+        btnDownload.addEventListener('click', performFullQualityDownload);
+        if (btnUpscaleDownload) btnUpscaleDownload.addEventListener('click', performFullQualityDownload);
       })();
     `
   }
