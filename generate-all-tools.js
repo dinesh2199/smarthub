@@ -304,6 +304,20 @@ function getCategoryFAQs(tool) {
       { q: `Does ${tool.name} support one-click copy?`, a: `Yes! Click the 'Copy Result' button to instantly copy your output directly to your device clipboard.` },
       { q: `Does this tool work on mobile devices?`, a: `Yes, the layout adjusts automatically to mobile screens with touch-friendly action buttons.` }
     ];
+  } else if (cat === 'developer') {
+    return [
+      { q: `Is ${tool.name} safe for production API keys, JSON, and code?`, a: `Yes! ${tool.name} executes 100% locally inside your browser sandbox. No code, tokens, or payloads are ever uploaded or logged on any external server.` },
+      { q: `How fast does SmartHub's ${tool.name} run?`, a: `Results compute instantaneously in milliseconds on client-side JavaScript and WebCrypto APIs with zero network round-trips.` },
+      { q: `Can I copy formatted output or use ${tool.name} on mobile?`, a: `Yes! Click Copy Output to copy clean output straight to your clipboard on desktop, Android, or iOS browsers.` },
+      { q: `Is ${tool.name} completely free with no login?`, a: `Yes, 100% free forever with unlimited usage and no account signup required.` }
+    ];
+  } else if (cat === 'converters') {
+    return [
+      { q: `How accurate is SmartHub's ${tool.name}?`, a: `${tool.name} uses exact NIST/SI international conversion constants and high-precision arithmetic (up to 8 decimal places) plus instant bidirectional calculation.` },
+      { q: `Can I swap conversion direction inside ${tool.name}?`, a: `Yes! Click Swap Direction or type directly into either input box to convert both ways instantly.` },
+      { q: `Does ${tool.name} work offline on smartphones?`, a: `Yes! Once loaded, ${tool.name} runs purely in your browser with instant zero-latency formulas on iPhone, Android, and desktop.` },
+      { q: `Is ${tool.name} free to use unlimited times?`, a: `Yes, 100% free with zero ads-wall limits, no registration, and full quick-reference conversion tables.` }
+    ];
   } else if (cat === 'social') {
     return [
       { q: `Is ${tool.name} free and watermark-free?`, a: `Yes, 100% free with zero watermarks, zero login required, and unlimited HD PNG downloads.` },
@@ -520,6 +534,20 @@ function getToolSpecificSteps(tool) {
       { title: "Choose Formatting Options", desc: "Select indentation spacing, minify options, or encoding formats." },
       { title: "Validate & Copy Output", desc: "View syntax-checked output and copy directly to your clipboard or download files." }
     ];
+  } else if (cat === 'developer') {
+    return [
+      { q: `Is ${tool.name} safe for production API keys, JSON, and code?`, a: `Yes! ${tool.name} executes 100% locally inside your browser sandbox. No code, tokens, or payloads are ever uploaded or logged on any external server.` },
+      { q: `How fast does SmartHub's ${tool.name} run?`, a: `Results compute instantaneously in milliseconds on client-side JavaScript and WebCrypto APIs with zero network round-trips.` },
+      { q: `Can I copy formatted output or use ${tool.name} on mobile?`, a: `Yes! Click Copy Output to copy clean output straight to your clipboard on desktop, Android, or iOS browsers.` },
+      { q: `Is ${tool.name} completely free with no login?`, a: `Yes, 100% free forever with unlimited usage and no account signup required.` }
+    ];
+  } else if (cat === 'converters') {
+    return [
+      { q: `How accurate is SmartHub's ${tool.name}?`, a: `${tool.name} uses exact NIST/SI international conversion constants and high-precision arithmetic (up to 8 decimal places) plus instant bidirectional calculation.` },
+      { q: `Can I swap conversion direction inside ${tool.name}?`, a: `Yes! Click Swap Direction or type directly into either input box to convert both ways instantly.` },
+      { q: `Does ${tool.name} work offline on smartphones?`, a: `Yes! Once loaded, ${tool.name} runs purely in your browser with instant zero-latency formulas on iPhone, Android, and desktop.` },
+      { q: `Is ${tool.name} free to use unlimited times?`, a: `Yes, 100% free with zero ads-wall limits, no registration, and full quick-reference conversion tables.` }
+    ];
   } else if (cat === 'social') {
     return [
       { title: "Customize Text, Photos & Theme", desc: `Enter names, handles, captions, messages, or upload images inside ${tool.name}.` },
@@ -586,6 +614,20 @@ function getToolAboutText(tool) {
   } else if (cat === 'developer') {
     intro = `SmartHub's <strong>${tool.name}</strong> is a dedicated developer utility designed to streamline coding, debugging, and data formatting workflows.`;
     details = `All validation, formatting, and encoding execute client-side in milliseconds. Protect your proprietary code, API tokens, and private data structures from external logging or transmission.`;
+  } else if (cat === 'developer') {
+    return [
+      { q: `Is ${tool.name} safe for production API keys, JSON, and code?`, a: `Yes! ${tool.name} executes 100% locally inside your browser sandbox. No code, tokens, or payloads are ever uploaded or logged on any external server.` },
+      { q: `How fast does SmartHub's ${tool.name} run?`, a: `Results compute instantaneously in milliseconds on client-side JavaScript and WebCrypto APIs with zero network round-trips.` },
+      { q: `Can I copy formatted output or use ${tool.name} on mobile?`, a: `Yes! Click Copy Output to copy clean output straight to your clipboard on desktop, Android, or iOS browsers.` },
+      { q: `Is ${tool.name} completely free with no login?`, a: `Yes, 100% free forever with unlimited usage and no account signup required.` }
+    ];
+  } else if (cat === 'converters') {
+    return [
+      { q: `How accurate is SmartHub's ${tool.name}?`, a: `${tool.name} uses exact NIST/SI international conversion constants and high-precision arithmetic (up to 8 decimal places) plus instant bidirectional calculation.` },
+      { q: `Can I swap conversion direction inside ${tool.name}?`, a: `Yes! Click Swap Direction or type directly into either input box to convert both ways instantly.` },
+      { q: `Does ${tool.name} work offline on smartphones?`, a: `Yes! Once loaded, ${tool.name} runs purely in your browser with instant zero-latency formulas on iPhone, Android, and desktop.` },
+      { q: `Is ${tool.name} free to use unlimited times?`, a: `Yes, 100% free with zero ads-wall limits, no registration, and full quick-reference conversion tables.` }
+    ];
   } else if (cat === 'social') {
     intro = `SmartHub's <strong>${tool.name}</strong> is a free, instant, browser-based creative studio for social creators, meme makers, editors, and storytellers.`;
     details = `${tool.desc} All rendering happens locally on HTML5 Canvas right inside your browser with zero login, zero watermarks, and full privacy.`;
@@ -607,15 +649,23 @@ function getToolSEOContent(tool) {
   const aboutHtml = getToolAboutText(tool);
   const isAI = tool.category === 'ai';
 
+  const tagChips = Array.from(new Set([
+    tool.name,
+    `Free ${tool.name}`,
+    `${tool.name} Online`,
+    tool.categoryName,
+    ...(tool.keywords || []).slice(0, 4)
+  ])).slice(0, 6);
+
   return `
   <!-- SEO Educational Content & FAQs -->
   <div class="tool-seo-content">
     <div class="seo-card">
-      <h2>About ${tool.name}</h2>
+      <h2>${tool.name} – Free Online Tool</h2>
       ${aboutHtml}
       
       <!-- Key Features & Highlights -->
-      <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Key Features &amp; Benefits</h3>
+      <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 0.75rem;">Why Use SmartHub ${tool.name}?</h3>
       <div class="seo-features-grid">
         <div class="seo-feature-box">
           <div class="seo-feature-icon">⚡</div>
@@ -654,7 +704,7 @@ function getToolSEOContent(tool) {
     </div>
 
     <div class="seo-card">
-      <h2>Frequently Asked Questions</h2>
+      <h2>Frequently Asked Questions (${tool.name})</h2>
       <div class="faq-accordion">
         ${faqs.map(f => `
           <details class="faq-item">
@@ -662,6 +712,10 @@ function getToolSEOContent(tool) {
             <div class="faq-answer">${f.a}</div>
           </details>
         `).join('')}
+      </div>
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border-color);display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-right:0.25rem;">Related Searches:</span>
+        ${tagChips.map(tg => `<a href="tools.html?q=${encodeURIComponent(tg)}" style="font-size:0.76rem;padding:0.25rem 0.65rem;border-radius:9999px;background:var(--bg-surface-alt);border:1px solid var(--border-color);color:var(--text-muted);text-decoration:none;">${esc(tg)}</a>`).join('')}
       </div>
     </div>
   </div>`;
@@ -672,6 +726,7 @@ module.exports = {
   SMARTHUB_CATEGORIES,
   SMARTHUB_TOOLS,
   getCategoryFAQs,
+  getToolSpecificSteps,
   getHeader,
   getFooter,
   getAdSlot,

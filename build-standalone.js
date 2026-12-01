@@ -37,7 +37,8 @@ const {
   SMARTHUB_TOOLS,
   getAdSlot,
   getToolSEOContent,
-  getCategoryFAQs
+  getCategoryFAQs,
+  getToolSpecificSteps
 } = require('./generate-all-tools.js');
 
 const toolDefs = {
@@ -241,19 +242,29 @@ function buildStandaloneIndex() {
   <meta name="apple-mobile-web-app-title" content="SmartHub">
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
-  <!-- Schema.org WebSite Structured Data -->
+  <!-- Schema.org WebSite & Featured Tools Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "SmartHub",
-    "url": "https://smarthub.rk-solutions.co.in/",
-    "description": "All-in-one free, fast, and private browser-based tools directory.",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://smarthub.rk-solutions.co.in/tools.html?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "SmartHub",
+        "url": "https://smarthub.rk-solutions.co.in/",
+        "description": "All-in-one suite of ${SMARTHUB_TOOLS.length}+ free, fast, and private browser-based online tools across ${SMARTHUB_CATEGORIES.length} categories.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://smarthub.rk-solutions.co.in/tools.html?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "CollectionPage",
+        "name": "SmartHub – ${SMARTHUB_TOOLS.length}+ Free Online Tools",
+        "url": "https://smarthub.rk-solutions.co.in/index.html",
+        "numberOfItems": ${SMARTHUB_TOOLS.length}
+      }
+    ]
   }
   </script>
   
@@ -621,15 +632,43 @@ function buildStandaloneIndex() {
 
 // 2. Build Standalone Tools in Root Directory (e.g. image-compressor.html, etc.)
 function buildStandaloneToolsInRoot() {
+  const toolsByCat = {};
+  SMARTHUB_TOOLS.forEach(t => {
+    if (!toolsByCat[t.category]) toolsByCat[t.category] = [];
+    toolsByCat[t.category].push(t);
+  });
+
   SMARTHUB_TOOLS.forEach(tool => {
     const def = toolDefs[tool.id];
     if (!def) return;
 
+    const cleanName = tool.name.replace(/"/g, '&quot;');
+    const cleanDesc = (tool.desc || '').replace(/"/g, '&quot;');
     const pageTitle = tool.seoTitle || `${tool.name} – Free Online Tool | SmartHub`;
-    const metaDesc = `${tool.desc} 100% free, private browser-based tool on SmartHub with zero file upload limits or registration.`;
-    const metaKeywords = (tool.keywords && tool.keywords.length) ? tool.keywords.join(', ') : `${tool.name}, ${tool.categoryName}, SmartHub`;
+    const metaDesc = `${cleanDesc} Use ${cleanName} online 100% free on SmartHub — instant browser results, no signup, no watermarks, works on mobile & desktop.`;
+    const kwSet = new Set([
+      ...(tool.keywords || []),
+      tool.name,
+      `free ${tool.name.toLowerCase()}`,
+      `${tool.name.toLowerCase()} online`,
+      `best ${tool.name.toLowerCase()}`,
+      tool.categoryName,
+      'SmartHub'
+    ]);
+    const metaKeywords = Array.from(kwSet).join(', ').replace(/"/g, '');
     const canonicalUrl = `https://smarthub.rk-solutions.co.in/${tool.id}.html`;
     const faqs = getCategoryFAQs ? getCategoryFAQs(tool) : [];
+    const steps = getToolSpecificSteps ? getToolSpecificSteps(tool) : [];
+
+    const catList = toolsByCat[tool.category] || [];
+    const curIdx = catList.findIndex(x => x.id === tool.id);
+    const relatedList = [];
+    if (catList.length > 1) {
+      const targetCount = Math.min(6, catList.length - 1);
+      for (let k = 1; k <= targetCount; k++) {
+        relatedList.push(catList[(curIdx + k) % catList.length]);
+      }
+    }
 
     const schemaData = {
       "@context": "https://schema.org",
@@ -642,6 +681,8 @@ function buildStandaloneToolsInRoot() {
           "description": tool.desc,
           "keywords": metaKeywords,
           "applicationCategory": tool.category === 'image' ? "MultimediaApplication" : "UtilitiesApplication",
+          "softwareVersion": "2.0",
+          "isAccessibleForFree": true,
           "operatingSystem": "All",
           "browserRequirements": "Requires modern browser with JavaScript enabled",
           "author": {
@@ -689,6 +730,18 @@ function buildStandaloneToolsInRoot() {
               "text": f.a
             }
           }))
+        },
+        {
+          "@type": "HowTo",
+          "@id": `${canonicalUrl}#howto`,
+          "name": `How to use ${tool.name} Online`,
+          "description": tool.desc,
+          "step": steps.map((s, idx) => ({
+            "@type": "HowToStep",
+            "position": idx + 1,
+            "name": s.title,
+            "text": s.desc
+          }))
         }
       ]
     };
@@ -701,19 +754,23 @@ function buildStandaloneToolsInRoot() {
   <title>${pageTitle}</title>
   <meta name="description" content="${metaDesc}">
   <meta name="keywords" content="${metaKeywords}">
+  <meta name="author" content="SmartHub">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${canonicalUrl}">
   
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content="${pageTitle}">
   <meta property="og:description" content="${metaDesc}">
   <meta property="og:url" content="${canonicalUrl}">
   <meta property="og:site_name" content="SmartHub">
   <meta property="og:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
+  <meta property="og:image:alt" content="${cleanName} on SmartHub">
   
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="${canonicalUrl}">
   <meta name="twitter:title" content="${pageTitle}">
   <meta name="twitter:description" content="${metaDesc}">
   <meta name="twitter:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
@@ -810,10 +867,7 @@ ${JSON.stringify(schemaData, null, 2)}
             </div>
           </div>
           <div class="tools-grid">
-            ${SMARTHUB_TOOLS
-              .filter(t => t.category === tool.category && t.id !== tool.id)
-              .slice(0, 3)
-              .map(t => `
+            ${relatedList.map(t => `
                 <a href="${t.id}.html" class="tool-card">
                   <div class="tool-card-header">
                     <div class="tool-icon-wrapper">${t.icon}</div>
@@ -896,14 +950,14 @@ function buildStandaloneToolsDirectory() {
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/tools.html">
   
   <meta property="og:type" content="website">
-  <meta property="og:title" content="All Online Tools Directory | SmartHub">
-  <meta property="og:description" content="Explore 53+ online tools in one smart place. Client-side processing, 100% free forever, no login.">
+  <meta property="og:title" content="All ${SMARTHUB_TOOLS.length}+ Online Tools Directory | SmartHub">
+  <meta property="og:description" content="Explore ${SMARTHUB_TOOLS.length}+ online tools in one smart place. Client-side processing, 100% free forever, no login.">
   <meta property="og:url" content="https://smarthub.rk-solutions.co.in/tools.html">
   <meta property="og:site_name" content="SmartHub">
   
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="All 53+ Online Tools Directory | SmartHub">
-  <meta name="twitter:description" content="Filter and browse 53+ free browser utilities for AI writing, images, PDFs, math, farmer tools, code and converters.">
+  <meta name="twitter:title" content="All ${SMARTHUB_TOOLS.length}+ Online Tools Directory | SmartHub">
+  <meta name="twitter:description" content="Filter and browse ${SMARTHUB_TOOLS.length}+ free browser utilities for photo editing, AI writing, images, PDFs, math, farmer tools, code and converters.">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
   <link rel="manifest" href="manifest.json">
@@ -920,7 +974,8 @@ function buildStandaloneToolsDirectory() {
     "@type": "CollectionPage",
     "name": "SmartHub Online Tools Directory",
     "url": "https://smarthub.rk-solutions.co.in/tools.html",
-    "description": "Full directory of 53+ free, private, browser-based online tools across 10 categories."
+    "description": "Full directory of ${SMARTHUB_TOOLS.length}+ free, private, browser-based online tools across ${SMARTHUB_CATEGORIES.length} categories.",
+    "numberOfItems": ${SMARTHUB_TOOLS.length}
   }
   </script>
   

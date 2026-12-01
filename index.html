@@ -29,19 +29,29 @@
   <meta name="apple-mobile-web-app-title" content="SmartHub">
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
-  <!-- Schema.org WebSite Structured Data -->
+  <!-- Schema.org WebSite & Featured Tools Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "SmartHub",
-    "url": "https://smarthub.rk-solutions.co.in/",
-    "description": "All-in-one free, fast, and private browser-based tools directory.",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://smarthub.rk-solutions.co.in/tools.html?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "SmartHub",
+        "url": "https://smarthub.rk-solutions.co.in/",
+        "description": "All-in-one suite of 2059+ free, fast, and private browser-based online tools across 11 categories.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://smarthub.rk-solutions.co.in/tools.html?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "CollectionPage",
+        "name": "SmartHub – 2059+ Free Online Tools",
+        "url": "https://smarthub.rk-solutions.co.in/index.html",
+        "numberOfItems": 2059
+      }
+    ]
   }
   </script>
   
