@@ -9,7 +9,9 @@ console.log('====================================================\n');
 
 const toolDefs = {
   ...require('./tools-definitions-image.js'),
+  ...require('./tools-definitions-image-pro.js'),
   ...require('./tools-definitions-pdf.js'),
+  ...require('./tools-definitions-pdf-pro.js'),
   ...require('./tools-definitions-calc.js'),
   ...require('./tools-definitions-qr.js'),
   ...require('./tools-definitions-text.js'),
@@ -17,7 +19,11 @@ const toolDefs = {
   ...require('./tools-definitions-conv.js'),
   ...require('./tools-definitions-other.js'),
   ...require('./tools-definitions-ai.js'),
-  ...require('./tools-definitions-farmer.js')
+  ...require('./tools-definitions-farmer.js'),
+  ...require('./tools-definitions-social-posts.js'),
+  ...require('./tools-definitions-social-chats.js'),
+  ...require('./tools-definitions-social-wrapped.js'),
+  ...require('./tools-definitions-social-creative.js')
 };
 
 let results = {

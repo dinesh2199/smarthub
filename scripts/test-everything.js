@@ -156,10 +156,17 @@ console.log('Checking JS Source files...');
   'tools-definitions-conv.js',
   'tools-definitions-dev.js',
   'tools-definitions-image.js',
+  'tools-definitions-image-pro.js',
   'tools-definitions-other.js',
   'tools-definitions-pdf.js',
+  'tools-definitions-pdf-pro.js',
   'tools-definitions-qr.js',
-  'tools-definitions-text.js'
+  'tools-definitions-social-chats.js',
+  'tools-definitions-social-creative.js',
+  'tools-definitions-social-posts.js',
+  'tools-definitions-social-wrapped.js',
+  'tools-definitions-text.js',
+  'tools-shared-helpers.js'
 ].forEach(jsPath => {
   if (!fs.existsSync(jsPath)) {
     issues.push({ file: jsPath, type: 'JS', msg: 'JS file missing: ' + jsPath });

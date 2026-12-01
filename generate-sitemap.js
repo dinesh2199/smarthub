@@ -2,7 +2,7 @@ const fs = require('fs');
 const { SMARTHUB_TOOLS } = require('./assets/js/tools-data.js');
 
 const baseUrl = 'https://smarthub.rk-solutions.co.in';
-const today = '2026-11-28';
+const today = '2026-12-01';
 
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
@@ -30,8 +30,8 @@ SMARTHUB_TOOLS.forEach(t => {
   xml += '  <url>\n';
   xml += '    <loc>' + baseUrl + '/' + t.id + '.html</loc>\n';
   xml += '    <lastmod>' + today + '</lastmod>\n';
-  xml += '    <changefreq>weekly</changefreq>\n';
-  xml += '    <priority>0.8</priority>\n';
+  xml += '    <changefreq>' + (t.id === 'photo-editor' ? 'daily' : 'weekly') + '</changefreq>\n';
+  xml += '    <priority>' + (t.id === 'photo-editor' ? '0.95' : '0.8') + '</priority>\n';
   xml += '  </url>\n';
 });
 

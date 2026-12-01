@@ -29,7 +29,9 @@ const {
 
 const toolDefs = {
   ...require('./tools-definitions-image.js'),
+  ...require('./tools-definitions-image-pro.js'),
   ...require('./tools-definitions-pdf.js'),
+  ...require('./tools-definitions-pdf-pro.js'),
   ...require('./tools-definitions-calc.js'),
   ...require('./tools-definitions-qr.js'),
   ...require('./tools-definitions-text.js'),
@@ -37,7 +39,11 @@ const toolDefs = {
   ...require('./tools-definitions-conv.js'),
   ...require('./tools-definitions-other.js'),
   ...require('./tools-definitions-ai.js'),
-  ...require('./tools-definitions-farmer.js')
+  ...require('./tools-definitions-farmer.js'),
+  ...require('./tools-definitions-social-posts.js'),
+  ...require('./tools-definitions-social-chats.js'),
+  ...require('./tools-definitions-social-wrapped.js'),
+  ...require('./tools-definitions-social-creative.js')
 };
 
 // Standalone Header
@@ -121,6 +127,7 @@ function getStandaloneFooter() {
             <li><a href="tools.html?category=ai">AI Tools</a></li>
             <li><a href="tools.html?category=image">Image Tools</a></li>
             <li><a href="tools.html?category=pdf">PDF Tools</a></li>
+            <li><a href="tools.html?category=social">Social Media Tools</a></li>
             <li><a href="tools.html?category=calculators">Calculators</a></li>
             <li><a href="tools.html?category=qr">QR Code Tools</a></li>
             <li><a href="tools.html?category=text">Text Tools</a></li>
@@ -191,19 +198,23 @@ function buildStandaloneIndex() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>SmartHub – All-in-One Online Tools Website | Free, Fast &amp; Easy</title>
-  <meta name="description" content="SmartHub is your all-in-one suite of 53+ free, fast, and secure online tools for images, PDFs, calculations, QR codes, farmer calculators, text, and development. 100% browser-based &amp; private.">
+  <title>SmartHub – Free Online Photo Editor &amp; ${SMARTHUB_TOOLS.length}+ All-in-One Online Tools</title>
+  <meta name="description" content="SmartHub is your all-in-one suite of ${SMARTHUB_TOOLS.length}+ free, fast, and secure online tools including Canva-style Online Photo Editor (Filters, Brightness, Blur Fixer, HD/4K/8K/16K), Social Media Tools, PDF tools, AI writers, calculators, farmer tools, and QR generators. 100% browser-based &amp; private.">
+  <meta name="keywords" content="SmartHub, online photo editor, free photo editing, photo filter, blur photo to 4k 16k hd, pdf tools, tractor calculator, bigha calculator, free online tools">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/">
   
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SmartHub – Everything You Need, All in One Smart Place">
-  <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Compress images, merge PDFs, calculate EMI, tractor jutai, bigha land, generate QR codes, format JSON and more.">
+  <meta property="og:title" content="SmartHub – Free Online Photo Editor &amp; 54+ Online Tools">
+  <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Edit photos online with filters, brightness &amp; 4K/16K HD converter, merge PDFs, calculate EMI, tractor jutai, bigha land, generate QR codes and more.">
   <meta property="og:url" content="https://smarthub.rk-solutions.co.in/">
   <meta property="og:site_name" content="SmartHub">
+  <meta property="og:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
   
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SmartHub – All-in-One Free Online Tools">
-  <meta name="twitter:description" content="53+ free, fast, and secure client-side browser tools for images, PDFs, math, farmer calculators, code and converters.">
+  <meta name="twitter:title" content="SmartHub – Free Online Photo Editor &amp; 54+ Online Tools">
+  <meta name="twitter:description" content="54+ free, fast, and secure client-side browser tools for photo editing, PDFs, math, farmer calculators, code and converters.">
+  <meta name="twitter:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
   <link rel="manifest" href="manifest.json">
@@ -607,8 +618,9 @@ function buildStandaloneToolsInRoot() {
     const def = toolDefs[tool.id];
     if (!def) return;
 
-    const pageTitle = `${tool.name} – Free Online Tool | SmartHub`;
+    const pageTitle = tool.seoTitle || `${tool.name} – Free Online Tool | SmartHub`;
     const metaDesc = `${tool.desc} 100% free, private browser-based tool on SmartHub with zero file upload limits or registration.`;
+    const metaKeywords = (tool.keywords && tool.keywords.length) ? tool.keywords.join(', ') : `${tool.name}, ${tool.categoryName}, SmartHub`;
     const canonicalUrl = `https://smarthub.rk-solutions.co.in/${tool.id}.html`;
     const faqs = getCategoryFAQs ? getCategoryFAQs(tool) : [];
 
@@ -619,11 +631,16 @@ function buildStandaloneToolsInRoot() {
           "@type": "WebApplication",
           "@id": `${canonicalUrl}#webapp`,
           "url": canonicalUrl,
-          "name": `${tool.name} – Free Online Tool`,
+          "name": tool.seoTitle || `${tool.name} – Free Online Tool`,
           "description": tool.desc,
-          "applicationCategory": "UtilitiesApplication",
+          "keywords": metaKeywords,
+          "applicationCategory": tool.category === 'image' ? "MultimediaApplication" : "UtilitiesApplication",
           "operatingSystem": "All",
           "browserRequirements": "Requires modern browser with JavaScript enabled",
+          "author": {
+            "@type": "Person",
+            "name": "Dinesh Rana"
+          },
           "offers": {
             "@type": "Offer",
             "price": "0",
@@ -676,6 +693,8 @@ function buildStandaloneToolsInRoot() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>${pageTitle}</title>
   <meta name="description" content="${metaDesc}">
+  <meta name="keywords" content="${metaKeywords}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${canonicalUrl}">
   
   <!-- Open Graph / Social Sharing -->
@@ -684,11 +703,13 @@ function buildStandaloneToolsInRoot() {
   <meta property="og:description" content="${metaDesc}">
   <meta property="og:url" content="${canonicalUrl}">
   <meta property="og:site_name" content="SmartHub">
+  <meta property="og:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
   
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${pageTitle}">
   <meta name="twitter:description" content="${metaDesc}">
+  <meta name="twitter:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
   <link rel="manifest" href="manifest.json">
@@ -869,8 +890,9 @@ function buildStandaloneToolsDirectory() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>All Online Tools – Directory &amp; Categories | SmartHub</title>
-  <meta name="description" content="Browse all 53+ free, fast, and secure online tools on SmartHub. Filter by AI tools, farmer tools, image tools, PDF utilities, calculators, QR tools, text tools, converters and more.">
+  <title>All Online Tools – Free Photo Editor &amp; ${SMARTHUB_TOOLS.length}+ Tools Directory | SmartHub</title>
+  <meta name="description" content="Browse all ${SMARTHUB_TOOLS.length}+ free, fast, and secure online tools on SmartHub including Online Photo Editor (Filters, Brightness, 4K/8K/16K), Social Media tools, AI tools, farmer tools, image tools, PDF utilities, calculators, QR tools, text tools, and converters.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/tools.html">
   
   <meta property="og:type" content="website">

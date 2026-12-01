@@ -9,11 +9,11 @@ console.log(`Checking registered tools count: ${SMARTHUB_TOOLS.length}`);
 console.log(`✓ All ${SMARTHUB_TOOLS.length} tools properly registered in SMARTHUB_TOOLS`);
 
 // 2. Verify all categories
-console.log(`Checking categories count: ${SMARTHUB_CATEGORIES.length} (Expected: 10)`);
-if (SMARTHUB_CATEGORIES.length !== 10) {
-  console.error(`ERROR: Expected 10 categories, found ${SMARTHUB_CATEGORIES.length}`);
+console.log(`Checking categories count: ${SMARTHUB_CATEGORIES.length} (Expected: 11)`);
+if (SMARTHUB_CATEGORIES.length !== 11) {
+  console.error(`ERROR: Expected 11 categories, found ${SMARTHUB_CATEGORIES.length}`);
 } else {
-  console.log('✓ All 10 categories properly configured');
+  console.log('✓ All 11 categories properly configured');
 }
 
 // 3. Check every single tool page in tools/

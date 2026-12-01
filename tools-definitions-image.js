@@ -2769,7 +2769,20 @@ module.exports = {
 
         function renderPreview() {
           if (!hasImage) return;
-          renderToCanvas(previewSourceCanvas, mainCanvas, state, false);
+          var activePreviewSrc = previewSourceCanvas;
+          if (state.exportRes && state.exportRes !== 'original') {
+            var pMax = Math.max(previewSourceCanvas.width, previewSourceCanvas.height);
+            var targetPreviewEdge = (state.exportRes === '16k' || state.exportRes === '8k') ? 1440 : 1200;
+            if (pMax < targetPreviewEdge) {
+              var pScale = targetPreviewEdge / Math.max(1, pMax);
+              activePreviewSrc = progressiveScaleCanvas(
+                previewSourceCanvas,
+                Math.round(previewSourceCanvas.width * pScale),
+                Math.round(previewSourceCanvas.height * pScale)
+              );
+            }
+          }
+          renderToCanvas(activePreviewSrc, mainCanvas, state, false);
 
           if (compareMode) {
             var origPreview = document.createElement('canvas');
@@ -2777,7 +2790,7 @@ module.exports = {
             origState.rotate90 = state.rotate90;
             origState.flipH = state.flipH;
             origState.flipV = state.flipV;
-            renderToCanvas(previewSourceCanvas, origPreview, origState, false);
+            renderToCanvas(activePreviewSrc, origPreview, origState, false);
 
             var splitX = Math.round(mainCanvas.width * compareRatio);
             mainCtx.save();
@@ -3653,8 +3666,33 @@ module.exports = {
         // HD / 4K / 8K / 16K & De-Blur Controls
         function setExportResolution(resKey) {
           state.exportRes = resKey;
+          var presetMap = {
+            original: { deblur: 0, detail: 0, denoise: 0, clarity: 0, sharpness: 0, deblurPill: 'off' },
+            hd: { deblur: 32, detail: 22, denoise: 12, clarity: 10, sharpness: 8, deblurPill: 'soft' },
+            '4k': { deblur: 55, detail: 36, denoise: 18, clarity: 16, sharpness: 14, deblurPill: 'strong' },
+            '8k': { deblur: 74, detail: 48, denoise: 22, clarity: 20, sharpness: 16, deblurPill: 'strong' },
+            '16k': { deblur: 90, detail: 60, denoise: 26, clarity: 24, sharpness: 18, deblurPill: 'ultra' }
+          };
+          var p = presetMap[resKey] || presetMap.original;
+          state.deblur = p.deblur;
+          state.detail = p.detail;
+          state.denoise = p.denoise;
+          if (resKey === 'original') {
+            state.clarity = 0;
+            state.sharpness = 0;
+          } else {
+            state.clarity = Math.max(state.clarity, p.clarity);
+            state.sharpness = Math.max(state.sharpness, p.sharpness);
+          }
+          document.querySelectorAll('#pe-deblur-presets .pe-chip-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.deblur === p.deblurPill);
+          });
           syncUIFromState();
-          if (hasImage) renderPreview();
+          if (hasImage) {
+            renderPreview();
+            var info = getTargetExportInfo();
+            showToast(info.label + ' (' + info.w + ' × ' + info.h + ' px)' + (resKey === 'original' ? ' restored' : ' + HD Clarity applied! ✨'), 'success');
+          }
         }
 
         if (exportRes) {

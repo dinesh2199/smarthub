@@ -304,6 +304,13 @@ function getCategoryFAQs(tool) {
       { q: `Does ${tool.name} support one-click copy?`, a: `Yes! Click the 'Copy Result' button to instantly copy your output directly to your device clipboard.` },
       { q: `Does this tool work on mobile devices?`, a: `Yes, the layout adjusts automatically to mobile screens with touch-friendly action buttons.` }
     ];
+  } else if (cat === 'social') {
+    return [
+      { q: `Is ${tool.name} free and watermark-free?`, a: `Yes, 100% free with zero watermarks, zero login required, and unlimited HD PNG downloads.` },
+      { q: `Are my uploaded avatars, photos, or chats saved on your server?`, a: `Never. Everything in ${tool.name} is rendered privately on HTML5 Canvas inside your own browser.` },
+      { q: `Can I customize names, handles, dark mode, and metrics?`, a: `Yes! You can edit display names, usernames, message bubbles, themes, and upload custom images before downloading.` },
+      { q: `Does ${tool.name} work on Android, iPhone, and desktop?`, a: `Yes, the entire workspace and export button work smoothly on both mobile and desktop browsers.` }
+    ];
   } else {
     return [
       { q: `Is ${tool.name} completely free to use?`, a: `Yes, 100%! SmartHub's ${tool.name} is completely free with no registration, no watermarks, and no usage limitations.` },
@@ -513,6 +520,12 @@ function getToolSpecificSteps(tool) {
       { title: "Choose Formatting Options", desc: "Select indentation spacing, minify options, or encoding formats." },
       { title: "Validate & Copy Output", desc: "View syntax-checked output and copy directly to your clipboard or download files." }
     ];
+  } else if (cat === 'social') {
+    return [
+      { title: "Customize Text, Photos & Theme", desc: `Enter names, handles, captions, messages, or upload images inside ${tool.name}.` },
+      { title: "Live Real-Time Canvas Preview", desc: "Inspect your mockup, chart, or poster updating instantaneously on the preview canvas." },
+      { title: "Download High-Resolution PNG", desc: "Click Download to save your clean, watermark-free image directly to your device." }
+    ];
   } else if (cat === 'converters') {
     return [
       { title: "Enter Starting Measurement", desc: `Type the numerical value you want to convert in ${tool.name}.` },
@@ -544,8 +557,8 @@ function getToolAboutText(tool) {
     intro = `SmartHub's <strong>PDF to Word Converter</strong> is a private, client-side document extraction tool that converts static PDF documents into editable Word (.docx) files without uploading documents to remote cloud servers.`;
     details = `Traditional online PDF converters transfer your confidential documents, bank statements, and agreements to unknown third-party servers. SmartHub processes the document locally inside your browser using HTML5 WebAssembly and PDF parsing algorithms, preserving text paragraphs, headings, and formatting while safeguarding your private data.`;
   } else if (tool.id === 'photo-editor') {
-    intro = `SmartHub's <strong>Photo Editor Studio</strong> is a complete Canva-style all-in-one online photo editor built directly into your browser. Instead of switching between separate tools for filters, brightness, cropping, rotating, text, or frames, every professional photo editing capability is unified in one fast studio.`;
-    details = `Apply 21 live-preview filter presets with an intensity slider, fine-tune Brightness, Contrast, Exposure, Highlights, Shadows, Warmth, Vibrance, Saturation, Sharpness, Clarity, Blur, Vignette, and Duotone tints, or use 1-click Auto Enhance. Crop with social media & passport ratios, rotate or straighten, add custom styled text & stickers, draw freehand, add Polaroid or neon frames, compare Before/After with a live slider, and download full-resolution HD photos with 100% privacy.`;
+    intro = `SmartHub's <strong>Photo Editor Studio</strong> is a complete, 100% free <strong>Online Photo Editing</strong> suite designed as a fast, no-login, Canva-style photo editor right in your browser. Instead of opening separate websites for photo filters, brightness adjustment, cropping, rotating, adding text, or upscaling blurry pictures, SmartHub brings every photo editing tool into one unified studio.`;
+    details = `Use 21 live-preview photo filters (Golden, Fresco, Belvedere, Vivid, Drama, Retro, Noir B&amp;W, Sepia, Cinema, and more) with a smooth Filter Intensity slider, 1-click Auto Enhance, and pro Light &amp; Color controls including Brightness, Contrast, Exposure, Highlights, Shadows, Temperature/Warmth, Tint, Vibrance, Saturation, Sharpness, Clarity, Blur, Vignette, and Duotone. You can also fix blurry or low-resolution images using the built-in <strong>De-Blur &amp; HD / 4K / 8K / 16K Upscaler</strong>, crop with Instagram/YouTube/Passport aspect ratios, add stylish text &amp; stickers, draw freehand, add Polaroid or neon frames, compare Before/After with a split slider, and download at <strong>100% Full Quality</strong> in PNG, JPG, or WebP with complete privacy.`;
   } else if (tool.id === 'background-remover') {
     intro = `SmartHub's <strong>Background Remover</strong> provides fast, private foreground isolation for portraits, product photography, and ID photos right inside your web browser.`;
     details = `Using HTML5 Canvas pixel analysis and alpha channel segmentation, this tool isolates the primary subject and removes unwanted backgrounds without sending your private photos across the web. You can preview cutouts against transparent, solid white, or custom studio backgrounds and download high-resolution PNGs ready for e-commerce listings, passports, or social media.`;
@@ -573,6 +586,9 @@ function getToolAboutText(tool) {
   } else if (cat === 'developer') {
     intro = `SmartHub's <strong>${tool.name}</strong> is a dedicated developer utility designed to streamline coding, debugging, and data formatting workflows.`;
     details = `All validation, formatting, and encoding execute client-side in milliseconds. Protect your proprietary code, API tokens, and private data structures from external logging or transmission.`;
+  } else if (cat === 'social') {
+    intro = `SmartHub's <strong>${tool.name}</strong> is a free, instant, browser-based creative studio for social creators, meme makers, editors, and storytellers.`;
+    details = `${tool.desc} All rendering happens locally on HTML5 Canvas right inside your browser with zero login, zero watermarks, and full privacy.`;
   } else if (cat === 'converters') {
     intro = `SmartHub's <strong>${tool.name}</strong> delivers instant, precision unit conversions across international standard and metric measurement systems.`;
     details = `Convert values bidirectionally with high decimal accuracy and clear conversion factor explanations. Designed for engineers, students, and professionals needing dependable, fast unit results.`;
