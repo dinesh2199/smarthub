@@ -25,7 +25,7 @@ function getBaseUrl() {
 }
 
 function getToolUrl(toolId) {
-  return isSubPage() ? `${toolId}.html` : `tools/${toolId}.html`;
+  return `${toolId}.html`;
 }
 
 /* ===================================================================
@@ -1108,7 +1108,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=17').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=18').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

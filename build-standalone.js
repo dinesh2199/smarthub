@@ -6,6 +6,19 @@
 const fs = require('fs');
 const path = require('path');
 
+function writeFileSafe(targetPath, data) {
+  for (let i = 0; i < 6; i++) {
+    try {
+      fs.writeFileSync(targetPath, data, 'utf8');
+      return;
+    } catch (err) {
+      if (i === 5) throw err;
+      const start = Date.now();
+      while (Date.now() - start < 40 * (i + 1)) {}
+    }
+  }
+}
+
 const cssStyle = fs.readFileSync(path.join(__dirname, 'assets', 'css', 'style.css'), 'utf8');
 const cssTools = fs.readFileSync(path.join(__dirname, 'assets', 'css', 'tools.css'), 'utf8');
 const logoSvg = fs.readFileSync(path.join(__dirname, 'assets', 'images', 'logo.svg'), 'utf8');
@@ -43,7 +56,11 @@ const toolDefs = {
   ...require('./tools-definitions-social-posts.js'),
   ...require('./tools-definitions-social-chats.js'),
   ...require('./tools-definitions-social-wrapped.js'),
-  ...require('./tools-definitions-social-creative.js')
+  ...require('./tools-definitions-social-creative.js'),
+  ...require('./tools-pack-converters.js'),
+  ...require('./tools-pack-calculators.js'),
+  ...require('./tools-pack-dev-text.js'),
+  ...require('./tools-pack-creative-qr.js')
 };
 
 // Standalone Header
@@ -205,15 +222,15 @@ function buildStandaloneIndex() {
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/">
   
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SmartHub – Free Online Photo Editor &amp; 54+ Online Tools">
+  <meta property="og:title" content="SmartHub – Free Online Photo Editor &amp; ${SMARTHUB_TOOLS.length}+ Online Tools">
   <meta property="og:description" content="Free, fast &amp; easy online tools for everyone. Edit photos online with filters, brightness &amp; 4K/16K HD converter, merge PDFs, calculate EMI, tractor jutai, bigha land, generate QR codes and more.">
   <meta property="og:url" content="https://smarthub.rk-solutions.co.in/">
   <meta property="og:site_name" content="SmartHub">
   <meta property="og:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
   
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SmartHub – Free Online Photo Editor &amp; 54+ Online Tools">
-  <meta name="twitter:description" content="54+ free, fast, and secure client-side browser tools for photo editing, PDFs, math, farmer calculators, code and converters.">
+  <meta name="twitter:title" content="SmartHub – Free Online Photo Editor &amp; ${SMARTHUB_TOOLS.length}+ Online Tools">
+  <meta name="twitter:description" content="${SMARTHUB_TOOLS.length}+ free, fast, and secure client-side browser tools for photo editing, PDFs, math, farmer calculators, code and converters.">
   <meta name="twitter:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
 
   <!-- Progressive Web App (PWA) Manifest & Meta -->
@@ -240,10 +257,8 @@ function buildStandaloneIndex() {
   }
   </script>
   
-  <style>
-    ${cssStyle}
-    ${cssTools}
-  </style>
+  <link rel="stylesheet" href="assets/css/style.css?v=18">
+  <link rel="stylesheet" href="assets/css/tools.css?v=18">
   ${adsenseScript}
 </head>
 <body>
@@ -494,16 +509,8 @@ function buildStandaloneIndex() {
 
   ${getStandaloneFooter()}
 
-  <script>
-    ${toolsDataJs}
-  </script>
-  <script>
-    // URL Helper: directly links to tool pages in root!
-    function getToolUrl(toolId) {
-      return toolId + '.html';
-    }
-    ${mainJs}
-  </script>
+  <script src="assets/js/tools-data.js?v=18"></script>
+  <script src="assets/js/main.js?v=18"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // Helper to render interactive tool card with Favorite button
@@ -609,7 +616,7 @@ function buildStandaloneIndex() {
 </body>
 </html>`;
 
-  fs.writeFileSync(path.join(__dirname, 'index.html'), indexHtml, 'utf8');
+  writeFileSafe(path.join(__dirname, 'index.html'), indexHtml);
 }
 
 // 2. Build Standalone Tools in Root Directory (e.g. image-compressor.html, etc.)
@@ -724,10 +731,8 @@ function buildStandaloneToolsInRoot() {
 ${JSON.stringify(schemaData, null, 2)}
   </script>
   
-  <style>
-    ${cssStyle}
-    ${cssTools}
-  </style>
+  <link rel="stylesheet" href="assets/css/style.css?v=18">
+  <link rel="stylesheet" href="assets/css/tools.css?v=18">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -844,13 +849,8 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script>
-    ${toolsDataJs}
-  </script>
-  <script>
-    function getToolUrl(toolId) { return toolId + '.html'; }
-    ${mainJs}
-  </script>
+  <script src="assets/js/tools-data.js?v=18"></script>
+  <script src="assets/js/main.js?v=18"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
@@ -862,7 +862,7 @@ ${JSON.stringify(schemaData, null, 2)}
 </html>`;
 
     // Save in root
-    fs.writeFileSync(path.join(__dirname, `${tool.id}.html`), html, 'utf8');
+    writeFileSafe(path.join(__dirname, `${tool.id}.html`), html);
 
     // In tools/ folder, save instant canonical redirect to root tool
     const redirectHtml = `<!DOCTYPE html>
@@ -879,7 +879,7 @@ ${JSON.stringify(schemaData, null, 2)}
   <p>Redirecting to <a href="../${tool.id}.html">${tool.name}</a>...</p>
 </body>
 </html>`;
-    fs.writeFileSync(path.join(__dirname, 'tools', `${tool.id}.html`), redirectHtml, 'utf8');
+    writeFileSafe(path.join(__dirname, 'tools', `${tool.id}.html`), redirectHtml);
   });
 }
 
@@ -924,10 +924,8 @@ function buildStandaloneToolsDirectory() {
   }
   </script>
   
-  <style>
-    ${cssStyle}
-    ${cssTools}
-  </style>
+  <link rel="stylesheet" href="assets/css/style.css?v=18">
+  <link rel="stylesheet" href="assets/css/tools.css?v=18">
   ${adsenseScript}
 </head>
 <body>
@@ -977,21 +975,9 @@ function buildStandaloneToolsDirectory() {
         <span style="font-size:0.9375rem; font-weight:600; color:var(--text-muted);" id="showing-count">Showing ${SMARTHUB_TOOLS.length} of ${SMARTHUB_TOOLS.length} Tools</span>
       </div>
 
-      <div class="tools-grid" id="directory-tools-grid">
-        ${SMARTHUB_TOOLS.map(t => `
-          <a href="${t.id}.html" class="tool-card" data-tool-id="${t.id}" data-category="${t.category}">
-            <div class="tool-card-header">
-              <div class="tool-icon-wrapper">${t.icon}</div>
-              <span class="badge badge-primary tool-card-category">${t.categoryName}</span>
-            </div>
-            <h3 class="tool-card-title">${t.name}</h3>
-            <p class="tool-card-desc">${t.desc}</p>
-            <div class="tool-card-footer">
-              <span>Open Tool</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-            </div>
-          </a>
-        `).join('')}
+      <div class="tools-grid" id="directory-tools-grid"></div>
+      <div id="load-more-wrap" style="text-align:center; margin-top:2rem; display:none;">
+        <button type="button" class="btn btn-primary" id="btn-load-more">Load More Tools</button>
       </div>
 
       <div id="no-results-state" style="display:none; text-align:center; padding:4rem 1rem;">
@@ -1020,35 +1006,39 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script>
-    ${toolsDataJs}
-  </script>
-  <script>
-    function getToolUrl(toolId) { return toolId + '.html'; }
-    ${mainJs}
-  </script>
+  <script src="assets/js/tools-data.js?v=18"></script>
+  <script src="assets/js/main.js?v=18"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
       const searchClear = document.getElementById('directory-clear');
       const grid = document.getElementById('directory-tools-grid');
+      const loadMoreWrap = document.getElementById('load-more-wrap');
+      const loadMoreBtn = document.getElementById('btn-load-more');
       const noResults = document.getElementById('no-results-state');
       const countEl = document.getElementById('showing-count');
       const filterBtns = document.querySelectorAll('.cat-filter-btn');
       const resetBtn = document.getElementById('btn-reset-filters');
 
       let currentCategory = 'all';
+      let visibleLimit = 60;
 
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('category');
+      const qParam = urlParams.get('q');
       if (catParam) {
         currentCategory = catParam;
         updateActiveButton(catParam);
+      }
+      if (qParam) {
+        searchInput.value = qParam;
+        searchClear.style.display = 'block';
       }
 
       filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           currentCategory = btn.dataset.cat;
+          visibleLimit = 60;
           updateActiveButton(currentCategory);
           renderFilteredTools();
         });
@@ -1087,18 +1077,21 @@ function buildStandaloneToolsDirectory() {
       window.applyDirectorySearch = function(queryText) {
         searchInput.value = queryText;
         searchClear.style.display = 'block';
+        visibleLimit = 60;
         renderFilteredTools();
         searchInput.focus();
       };
 
       searchInput.addEventListener('input', () => {
         searchClear.style.display = searchInput.value.length ? 'block' : 'none';
+        visibleLimit = 60;
         renderFilteredTools();
       });
 
       searchClear.addEventListener('click', () => {
         searchInput.value = '';
         searchClear.style.display = 'none';
+        visibleLimit = 60;
         renderFilteredTools();
         searchInput.focus();
       });
@@ -1107,6 +1100,7 @@ function buildStandaloneToolsDirectory() {
         searchInput.value = '';
         searchClear.style.display = 'none';
         currentCategory = 'all';
+        visibleLimit = 60;
         updateActiveButton('all');
         renderFilteredTools();
       });
@@ -1187,6 +1181,7 @@ function buildStandaloneToolsDirectory() {
 
         if (filtered.length === 0) {
           grid.style.display = 'none';
+          if (loadMoreWrap) loadMoreWrap.style.display = 'none';
           noResults.style.display = 'block';
           return;
         }
@@ -1194,7 +1189,17 @@ function buildStandaloneToolsDirectory() {
         grid.style.display = 'grid';
         noResults.style.display = 'none';
 
-        grid.innerHTML = filtered.map(tool => {
+        const slice = filtered.slice(0, visibleLimit);
+        if (loadMoreWrap && loadMoreBtn) {
+          if (filtered.length > visibleLimit) {
+            loadMoreWrap.style.display = 'block';
+            loadMoreBtn.textContent = \`Load More Tools (\${filtered.length - visibleLimit} remaining)\`;
+          } else {
+            loadMoreWrap.style.display = 'none';
+          }
+        }
+
+        grid.innerHTML = slice.map(tool => {
           const isFav = typeof isFavorite === 'function' && isFavorite(tool.id);
           return \`
             <a href="\${tool.id}.html" class="tool-card">
@@ -1220,13 +1225,20 @@ function buildStandaloneToolsDirectory() {
         }).join('');
       }
 
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', () => {
+          visibleLimit += 60;
+          renderFilteredTools();
+        });
+      }
+
       renderFilteredTools();
     });
   </script>
 </body>
 </html>`;
 
-  fs.writeFileSync(path.join(__dirname, 'tools.html'), toolsHtml, 'utf8');
+  writeFileSafe(path.join(__dirname, 'tools.html'), toolsHtml);
 }
 
 buildStandaloneIndex();

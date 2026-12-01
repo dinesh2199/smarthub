@@ -33,7 +33,11 @@ const toolDefs = {
   ...require('./tools-definitions-social-posts.js'),
   ...require('./tools-definitions-social-chats.js'),
   ...require('./tools-definitions-social-wrapped.js'),
-  ...require('./tools-definitions-social-creative.js')
+  ...require('./tools-definitions-social-creative.js'),
+  ...require('./tools-pack-converters.js'),
+  ...require('./tools-pack-calculators.js'),
+  ...require('./tools-pack-dev-text.js'),
+  ...require('./tools-pack-creative-qr.js')
 };
 
 const toolsDir = path.join(__dirname, 'tools');

@@ -23,7 +23,11 @@ const toolDefs = {
   ...require('./tools-definitions-social-posts.js'),
   ...require('./tools-definitions-social-chats.js'),
   ...require('./tools-definitions-social-wrapped.js'),
-  ...require('./tools-definitions-social-creative.js')
+  ...require('./tools-definitions-social-creative.js'),
+  ...require('./tools-pack-converters.js'),
+  ...require('./tools-pack-calculators.js'),
+  ...require('./tools-pack-dev-text.js'),
+  ...require('./tools-pack-creative-qr.js')
 };
 
 let results = {
@@ -85,7 +89,7 @@ SMARTHUB_TOOLS.forEach((tool, index) => {
   // 3. Mobile Speed & Form Check
   let mobileIssues = [];
   if (!html.includes('name="viewport"')) mobileIssues.push('Missing viewport');
-  if (!html.includes('@media') && !html.includes('grid-template-columns')) mobileIssues.push('Missing responsive rules');
+  if (!html.includes('@media') && !html.includes('grid-template-columns') && !html.includes('assets/css/tools.css')) mobileIssues.push('Missing responsive rules');
   if (!html.includes('<button') && !html.includes('<input')) mobileIssues.push('No interactive controls');
 
   if (mobileIssues.length === 0) {

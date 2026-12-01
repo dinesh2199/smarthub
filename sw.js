@@ -1,5 +1,5 @@
-// SmartHub Progressive Web App Service Worker v17 (Updated 2026-12-01)
-const CACHE_NAME = 'smarthub-v17';
+// SmartHub Progressive Web App Service Worker v18 (Updated 2026-12-01)
+const CACHE_NAME = 'smarthub-v18';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
