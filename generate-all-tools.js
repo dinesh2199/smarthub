@@ -254,6 +254,22 @@ function getCategoryFAQs(tool) {
       { q: `Can I measure land in Gaj (Square Yards) and Guntha?`, a: `Yes! The tool supports bidirectional instant conversion across Bigha, Acre, Hectare, Guntha (1,089 sq ft), Biswa/Katha, Gaj (9 sq ft), Square Feet, and Square Meters.` }
     ];
   }
+  if (tool.id === 'ten-year-challenge') {
+    return [
+      { q: `How do I make a Ten Year Challenge (10 Year Challenge) photo collage online?`, a: `Upload your 'Then' photo (e.g., 2016) on the left and your 'Now' photo (2026) on the right, customize the year labels if needed, and click Download 10-Year Collage PNG — 100% free with no watermark.` },
+      { q: `Is Ten Year Challenge free and without login or app download?`, a: `Yes! SmartHub's Ten Year Challenge maker works directly in your browser on Android, iPhone, and desktop with zero signup, zero watermarks, and unlimited downloads.` },
+      { q: `Are my Ten Year Challenge photos uploaded to any server?`, a: `Never. Both photos are combined locally on HTML5 Canvas inside your device's browser memory, keeping your personal pictures 100% private.` },
+      { q: `Can I change the years (like 2014 vs 2024 or 2016 vs 2026)?`, a: `Yes, you can edit both the left and right year labels to any custom years or captions before downloading your HD PNG collage.` }
+    ];
+  }
+  if (tool.id === 'disposable-camera') {
+    return [
+      { q: `How does the online Disposable Camera filter work?`, a: `Upload any photo and SmartHub applies authentic 35mm Kodak/Fuji disposable camera color grading, warm sepia-film tones, soft vignette, and realistic orange light leaks right in your browser.` },
+      { q: `Is this Disposable Camera online tool free with no watermark?`, a: `Yes, 100% free forever with zero watermarks, no app installation, and no signup required.` },
+      { q: `Can I adjust the film grain and light leak intensity?`, a: `Yes! Use the Film & Light Leak Intensity slider (10% to 100%) with live preview to dial in subtle warmth or strong retro disposable film character.` },
+      { q: `Are my photos stored on any server when using Disposable Camera?`, a: `No. Every pixel is rendered locally on your device using HTML5 Canvas — your photos never leave your phone or computer.` }
+    ];
+  }
   const cat = tool.category || '';
   if (cat === 'ai') {
     return [
@@ -443,6 +459,16 @@ function getToolSpecificSteps(tool) {
       { title: "Enter Key Points & Recipient", desc: "Provide recipient details and bullet points of what you want to communicate." },
       { title: "Generate In-Browser & Send", desc: "SmartHub drafts a structured, polite email locally. Copy text or open directly in your mail application." }
     ],
+    'ten-year-challenge': [
+      { title: "Upload Then & Now Photos", desc: "Select your older 'Then' photo (e.g. 2016) and your recent 'Now' photo (2026) from your phone or computer." },
+      { title: "Customize Year Labels & Preview", desc: "Edit the left and right year labels (2016 vs 2026 or any custom years) with vintage Then vs modern Now styling." },
+      { title: "Download Ten Year Challenge PNG", desc: "Click 'Download 10-Year Collage PNG' to save your ready-to-share Instagram, Facebook, or WhatsApp collage." }
+    ],
+    'disposable-camera': [
+      { title: "Upload Any Photo", desc: "Choose a portrait, travel shot, or party picture from your phone or desktop." },
+      { title: "Adjust Disposable Film & Light Leaks", desc: "Slide the Film & Light Leak Intensity control to blend Kodak/Fuji warmth, film contrast, and orange edge light leaks." },
+      { title: "Download Retro Film Photo", desc: "Save your finished disposable camera photo in full clarity with zero watermarks." }
+    ],
     'ai-paragraph-rewriter': [
       { title: "Paste Original Draft", desc: "Enter sentences, paragraphs, or articles needing clarity or flow improvements." },
       { title: "Select Rewriting Style", desc: "Choose Fluent, Professional, Simplified, Shorten, Creative, or Academic style." },
@@ -587,6 +613,12 @@ function getToolAboutText(tool) {
   } else if (tool.id === 'photo-editor') {
     intro = `SmartHub's <strong>Photo Editor Studio</strong> is a complete, 100% free <strong>Online Photo Editing</strong> suite designed as a fast, no-login, Canva-style photo editor right in your browser. Instead of opening separate websites for photo filters, brightness adjustment, cropping, rotating, adding text, or upscaling blurry pictures, SmartHub brings every photo editing tool into one unified studio.`;
     details = `Use 21 live-preview photo filters (Golden, Fresco, Belvedere, Vivid, Drama, Retro, Noir B&amp;W, Sepia, Cinema, and more) with a smooth Filter Intensity slider, 1-click Auto Enhance, and pro Light &amp; Color controls including Brightness, Contrast, Exposure, Highlights, Shadows, Temperature/Warmth, Tint, Vibrance, Saturation, Sharpness, Clarity, Blur, Vignette, and Duotone. You can also fix blurry or low-resolution images using the built-in <strong>De-Blur &amp; HD / 4K / 8K / 16K Upscaler</strong>, crop with Instagram/YouTube/Passport aspect ratios, add stylish text &amp; stickers, draw freehand, add Polaroid or neon frames, compare Before/After with a split slider, and download at <strong>100% Full Quality</strong> in PNG, JPG, or WebP with complete privacy.`;
+  } else if (tool.id === 'ten-year-challenge') {
+    intro = `SmartHub's <strong>Ten Year Challenge</strong> (also known as the <strong>10 Year Challenge</strong> or <strong>Then vs Now Collage Maker</strong>) lets you create side-by-side comparison photos online in seconds without installing any app or creating an account.`;
+    details = `Whether you are joining the viral <strong>ten-year-challenge</strong> trend on Instagram, Facebook, X, or WhatsApp, simply upload your throwback photo on the left and your current photo on the right. SmartHub automatically applies a subtle nostalgic vintage tone to the 'Then' photo, a crisp modern look to the 'Now' photo, customizable year labels (like 2016 vs 2026), and exports a clean HD PNG collage 100% privately in your browser.`;
+  } else if (tool.id === 'disposable-camera') {
+    intro = `SmartHub's <strong>Disposable Camera</strong> online tool transforms modern digital photos into nostalgic 35mm disposable film shots with warm Kodak/Fuji color tones, subtle film contrast, soft vignette, and authentic orange light leaks.`;
+    details = `Instead of buying physical single-use film cameras or paying for subscription mobile apps, you can apply a realistic <strong>disposable camera</strong> look directly in your browser in one click. Fine-tune the film warmth and light-leak intensity with the live slider and download watermark-free photos instantly on Android, iPhone, or desktop.`;
   } else if (tool.id === 'background-remover') {
     intro = `SmartHub's <strong>Background Remover</strong> provides fast, private foreground isolation for portraits, product photography, and ID photos right inside your web browser.`;
     details = `Using HTML5 Canvas pixel analysis and alpha channel segmentation, this tool isolates the primary subject and removes unwanted backgrounds without sending your private photos across the web. You can preview cutouts against transparent, solid white, or custom studio backgrounds and download high-resolution PNGs ready for e-commerce listings, passports, or social media.`;
