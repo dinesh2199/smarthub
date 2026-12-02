@@ -720,7 +720,7 @@ const SMARTHUB_TOOLS = [
   };
   const CAT_NAMES = { text: "Text Tools", image: "Image Tools", pdf: "PDF Tools", social: "Social Media Tools" };
   function reg(cat, list) {
-    list.forEach(([id, name, desc, extraKw]) => {
+    list.forEach(([id, name, desc, extraKw, opts]) => {
       SMARTHUB_TOOLS.push({
         id,
         name,
@@ -730,8 +730,9 @@ const SMARTHUB_TOOLS = [
         popular: false,
         recent: true,
         trending: false,
-        keywords: [name.toLowerCase(), id.replace(/-/g, ' '), ...(extraKw || [])],
-        icon: CAT_ICONS[cat]
+        keywords: [name.toLowerCase(), id.replace(/-/g, ' '), id, ...(extraKw || [])],
+        icon: CAT_ICONS[cat],
+        ...(opts || {})
       });
     });
   }
@@ -749,8 +750,8 @@ const SMARTHUB_TOOLS = [
     ["online-photo-booth", "Online Photo Booth", "Snap 4-shot photo strips using your webcam or uploaded photos with retro filters and frames."],
     ["newspaper-generator", "Newspaper Generator", "Create realistic vintage front-page newspaper mockups with custom headlines, dates, and photos."],
     ["add-date-stamp", "Add Date Stamp to Photo", "Stamp classic 90s amber, red, or white digital camera date and time marks onto any picture."],
-    ["ten-year-challenge-filter", "10 Year Challenge Filter", "Create side-by-side Then vs Now comparison collages with vintage and modern styling."],
-    ["disposable-camera-filter", "Disposable Camera Filter", "Apply authentic Kodak/Fuji disposable film warmth, grain, and orange light leaks to photos."],
+    ["ten-year-challenge", "Ten Year Challenge", "Create side-by-side Then vs Now (10 Year Challenge) comparison collages with vintage and modern styling.", ["ten year challenge", "ten-year-challenge", "10 year challenge", "10-year-challenge", "ten year challenge filter", "10 year challenge filter", "then vs now collage", "then and now photo"], { seoTitle: "Ten Year Challenge (10 Year Challenge) – Free Online Collage & Filter | SmartHub", aliases: ["ten-year-challenge-filter"] }],
+    ["disposable-camera", "Disposable Camera", "Apply authentic Kodak/Fuji disposable camera film warmth, grain, and orange light leaks to photos online.", ["disposable camera", "disposable-camera", "disposable camera online", "disposable camera filter", "free disposable camera", "kodak disposable camera", "fuji disposable film"], { seoTitle: "Disposable Camera – Free Online Retro Film Camera & Filter | SmartHub", aliases: ["disposable-camera-filter"] }],
     ["digicam-filter", "Digicam Filter", "Give photos an early-2000s Y2K CCD digital camera flash look with retro timestamp."],
     ["fisheye-filter", "Fisheye Filter", "Apply real radial barrel-distortion fisheye lens effects to photos with adjustable strength."],
     ["image-filters", "Image Filters Lab", "Apply instant artistic photo filters including Vivid, Noir B&W, Sepia, Golden Hour, and Cyber."],

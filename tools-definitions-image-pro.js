@@ -304,8 +304,8 @@ module.exports = {
     `
   }),
 
-  // 4. 10 Year Challenge Filter
-  "ten-year-challenge-filter": {
+  // 4. Ten Year Challenge (10 Year Challenge)
+  "ten-year-challenge": {
     extraHead: ``,
     renderWorkspace: () => `
       <div class="workspace-grid">
@@ -357,9 +357,9 @@ module.exports = {
     `
   },
 
-  // 5. Disposable Camera Filter
-  "disposable-camera-filter": makeRetroFilterTool({
-    prefix: 'disp', title: 'Disposable Camera Filter', sliderLabel: 'Film & Light Leak Intensity (%)', min: 10, max: 100, defVal: 75,
+  // 5. Disposable Camera
+  "disposable-camera": makeRetroFilterTool({
+    prefix: 'disp', title: 'Disposable Camera', sliderLabel: 'Film & Light Leak Intensity (%)', min: 10, max: 100, defVal: 75,
     renderBody: `
       var k = val / 100;
       ctx.filter = 'contrast(' + (1 + 0.14*k) + ') saturate(' + (1 + 0.2*k) + ') sepia(' + (0.28*k) + ')';

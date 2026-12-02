@@ -631,6 +631,24 @@ function buildStandaloneIndex() {
   writeFileSafe(path.join(__dirname, 'index.html'), indexHtml);
 }
 
+function getShortSearchKeywords(tool) {
+  const baseName = tool.name
+    .replace(/\b(Filter|Generator|Converter|Calculator|Maker|Checker|Builder|Tool|Online|Studio|App|Lab)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const baseSlug = tool.id
+    .replace(/-(filter|generator|converter|calculator|maker|checker|builder|tool|online)$/i, '');
+  const extras = [];
+  if (baseName && baseName.toLowerCase() !== tool.name.toLowerCase() && baseName.length >= 3) {
+    const lower = baseName.toLowerCase();
+    extras.push(lower, `${lower} online`, `free ${lower}`, lower.replace(/\s+/g, '-'));
+  }
+  if (baseSlug && baseSlug !== tool.id && baseSlug.length >= 3) {
+    extras.push(baseSlug, baseSlug.replace(/-/g, ' '));
+  }
+  return Array.from(new Set(extras));
+}
+
 // 2. Build Standalone Tools in Root Directory (e.g. image-compressor.html, etc.)
 function buildStandaloneToolsInRoot() {
   const toolsByCat = {};
@@ -647,9 +665,13 @@ function buildStandaloneToolsInRoot() {
     const cleanDesc = (tool.desc || '').replace(/"/g, '&quot;');
     const pageTitle = tool.seoTitle || `${tool.name} – Free Online Tool | SmartHub`;
     const metaDesc = `${cleanDesc} Use ${cleanName} online 100% free on SmartHub — instant browser results, no signup, no watermarks, works on mobile & desktop.`;
+    const shortKws = getShortSearchKeywords(tool);
     const kwSet = new Set([
       ...(tool.keywords || []),
+      ...shortKws,
       tool.name,
+      tool.id,
+      tool.id.replace(/-/g, ' '),
       `free ${tool.name.toLowerCase()}`,
       `${tool.name.toLowerCase()} online`,
       `best ${tool.name.toLowerCase()}`,
@@ -671,6 +693,13 @@ function buildStandaloneToolsInRoot() {
       }
     }
 
+    const alternateNames = Array.from(new Set([
+      tool.name,
+      tool.id,
+      tool.id.replace(/-/g, ' '),
+      ...shortKws.slice(0, 4)
+    ]));
+
     const schemaData = {
       "@context": "https://schema.org",
       "@graph": [
@@ -679,6 +708,7 @@ function buildStandaloneToolsInRoot() {
           "@id": `${canonicalUrl}#webapp`,
           "url": canonicalUrl,
           "name": tool.seoTitle || `${tool.name} – Free Online Tool`,
+          "alternateName": alternateNames,
           "description": tool.desc,
           "keywords": metaKeywords,
           "applicationCategory": tool.category === 'image' ? "MultimediaApplication" : "UtilitiesApplication",
@@ -935,6 +965,28 @@ ${JSON.stringify(schemaData, null, 2)}
 </body>
 </html>`;
     writeFileSafe(path.join(__dirname, 'tools', `${tool.id}.html`), redirectHtml);
+
+    // Emit instant canonical redirects for any legacy alias slugs (preserves old URLs)
+    if (Array.isArray(tool.aliases)) {
+      tool.aliases.forEach(aliasId => {
+        const rootAliasHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=${tool.id}.html">
+  <link rel="canonical" href="https://smarthub.rk-solutions.co.in/${tool.id}.html">
+  <title>Redirecting to ${tool.name} | SmartHub</title>
+  <script>window.location.replace('${tool.id}.html');</script>
+</head>
+<body>
+  <p>Redirecting to <a href="${tool.id}.html">${tool.name}</a>...</p>
+</body>
+</html>`;
+        writeFileSafe(path.join(__dirname, `${aliasId}.html`), rootAliasHtml);
+        writeFileSafe(path.join(__dirname, 'tools', `${aliasId}.html`), redirectHtml);
+      });
+    }
   });
 }
 

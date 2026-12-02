@@ -6,7 +6,7 @@
 const EXISTING_P4_IDS = new Set([
   'photo-editor', 'image-compressor', 'image-resizer', 'jpg-to-png', 'png-to-jpg', 'image-cropper',
   'image-to-pdf', 'background-remover', 'online-photo-booth', 'newspaper-generator', 'add-date-stamp',
-  'ten-year-challenge-filter', 'disposable-camera-filter', 'digicam-filter', 'fisheye-filter',
+  'ten-year-challenge', 'ten-year-challenge-filter', 'disposable-camera', 'disposable-camera-filter', 'digicam-filter', 'fisheye-filter',
   'image-filters', 'photo-censor', 'screenshot-stitcher', 'screenshot-editor', 'image-average-color',
   'image-color-extractor', 'image-color-picker', 'svg-blob-generator', 'svg-pattern-generator',
   'svg-to-png-converter', 'svg-stroke-to-fill', 'image-to-base64', 'image-caption-generator',
