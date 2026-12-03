@@ -68,7 +68,11 @@ const toolDefs = {
   ...require('./tools-pack-converters.js'),
   ...require('./tools-pack-calculators.js'),
   ...require('./tools-pack-dev-text.js'),
-  ...require('./tools-pack-creative-qr.js')
+  ...require('./tools-pack-creative-qr.js'),
+  ...require('./tools-pack-3000-calculators.js'),
+  ...require('./tools-pack-3000-converters.js'),
+  ...require('./tools-pack-3000-ai-dev-text.js'),
+  ...require('./tools-pack-3000-creative-pdf-qr-other.js')
 };
 
 // Standalone Header

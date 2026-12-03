@@ -1,7 +1,7 @@
 {
   "name": "SmartHub – All-in-One Online Tools",
   "short_name": "SmartHub",
-  "description": "2,066+ free, private, client-side browser tools for AI, images, PDFs, farmer & tractor calculators, developer utilities, and unit converters. No login required.",
+  "description": "3,000+ free, private, client-side browser tools for AI, images, PDFs, farmer & tractor calculators, developer utilities, and unit converters. No login required.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
@@ -44,9 +44,9 @@
       "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "All 2,066+ Tools (सभी टूल्स)",
+      "name": "All 3,000+ Tools (सभी टूल्स)",
       "short_name": "All Tools",
-      "description": "Browse all 2,066+ tools directory",
+      "description": "Browse all 3,000+ tools directory",
       "url": "tools.html",
       "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
     }
