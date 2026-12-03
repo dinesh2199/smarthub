@@ -40,8 +40,8 @@ const adsenseScript = `
 `;
 
 const googleTagHead = `
-  <!-- Google Tag (GTM-KVG7XGCH) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KVG7XGCH"></script>
+  <!-- Google Tag (GTM-NNHS47L2) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NNHS47L2"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
