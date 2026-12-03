@@ -39,6 +39,15 @@ const adsenseScript = `
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9002868917288395" crossorigin="anonymous"></script>
 `;
 
+const googleTagHead = `
+  <!-- Google Tag (GTM-KVG7XGCH) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KVG7XGCH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>`;
+
 const {
   SMARTHUB_CATEGORIES,
   SMARTHUB_TOOLS,
@@ -225,7 +234,7 @@ function getStandaloneFooter() {
 function buildStandaloneIndex() {
   const indexHtml = `<!DOCTYPE html>
 <html lang="en">
-<head>
+<head>${googleTagHead}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>SmartHub – Free Online Photo Editor &amp; ${SMARTHUB_TOOLS.length}+ All-in-One Online Tools</title>
@@ -835,7 +844,7 @@ function buildStandaloneToolsInRoot() {
 
     const html = `<!DOCTYPE html>
 <html lang="en">
-<head>
+<head>${googleTagHead}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>${pageTitle}</title>
@@ -1053,7 +1062,7 @@ ${JSON.stringify(schemaData, null, 2)}
 function buildStandaloneToolsDirectory() {
   const toolsHtml = `<!DOCTYPE html>
 <html lang="en">
-<head>
+<head>${googleTagHead}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>All Online Tools – Free Photo Editor &amp; ${SMARTHUB_TOOLS.length}+ Tools Directory | SmartHub</title>
@@ -1518,7 +1527,7 @@ function buildStandaloneStaticPages() {
   }) {
     const html = `<!DOCTYPE html>
 <html lang="en">
-<head>
+<head>${googleTagHead}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>${title}</title>
