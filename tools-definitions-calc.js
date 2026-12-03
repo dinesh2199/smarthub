@@ -405,7 +405,7 @@ module.exports = {
               <input type="text" id="inv-company-name" value="SmartHub Digital Technologies" style="font-size:1.5rem; font-weight:800; border:none; outline:none; width:100%; color:#1e293b; background:transparent; margin-bottom:0.25rem;">
               <input type="text" id="inv-company-gst" value="GSTIN: 07AAAAA0000A1Z5" placeholder="GSTIN / Tax ID" style="font-size:0.875rem; border:none; outline:none; width:100%; color:#64748b; background:transparent; margin-bottom:0.25rem;">
               <textarea id="inv-company-address" rows="2" style="font-size:0.875rem; border:none; outline:none; width:100%; resize:none; color:#64748b; background:transparent;" placeholder="Address, City, State, PIN">123 Business Hub, Connaught Place, New Delhi, 110001</textarea>
-              <input type="text" id="inv-company-email" value="billing@smarthub.online | +91 98765 43210" style="font-size:0.875rem; border:none; outline:none; width:100%; color:#64748b; background:transparent;">
+              <input type="text" id="inv-company-email" value="dineshrana24718@gmail.com | +91 93281 42199" style="font-size:0.875rem; border:none; outline:none; width:100%; color:#64748b; background:transparent;">
             </div>
             <div class="inv-dates-col" style="text-align:right; min-width:220px;">
               <h2 style="font-size:1.75rem; font-weight:900; color:#2563eb; margin:0 0 0.5rem; text-transform:uppercase; letter-spacing:1px;">TAX INVOICE</h2>

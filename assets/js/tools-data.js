@@ -936,6 +936,97 @@ const SMARTHUB_TOOLS = [
       icon: catObj ? catObj.icon : ""
     });
   });
+  var NEW_UPGRADE_TOOLS = [
+    {
+      id: "word-to-pdf",
+      name: "Word to PDF Converter",
+      category: "pdf",
+      categoryName: "PDF Tools",
+      desc: "Convert Word (.docx), text files, or rich formatted notes into clean, printable PDF documents directly in your browser.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["word to pdf", "docx to pdf", "doc to pdf", "convert word to pdf", "text to pdf"],
+      icon: catMap.pdf ? catMap.pdf.icon : ""
+    },
+    {
+      id: "protect-pdf",
+      name: "Protect PDF (Password Encrypt)",
+      category: "pdf",
+      categoryName: "PDF Tools",
+      desc: "Add password protection and print/copy permissions to any PDF document locally in your browser.",
+      popular: true,
+      recent: true,
+      trending: false,
+      keywords: ["protect pdf", "pdf protect", "lock pdf", "password protect pdf", "encrypt pdf"],
+      icon: catMap.pdf ? catMap.pdf.icon : ""
+    },
+    {
+      id: "unlock-pdf",
+      name: "Unlock PDF (Remove Password)",
+      category: "pdf",
+      categoryName: "PDF Tools",
+      desc: "Remove password restrictions from your authorized PDF documents locally and download an unlocked copy.",
+      popular: false,
+      recent: true,
+      trending: false,
+      keywords: ["unlock pdf", "pdf unlock", "remove pdf password", "decrypt pdf"],
+      icon: catMap.pdf ? catMap.pdf.icon : ""
+    },
+    {
+      id: "image-converter",
+      name: "Image Converter (JPG / PNG / WebP)",
+      category: "image",
+      categoryName: "Image Tools",
+      desc: "Convert images between JPG, PNG, WebP, GIF, BMP, and SVG formats with quality control and transparency background fill.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["image converter", "convert image", "jpg to webp", "png to webp", "webp converter", "photo converter"],
+      icon: catMap.image ? catMap.image.icon : ""
+    },
+    {
+      id: "image-enhancer",
+      name: "Image Enhancer & Sharpener",
+      category: "image",
+      categoryName: "Image Tools",
+      desc: "1-click auto-enhance blurry, dark, or dull photos with sharpening, contrast, brightness, vibrance, and 2x HD upscale.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["image enhancer", "photo enhancer", "enhance photo quality", "sharpen blurry photo", "hd photo enhancer"],
+      icon: catMap.image ? catMap.image.icon : ""
+    },
+    {
+      id: "farm-expense-profit-calculator",
+      name: "Farming Expense & Profit Ledger",
+      category: "agriculture",
+      categoryName: "Farmer Tools",
+      desc: "Track itemized farm expenses (seeds, tractor, urea, diesel, labor), harvest sales, break-even rate, and net profit with Excel & WhatsApp export.",
+      popular: true,
+      recent: true,
+      trending: false,
+      keywords: ["farming expense calculator", "farm profit calculator", "kheti kharch hisab", "agriculture ledger", "kisan profit"],
+      icon: catMap.agriculture ? catMap.agriculture.icon : ""
+    },
+    {
+      id: "kisan-loan-kcc-interest-calculator",
+      name: "Kisan Credit Card (KCC) Interest Calculator",
+      category: "agriculture",
+      categoryName: "Farmer Tools",
+      desc: "Calculate KCC farm loan interest at 4% prompt repayment vs 7% standard rate and see your 3% government interest subsidy savings.",
+      popular: false,
+      recent: true,
+      trending: false,
+      keywords: ["kcc calculator", "kisan credit card interest", "kisan loan calculator", "agriculture loan interest"],
+      icon: catMap.agriculture ? catMap.agriculture.icon : ""
+    }
+  ];
+  NEW_UPGRADE_TOOLS.forEach(function(t) {
+    if (!SMARTHUB_TOOLS.some(function(x) { return x.id === t.id; })) {
+      SMARTHUB_TOOLS.push(t);
+    }
+  });
   var counts = {};
   SMARTHUB_TOOLS.forEach(function(t) { counts[t.category] = (counts[t.category] || 0) + 1; });
   SMARTHUB_CATEGORIES.forEach(function(c) { c.badge = (counts[c.id] || 0) + " Tools"; });

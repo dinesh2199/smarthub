@@ -379,6 +379,41 @@ function getToolSpecificSteps(tool) {
       { title: "Enter Tubewell / Pump Specs", desc: "Provide pump horsepower (HP), discharge capacity, and field acreage to compute water volume required." },
       { title: "Get Run Time & Electricity/Fuel Cost", desc: "View required pumping hours and estimated electricity units or diesel fuel cost for the irrigation cycle." }
     ],
+    'word-to-pdf': [
+      { title: "Upload Word (.docx) or Type Content", desc: "Select a .docx or .txt file from your device, or type and edit your document directly in the editor." },
+      { title: "Choose Page Size & Orientation", desc: "Pick A4 or US Letter page format and Portrait or Landscape orientation with live formatted preview." },
+      { title: "Convert & Download PDF", desc: "Click Convert & Download PDF to save a crisp, printable PDF locally with zero server uploads." }
+    ],
+    'protect-pdf': [
+      { title: "Upload PDF Document", desc: "Select the PDF file you want to protect with a password locally in your browser." },
+      { title: "Set Open Password & Permissions", desc: "Enter a strong password and choose whether printing or copying is permitted." },
+      { title: "Encrypt & Download Protected PDF", desc: "Click Encrypt & Protect PDF to save your password-locked PDF directly to your device." }
+    ],
+    'unlock-pdf': [
+      { title: "Upload Password-Protected PDF", desc: "Select the locked PDF document you own and want to unprotect." },
+      { title: "Enter Current PDF Password", desc: "Type the PDF password to authorize local browser decryption." },
+      { title: "Export Clean Unlocked PDF", desc: "Click Unlock & Export Clean PDF to download an unrestricted copy." }
+    ],
+    'image-converter': [
+      { title: "Upload Any Image", desc: "Select a JPG, PNG, WebP, GIF, BMP, or SVG file from your device." },
+      { title: "Choose Output Format & Quality", desc: "Pick WebP, PNG, or JPG, customize compression quality, and choose a background fill if converting transparent images to JPG." },
+      { title: "Download Converted Image", desc: "Preview file size savings and download the converted image immediately." }
+    ],
+    'image-enhancer': [
+      { title: "Upload Photo to Enhance", desc: "Select any dark, dull, or slightly blurry JPG, PNG, or WebP photo." },
+      { title: "Click Auto Enhance or Fine-Tune", desc: "Use 1-Click Auto Enhance or adjust Sharpness, Contrast, Brightness, Vibrance, and 2x HD Upscale sliders." },
+      { title: "Compare & Download HD Photo", desc: "Hold 'Hold for Original' to compare before/after and download in HD PNG or JPG." }
+    ],
+    'farm-expense-profit-calculator': [
+      { title: "Enter Crop & Itemized Expenses", desc: "Customize or add rows for seeds, tractor ploughing, fertilizers, irrigation diesel, pesticides, and labor." },
+      { title: "Add Harvest Yield & Mandi Price", desc: "Enter total harvest in quintals, mandi selling rate per quintal, and byproduct/bhusa income." },
+      { title: "Export Excel Ledger or Share on WhatsApp", desc: "Review net profit, ROI%, and break-even price per quintal, then download CSV or share on WhatsApp." }
+    ],
+    'kisan-loan-kcc-interest-calculator': [
+      { title: "Enter KCC Loan Amount & Duration", desc: "Input your Kisan Credit Card principal amount and repayment period in months." },
+      { title: "Select Repayment Status", desc: "Compare 4% effective interest with timely repayment prompt subsidy vs 7% standard rate." },
+      { title: "View Interest & Subsidy Saved", desc: "See exact interest payable, monthly interest cost, and government subsidy savings." }
+    ],
     'pdf-to-word': [
       { title: "Upload PDF File", desc: "Select or drag and drop your PDF document into the browser reader. No files leave your device." },
       { title: "Client-Side Document Parsing", desc: "SmartHub's local text extraction engine scans layout, paragraphs, tables, and typography right in your browser memory." },
@@ -560,20 +595,6 @@ function getToolSpecificSteps(tool) {
       { title: "Choose Formatting Options", desc: "Select indentation spacing, minify options, or encoding formats." },
       { title: "Validate & Copy Output", desc: "View syntax-checked output and copy directly to your clipboard or download files." }
     ];
-  } else if (cat === 'developer') {
-    return [
-      { q: `Is ${tool.name} safe for production API keys, JSON, and code?`, a: `Yes! ${tool.name} executes 100% locally inside your browser sandbox. No code, tokens, or payloads are ever uploaded or logged on any external server.` },
-      { q: `How fast does SmartHub's ${tool.name} run?`, a: `Results compute instantaneously in milliseconds on client-side JavaScript and WebCrypto APIs with zero network round-trips.` },
-      { q: `Can I copy formatted output or use ${tool.name} on mobile?`, a: `Yes! Click Copy Output to copy clean output straight to your clipboard on desktop, Android, or iOS browsers.` },
-      { q: `Is ${tool.name} completely free with no login?`, a: `Yes, 100% free forever with unlimited usage and no account signup required.` }
-    ];
-  } else if (cat === 'converters') {
-    return [
-      { q: `How accurate is SmartHub's ${tool.name}?`, a: `${tool.name} uses exact NIST/SI international conversion constants and high-precision arithmetic (up to 8 decimal places) plus instant bidirectional calculation.` },
-      { q: `Can I swap conversion direction inside ${tool.name}?`, a: `Yes! Click Swap Direction or type directly into either input box to convert both ways instantly.` },
-      { q: `Does ${tool.name} work offline on smartphones?`, a: `Yes! Once loaded, ${tool.name} runs purely in your browser with instant zero-latency formulas on iPhone, Android, and desktop.` },
-      { q: `Is ${tool.name} free to use unlimited times?`, a: `Yes, 100% free with zero ads-wall limits, no registration, and full quick-reference conversion tables.` }
-    ];
   } else if (cat === 'social') {
     return [
       { title: "Customize Text, Photos & Theme", desc: `Enter names, handles, captions, messages, or upload images inside ${tool.name}.` },
@@ -646,20 +667,6 @@ function getToolAboutText(tool) {
   } else if (cat === 'developer') {
     intro = `SmartHub's <strong>${tool.name}</strong> is a dedicated developer utility designed to streamline coding, debugging, and data formatting workflows.`;
     details = `All validation, formatting, and encoding execute client-side in milliseconds. Protect your proprietary code, API tokens, and private data structures from external logging or transmission.`;
-  } else if (cat === 'developer') {
-    return [
-      { q: `Is ${tool.name} safe for production API keys, JSON, and code?`, a: `Yes! ${tool.name} executes 100% locally inside your browser sandbox. No code, tokens, or payloads are ever uploaded or logged on any external server.` },
-      { q: `How fast does SmartHub's ${tool.name} run?`, a: `Results compute instantaneously in milliseconds on client-side JavaScript and WebCrypto APIs with zero network round-trips.` },
-      { q: `Can I copy formatted output or use ${tool.name} on mobile?`, a: `Yes! Click Copy Output to copy clean output straight to your clipboard on desktop, Android, or iOS browsers.` },
-      { q: `Is ${tool.name} completely free with no login?`, a: `Yes, 100% free forever with unlimited usage and no account signup required.` }
-    ];
-  } else if (cat === 'converters') {
-    return [
-      { q: `How accurate is SmartHub's ${tool.name}?`, a: `${tool.name} uses exact NIST/SI international conversion constants and high-precision arithmetic (up to 8 decimal places) plus instant bidirectional calculation.` },
-      { q: `Can I swap conversion direction inside ${tool.name}?`, a: `Yes! Click Swap Direction or type directly into either input box to convert both ways instantly.` },
-      { q: `Does ${tool.name} work offline on smartphones?`, a: `Yes! Once loaded, ${tool.name} runs purely in your browser with instant zero-latency formulas on iPhone, Android, and desktop.` },
-      { q: `Is ${tool.name} free to use unlimited times?`, a: `Yes, 100% free with zero ads-wall limits, no registration, and full quick-reference conversion tables.` }
-    ];
   } else if (cat === 'social') {
     intro = `SmartHub's <strong>${tool.name}</strong> is a free, instant, browser-based creative studio for social creators, meme makers, editors, and storytellers.`;
     details = `${tool.desc} All rendering happens locally on HTML5 Canvas right inside your browser with zero login, zero watermarks, and full privacy.`;

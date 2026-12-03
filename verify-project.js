@@ -16,10 +16,12 @@ if (SMARTHUB_CATEGORIES.length !== 11) {
   console.log('✓ All 11 categories properly configured');
 }
 
-// 3. Check every single tool page in tools/
+// 3. Check every single tool page in tools/ and root/
 let missingToolPages = 0;
+let corruptToolPages = 0;
 SMARTHUB_TOOLS.forEach(tool => {
   const filePath = path.join(__dirname, 'tools', `${tool.id}.html`);
+  const rootToolPath = path.join(__dirname, `${tool.id}.html`);
   if (!fs.existsSync(filePath)) {
     console.error(`Missing file: tools/${tool.id}.html`);
     missingToolPages++;
@@ -30,12 +32,23 @@ SMARTHUB_TOOLS.forEach(tool => {
     }
     if (!content.includes('<!DOCTYPE html>')) {
       console.error(`Error: ${tool.id}.html missing DOCTYPE`);
+      corruptToolPages++;
+    }
+  }
+  if (!fs.existsSync(rootToolPath)) {
+    console.error(`Missing root tool file: ${tool.id}.html`);
+    missingToolPages++;
+  } else {
+    const rootContent = fs.readFileSync(rootToolPath, 'utf8');
+    if (rootContent.includes('<h4>undefined</h4>') || rootContent.includes('[object Object]')) {
+      console.error(`Error: ${tool.id}.html contains corrupted FAQ/object markup`);
+      corruptToolPages++;
     }
   }
 });
 
-if (missingToolPages === 0) {
-  console.log(`✓ All ${SMARTHUB_TOOLS.length} HTML tool pages exist and are populated with valid HTML structure`);
+if (missingToolPages === 0 && corruptToolPages === 0) {
+  console.log(`✓ All ${SMARTHUB_TOOLS.length} HTML tool pages (root & tools/) exist and are cleanly structured`);
 }
 
 // 4. Verify Root Pages
@@ -45,8 +58,10 @@ const rootPages = [
   'about.html',
   'contact.html',
   'privacy-policy.html',
+  'cookie-policy.html',
   'terms.html',
   'disclaimer.html',
+  '404.html',
   'sitemap.xml',
   'robots.txt'
 ];
@@ -59,7 +74,7 @@ rootPages.forEach(p => {
   }
 });
 if (missingRootPages === 0) {
-  console.log('✓ All 9 core root pages and SEO files exist');
+  console.log(`✓ All ${rootPages.length} core root pages and SEO files exist`);
 }
 
 // 5. Verify Assets

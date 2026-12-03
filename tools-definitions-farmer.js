@@ -1792,5 +1792,252 @@ module.exports = {
 
       calcIrrigation();
     `
+  },
+
+  // 6. Farming Expense & Profit Ledger Calculator
+  "farm-expense-profit-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="fep-crop">Crop / Season Name (फसल व सीजन)</label>
+              <input type="text" class="form-control" id="fep-crop" value="Rabi Wheat (रबी गेहूं)">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fep-area">Total Farm Area (रकबा - Acre/Bigha)</label>
+              <input type="number" class="form-control" id="fep-area" value="5" min="0.1" step="0.5">
+            </div>
+          </div>
+
+          <div style="background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; margin-bottom:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <strong style="font-size:0.9rem;">📋 Farm Expense Entries (खर्चों की सूची - ₹)</strong>
+              <button type="button" class="btn btn-sm btn-secondary" id="fep-add-row">+ Add Item</button>
+            </div>
+            <div id="fep-rows" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+          </div>
+
+          <div style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.25); border-radius:var(--radius-md); padding:1rem; margin-bottom:1rem;">
+            <strong style="font-size:0.9rem; display:block; margin-bottom:0.75rem;">🌾 Harvest Output &amp; Sales (फसल बिक्री आय)</strong>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label class="form-label" for="fep-yield">Total Harvest (कुल उपज - Quintal)</label>
+                <input type="number" class="form-control" id="fep-yield" value="95" min="0" step="0.5">
+              </div>
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label class="form-label" for="fep-price">Mandi Selling Price (भाव ₹/Quintal)</label>
+                <input type="number" class="form-control" id="fep-price" value="2425" min="0" step="25">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="fep-byproduct">Byproduct / Bhusa Income (भूसा / चारा आय - ₹)</label>
+              <input type="number" class="form-control" id="fep-byproduct" value="12000" min="0" step="500">
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn btn-primary" id="fep-calc-btn" style="flex:2;">Calculate Profit &amp; Ledger</button>
+            <button type="button" class="btn btn-secondary" id="fep-reset-btn" style="flex:1;">Reset</button>
+          </div>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box">
+            <div class="result-header">
+              <span class="result-title">Season Farm Profit Report</span>
+              <span class="badge badge-success" id="fep-status-badge">Profitable</span>
+            </div>
+            <div style="text-align:center; margin-bottom:1.25rem;">
+              <div class="stat-label">Net Farming Profit / Loss (शुद्ध बचत)</div>
+              <div class="result-value-big" id="fep-net-profit">₹1,76,875</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);" id="fep-per-area">₹35,375 per Acre/Bigha</div>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-value" id="fep-total-rev" style="font-size:1.15rem; color:var(--success);">₹2,42,375</div><div class="stat-label">Gross Income</div></div>
+              <div class="stat-card"><div class="stat-value" id="fep-total-exp" style="font-size:1.15rem; color:var(--danger);">₹65,500</div><div class="stat-label">Total Expense</div></div>
+              <div class="stat-card"><div class="stat-value" id="fep-breakeven" style="font-size:1.15rem;">₹689/qtl</div><div class="stat-label">Break-Even Cost</div></div>
+              <div class="stat-card"><div class="stat-value" id="fep-roi" style="font-size:1.15rem;">270%</div><div class="stat-label">Return (ROI)</div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1.25rem;">
+              <button type="button" class="btn btn-primary" id="fep-csv-btn">📊 Download Ledger (Excel CSV)</button>
+              <button type="button" class="btn btn-success" id="fep-wa-btn" style="background:#25D366; color:#fff; border:none;">💬 Share Report on WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        const DEFAULT_ROWS = [
+          { name: 'Seeds & Treatment (बीज)', cost: 9500 },
+          { name: 'Tractor & Ploughing (जुताई)', cost: 14000 },
+          { name: 'Fertilizers Urea/DAP (खाद)', cost: 13500 },
+          { name: 'Irrigation & Diesel (सिंचाई)', cost: 7500 },
+          { name: 'Pesticides & Weedicide (दवाई)', cost: 5000 },
+          { name: 'Harvesting & Labor (कटाई/मजदूरी)', cost: 16000 }
+        ];
+        let rows = JSON.parse(JSON.stringify(DEFAULT_ROWS));
+        const rowsBox = document.getElementById('fep-rows');
+
+        function renderRows() {
+          rowsBox.innerHTML = '';
+          rows.forEach((r, idx) => {
+            const div = document.createElement('div');
+            div.style.cssText = 'display:flex; gap:0.4rem; align-items:center;';
+            const inpName = document.createElement('input');
+            inpName.type = 'text'; inpName.className = 'form-control'; inpName.value = r.name; inpName.style.flex = '2';
+            inpName.addEventListener('input', () => { rows[idx].name = inpName.value; });
+            const inpCost = document.createElement('input');
+            inpCost.type = 'number'; inpCost.className = 'form-control'; inpCost.value = r.cost; inpCost.min = '0'; inpCost.style.flex = '1';
+            inpCost.addEventListener('input', () => { rows[idx].cost = parseFloat(inpCost.value) || 0; compute(); });
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button'; delBtn.className = 'btn btn-sm btn-secondary'; delBtn.textContent = '✕';
+            delBtn.addEventListener('click', () => { rows.splice(idx, 1); renderRows(); compute(); });
+            div.appendChild(inpName); div.appendChild(inpCost); div.appendChild(delBtn);
+            rowsBox.appendChild(div);
+          });
+        }
+
+        function compute() {
+          const area = Math.max(0.1, parseFloat(document.getElementById('fep-area').value) || 1);
+          const yld = Math.max(0, parseFloat(document.getElementById('fep-yield').value) || 0);
+          const price = Math.max(0, parseFloat(document.getElementById('fep-price').value) || 0);
+          const byp = Math.max(0, parseFloat(document.getElementById('fep-byproduct').value) || 0);
+
+          const totalExp = rows.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+          const gross = yld * price + byp;
+          const net = gross - totalExp;
+          const roi = totalExp > 0 ? Math.round((net / totalExp) * 100) : 0;
+          const breakeven = yld > 0 ? Math.round(totalExp / yld) : 0;
+
+          const netEl = document.getElementById('fep-net-profit');
+          netEl.textContent = (net < 0 ? '-₹' : '₹') + Math.abs(Math.round(net)).toLocaleString('en-IN');
+          netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+          document.getElementById('fep-per-area').textContent = (net < 0 ? '-₹' : '₹') + Math.abs(Math.round(net / area)).toLocaleString('en-IN') + ' per unit area';
+          document.getElementById('fep-total-rev').textContent = '₹' + Math.round(gross).toLocaleString('en-IN');
+          document.getElementById('fep-total-exp').textContent = '₹' + Math.round(totalExp).toLocaleString('en-IN');
+          document.getElementById('fep-breakeven').textContent = '₹' + breakeven.toLocaleString('en-IN') + '/qtl';
+          document.getElementById('fep-roi').textContent = roi + '%';
+
+          const badge = document.getElementById('fep-status-badge');
+          badge.textContent = net >= 0 ? 'Net Profit' : 'Net Loss';
+          badge.className = 'badge ' + (net >= 0 ? 'badge-success' : 'badge-warning');
+        }
+
+        document.getElementById('fep-add-row').addEventListener('click', () => {
+          rows.push({ name: 'Other Farm Expense', cost: 1000 });
+          renderRows(); compute();
+        });
+        document.getElementById('fep-reset-btn').addEventListener('click', () => {
+          rows = JSON.parse(JSON.stringify(DEFAULT_ROWS));
+          document.getElementById('fep-area').value = 5;
+          document.getElementById('fep-yield').value = 95;
+          document.getElementById('fep-price').value = 2425;
+          document.getElementById('fep-byproduct').value = 12000;
+          renderRows(); compute();
+        });
+        ['fep-area', 'fep-yield', 'fep-price', 'fep-byproduct'].forEach(id => document.getElementById(id).addEventListener('input', compute));
+        document.getElementById('fep-calc-btn').addEventListener('click', compute);
+
+        document.getElementById('fep-csv-btn').addEventListener('click', () => {
+          const data = [['Farm Expense & Profit Ledger', document.getElementById('fep-crop').value]];
+          rows.forEach(r => data.push([r.name, r.cost]));
+          data.push(['Total Expense', document.getElementById('fep-total-exp').textContent]);
+          data.push(['Gross Income', document.getElementById('fep-total-rev').textContent]);
+          data.push(['Net Profit/Loss', document.getElementById('fep-net-profit').textContent]);
+          if (typeof downloadCSV === 'function') downloadCSV('SmartHub-Farm-Ledger.csv', data);
+        });
+
+        document.getElementById('fep-wa-btn').addEventListener('click', () => {
+          const txt = '🌾 *' + document.getElementById('fep-crop').value + ' - Farm Profit Report*\\n' +
+            '• Gross Income: ' + document.getElementById('fep-total-rev').textContent + '\\n' +
+            '• Total Expense: ' + document.getElementById('fep-total-exp').textContent + '\\n' +
+            '• Net Profit: ' + document.getElementById('fep-net-profit').textContent + '\\n' +
+            '• Break-Even Price: ' + document.getElementById('fep-breakeven').textContent;
+          window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(txt), '_blank');
+        });
+
+        renderRows();
+        compute();
+      })();
+    `
+  },
+
+  // 7. Kisan Credit Card (KCC) Loan & Interest Subsidy Calculator
+  "kisan-loan-kcc-interest-calculator": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="form-group">
+            <label class="form-label" for="kcc-amount">KCC Loan Principal Amount (किसान क्रेडिट कार्ड ऋण राशि - ₹)</label>
+            <input type="number" class="form-control" id="kcc-amount" value="200000" min="1000" step="5000">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="kcc-months">Loan Duration (अवधि - Months)</label>
+              <input type="number" class="form-control" id="kcc-months" value="12" min="1" max="60">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="kcc-timely">Repayment Status (समय पर भुगतान)</label>
+              <select class="form-control" id="kcc-timely">
+                <option value="yes" selected>Timely Repayment (4% Effective up to ₹3L)</option>
+                <option value="no">Standard Rate without Prompt Incentive (7%)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="kcc-calc-btn" style="width:100%;">Calculate KCC Interest</button>
+        </div>
+        <div class="workspace-col">
+          <div class="result-box">
+            <div class="result-header">
+              <span class="result-title">KCC Interest &amp; Subsidy Summary</span>
+              <span class="badge badge-success" id="kcc-rate-badge">4% p.a.</span>
+            </div>
+            <div style="text-align:center; margin-bottom:1.25rem;">
+              <div class="stat-label">Total Interest Payable (ब्याज राशि)</div>
+              <div class="result-value-big" id="kcc-interest">₹8,000</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);" id="kcc-total-repay">Total Repayment: ₹2,08,000</div>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-value" id="kcc-subsidy" style="font-size:1.15rem; color:var(--success);">₹6,000</div><div class="stat-label">3% Prompt Subsidy Saved</div></div>
+              <div class="stat-card"><div class="stat-value" id="kcc-monthly" style="font-size:1.15rem;">₹667/mo</div><div class="stat-label">Monthly Interest</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        function calcKcc() {
+          const amt = Math.max(0, parseFloat(document.getElementById('kcc-amount').value) || 0);
+          const months = Math.max(1, parseFloat(document.getElementById('kcc-months').value) || 12);
+          const timely = document.getElementById('kcc-timely').value === 'yes';
+
+          // KCC subvention applies up to ₹3,00,000 at 7% base and 4% effective on timely repayment
+          const subLimit = Math.min(amt, 300000);
+          const aboveLimit = Math.max(0, amt - 300000);
+          const years = months / 12;
+
+          const baseInterest = (subLimit * 0.07 * years) + (aboveLimit * 0.09 * years);
+          const promptSaved = timely ? (subLimit * 0.03 * years) : 0;
+          const finalInterest = baseInterest - promptSaved;
+
+          document.getElementById('kcc-interest').textContent = '₹' + Math.round(finalInterest).toLocaleString('en-IN');
+          document.getElementById('kcc-total-repay').textContent = 'Total Repayment: ₹' + Math.round(amt + finalInterest).toLocaleString('en-IN');
+          document.getElementById('kcc-subsidy').textContent = '₹' + Math.round(promptSaved).toLocaleString('en-IN');
+          document.getElementById('kcc-monthly').textContent = '₹' + Math.round(finalInterest / months).toLocaleString('en-IN') + '/mo';
+          document.getElementById('kcc-rate-badge').textContent = timely && amt <= 300000 ? '4% Effective' : (timely ? '4% up to ₹3L' : '7%+ Standard');
+        }
+        ['kcc-amount', 'kcc-months', 'kcc-timely'].forEach(id => {
+          document.getElementById(id).addEventListener('input', calcKcc);
+          document.getElementById(id).addEventListener('change', calcKcc);
+        });
+        document.getElementById('kcc-calc-btn').addEventListener('click', calcKcc);
+        calcKcc();
+      })();
+    `
   }
 };

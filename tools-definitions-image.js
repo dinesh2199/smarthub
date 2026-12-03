@@ -134,9 +134,18 @@ module.exports = {
         if (e.target.files.length) handleFile(e.target.files[0]);
       });
 
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+
       btnRemove.addEventListener('click', () => {
         currentFile = null;
         originalImage = null;
+        compressedBlob = null;
         fileInput.value = '';
         document.getElementById('file-info-bar').style.display = 'none';
         dropzone.style.display = 'flex';
@@ -152,10 +161,16 @@ module.exports = {
           showToast('Please select a valid image file (JPG, PNG, WebP)', 'error');
           return;
         }
+        if (file.size > 25 * 1024 * 1024) {
+          showToast('Image exceeds 25MB limit. Please choose a smaller image.', 'error');
+          return;
+        }
         currentFile = file;
         const reader = new FileReader();
+        reader.onerror = () => showToast('Failed to read image file.', 'error');
         reader.onload = (e) => {
           originalImage = new Image();
+          originalImage.onerror = () => showToast('Could not decode image file.', 'error');
           originalImage.onload = () => {
             document.getElementById('source-thumb').src = e.target.result;
             document.getElementById('source-name').textContent = file.name;
@@ -374,9 +389,18 @@ module.exports = {
         if (e.target.files.length) loadFile(e.target.files[0]);
       });
 
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+      });
+
       btnReset.addEventListener('click', () => {
         origImg = null;
         origFile = null;
+        resizedBlob = null;
         fileInput.value = '';
         dropzone.style.display = 'flex';
         document.getElementById('resizer-file-info').style.display = 'none';
@@ -384,13 +408,20 @@ module.exports = {
         document.getElementById('resizer-placeholder').style.display = 'block';
         document.getElementById('resizer-result-display').style.display = 'none';
         document.getElementById('resizer-download-wrap').style.display = 'none';
+        document.getElementById('resized-badge').style.display = 'none';
       });
 
       function loadFile(file) {
+        if (!file.type.startsWith('image/')) {
+          showToast('Please select a valid image file.', 'error');
+          return;
+        }
         origFile = file;
         const reader = new FileReader();
+        reader.onerror = () => showToast('Failed to read image file.', 'error');
         reader.onload = (e) => {
           origImg = new Image();
+          origImg.onerror = () => showToast('Could not load image.', 'error');
           origImg.onload = () => {
             naturalAspect = origImg.naturalWidth / origImg.naturalHeight;
             inputW.value = origImg.naturalWidth;
@@ -826,14 +857,24 @@ module.exports = {
               </div>
             </div>
 
-            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
-              <button class="btn btn-sm btn-secondary" id="btn-rotate-left">↶ Rotate Left</button>
-              <button class="btn btn-sm btn-secondary" id="btn-rotate-right">↷ Rotate Right</button>
-              <button class="btn btn-sm btn-secondary" id="btn-reset-crop">Reset</button>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-rotate-left">↶ Rotate Left</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-rotate-right">↷ Rotate Right</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-crop">Reset Box</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-change-crop-img">Change Image</button>
             </div>
 
-            <button class="btn btn-primary" id="btn-execute-crop" style="width:100%; margin-top:1.25rem;">
-              Crop & Generate Preview
+            <div class="form-group" style="margin-top:1rem; margin-bottom:0.5rem;">
+              <label class="form-label" for="crop-format">Output Format</label>
+              <select class="form-control" id="crop-format">
+                <option value="image/jpeg">JPG (Standard)</option>
+                <option value="image/png">PNG (Lossless)</option>
+                <option value="image/webp">WEBP (Compact)</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-execute-crop" style="width:100%; margin-top:1rem;">
+              Crop &amp; Generate Preview
             </button>
           </div>
         </div>
@@ -880,24 +921,49 @@ module.exports = {
       const btnDownload = document.getElementById('btn-download-cropped');
 
       fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length) {
-          const file = e.target.files[0];
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            imgElement.src = ev.target.result;
-            dropzone.style.display = 'none';
-            editorBox.style.display = 'block';
+        if (e.target.files.length) loadCropFile(e.target.files[0]);
+      });
 
-            if (cropper) cropper.destroy();
-            cropper = new Cropper(imgElement, {
-              aspectRatio: NaN,
-              viewMode: 1,
-              autoCropArea: 0.8,
-              responsive: true
-            });
-          };
-          reader.readAsDataURL(file);
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) loadCropFile(e.dataTransfer.files[0]);
+      });
+
+      function loadCropFile(file) {
+        if (!file.type.startsWith('image/')) {
+          showToast('Please select a valid image file.', 'error');
+          return;
         }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          imgElement.src = ev.target.result;
+          dropzone.style.display = 'none';
+          editorBox.style.display = 'block';
+
+          if (cropper) cropper.destroy();
+          cropper = new Cropper(imgElement, {
+            aspectRatio: NaN,
+            viewMode: 1,
+            autoCropArea: 0.8,
+            responsive: true
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById('btn-change-crop-img').addEventListener('click', () => {
+        if (cropper) { cropper.destroy(); cropper = null; }
+        croppedCanvas = null;
+        fileInput.value = '';
+        editorBox.style.display = 'none';
+        dropzone.style.display = 'flex';
+        document.getElementById('crop-placeholder').style.display = 'block';
+        document.getElementById('crop-result-view').style.display = 'none';
+        document.getElementById('crop-download-box').style.display = 'none';
+        document.getElementById('cropped-badge').style.display = 'none';
       });
 
       document.querySelectorAll('.aspect-btn').forEach(btn => {
@@ -929,7 +995,8 @@ module.exports = {
         croppedCanvas = cropper.getCroppedCanvas();
         if (!croppedCanvas) return;
 
-        const dataUrl = croppedCanvas.toDataURL('image/jpeg', 0.92);
+        const fmt = document.getElementById('crop-format').value;
+        const dataUrl = fmt === 'image/png' ? croppedCanvas.toDataURL('image/png') : croppedCanvas.toDataURL(fmt, 0.92);
         document.getElementById('cropped-preview').src = dataUrl;
         document.getElementById('crop-meta-text').textContent = croppedCanvas.width + ' x ' + croppedCanvas.height + ' px';
 
@@ -942,9 +1009,11 @@ module.exports = {
 
       btnDownload.addEventListener('click', () => {
         if (!croppedCanvas) return;
+        const fmt = document.getElementById('crop-format').value;
+        const ext = fmt === 'image/png' ? 'png' : (fmt === 'image/webp' ? 'webp' : 'jpg');
         const link = document.createElement('a');
-        link.href = croppedCanvas.toDataURL('image/jpeg', 0.92);
-        link.download = 'smarthub-cropped.jpg';
+        link.href = fmt === 'image/png' ? croppedCanvas.toDataURL('image/png') : croppedCanvas.toDataURL(fmt, 0.92);
+        link.download = 'smarthub-cropped.' + ext;
         link.click();
       });
     `
@@ -1041,7 +1110,22 @@ module.exports = {
       fileInput.addEventListener('change', (e) => {
         if (e.target.files.length) {
           for (let file of e.target.files) {
+            if (!file.type.startsWith('image/')) continue;
             uploadedFiles.push(file);
+          }
+          renderQueue();
+        }
+      });
+
+      const img2pdfDropzone = document.getElementById('img2pdf-dropzone');
+      img2pdfDropzone.addEventListener('dragover', (e) => { e.preventDefault(); img2pdfDropzone.classList.add('dragover'); });
+      img2pdfDropzone.addEventListener('dragleave', () => img2pdfDropzone.classList.remove('dragover'));
+      img2pdfDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        img2pdfDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+          for (let file of e.dataTransfer.files) {
+            if (file.type.startsWith('image/')) uploadedFiles.push(file);
           }
           renderQueue();
         }
@@ -1049,11 +1133,13 @@ module.exports = {
 
       btnClear.addEventListener('click', () => {
         uploadedFiles = [];
+        generatedPdfBlob = null;
         fileInput.value = '';
         renderQueue();
         document.getElementById('img2pdf-placeholder').style.display = 'block';
         document.getElementById('img2pdf-result-view').style.display = 'none';
         document.getElementById('img2pdf-download-wrap').style.display = 'none';
+        document.getElementById('pdf-badge').style.display = 'none';
       });
 
       function renderQueue() {
@@ -1084,72 +1170,94 @@ module.exports = {
 
       btnGenerate.addEventListener('click', async () => {
         if (uploadedFiles.length === 0) return;
-        const { jsPDF } = window.jspdf;
-        const orientation = document.getElementById('pdf-orientation').value;
-        const format = document.getElementById('pdf-format').value;
+        btnGenerate.disabled = true;
+        btnGenerate.textContent = 'Converting to PDF...';
+        try {
+          const { jsPDF } = window.jspdf;
+          const orientation = document.getElementById('pdf-orientation').value;
+          const format = document.getElementById('pdf-format').value;
 
-        const doc = new jsPDF({
-          orientation: orientation,
-          unit: 'mm',
-          format: format
-        });
+          const doc = new jsPDF({
+            orientation: orientation,
+            unit: 'mm',
+            format: format
+          });
 
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const pageHeight = doc.internal.pageSize.getHeight();
-        const margin = 10;
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const margin = 10;
 
-        for (let i = 0; i < uploadedFiles.length; i++) {
-          if (i > 0) doc.addPage(format, orientation);
-          const imgData = await readFileAsDataURL(uploadedFiles[i]);
-          const imgProps = await getImageProperties(imgData);
+          for (let i = 0; i < uploadedFiles.length; i++) {
+            if (i > 0) doc.addPage(format, orientation);
+            const imgData = await readFileAsDataURL(uploadedFiles[i]);
+            const img = await loadImgElement(imgData);
 
-          const maxW = pageWidth - (margin * 2);
-          const maxH = pageHeight - (margin * 2);
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            const cx = c.getContext('2d');
+            cx.fillStyle = '#ffffff';
+            cx.fillRect(0, 0, c.width, c.height);
+            cx.drawImage(img, 0, 0);
+            const safeJpg = c.toDataURL('image/jpeg', 0.92);
 
-          let w = maxW;
-          let h = (imgProps.height * w) / imgProps.width;
+            const maxW = pageWidth - (margin * 2);
+            const maxH = pageHeight - (margin * 2);
 
-          if (h > maxH) {
-            h = maxH;
-            w = (imgProps.width * h) / imgProps.height;
+            let w = maxW;
+            let h = (img.naturalHeight * w) / img.naturalWidth;
+
+            if (h > maxH) {
+              h = maxH;
+              w = (img.naturalWidth * h) / img.naturalHeight;
+            }
+
+            const x = (pageWidth - w) / 2;
+            const y = (pageHeight - h) / 2;
+
+            doc.addImage(safeJpg, 'JPEG', x, y, w, h);
           }
 
-          const x = (pageWidth - w) / 2;
-          const y = (pageHeight - h) / 2;
-
-          doc.addImage(imgData, 'JPEG', x, y, w, h);
+          generatedPdfBlob = doc.output('blob');
+          document.getElementById('result-pdf-name').textContent = 'smarthub-' + uploadedFiles.length + '-images.pdf';
+          document.getElementById('result-pdf-meta').textContent = uploadedFiles.length + ' page(s) • ' + (generatedPdfBlob.size/1024).toFixed(1) + ' KB';
+          document.getElementById('img2pdf-placeholder').style.display = 'none';
+          document.getElementById('img2pdf-result-view').style.display = 'block';
+          document.getElementById('img2pdf-download-wrap').style.display = 'block';
+          document.getElementById('pdf-badge').style.display = 'inline-block';
+          showToast('PDF created successfully with ' + uploadedFiles.length + ' page(s)!', 'success');
+        } catch (err) {
+          showToast('Failed to convert images: ' + (err.message || 'Check image files'), 'error');
+        } finally {
+          btnGenerate.disabled = uploadedFiles.length === 0;
+          btnGenerate.textContent = 'Convert Images to PDF';
         }
-
-        generatedPdfBlob = doc.output('blob');
-        document.getElementById('result-pdf-name').textContent = 'smarthub-' + uploadedFiles.length + '-images.pdf';
-        document.getElementById('result-pdf-meta').textContent = uploadedFiles.length + ' page(s) • ' + (generatedPdfBlob.size/1024).toFixed(1) + ' KB';
-        document.getElementById('img2pdf-placeholder').style.display = 'none';
-        document.getElementById('img2pdf-result-view').style.display = 'block';
-        document.getElementById('img2pdf-download-wrap').style.display = 'block';
-        document.getElementById('pdf-badge').style.display = 'inline-block';
-        showToast('PDF created successfully with ' + uploadedFiles.length + ' page(s)!', 'success');
       });
 
       btnDownload.addEventListener('click', () => {
         if (!generatedPdfBlob) return;
+        const url = URL.createObjectURL(generatedPdfBlob);
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(generatedPdfBlob);
+        link.href = url;
         link.download = 'smarthub-document.pdf';
         link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
       });
 
       function readFileAsDataURL(file) {
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => reject(new Error('Failed to read ' + file.name));
           reader.readAsDataURL(file);
         });
       }
 
-      function getImageProperties(url) {
-        return new Promise((resolve) => {
+      function loadImgElement(url) {
+        return new Promise((resolve, reject) => {
           const img = new Image();
-          img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Invalid image format'));
           img.src = url;
         });
       }
@@ -1173,11 +1281,19 @@ module.exports = {
 
           <div id="bg-controls" style="display:none; margin-top:1.25rem;">
             <div class="form-group">
+              <label class="form-label" for="bg-algo-mode">Removal Method</label>
+              <select class="form-control" id="bg-algo-mode">
+                <option value="flood" selected>Smart Edge Flood-Fill (Recommended - Protects Subject)</option>
+                <option value="global">Global Color Key (Studio / Green Screen)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
               <label class="form-label" style="display:flex; justify-content:space-between;">
                 <span>Color Detection Sensitivity / Tolerance</span>
-                <span id="tol-val" style="font-weight:700; color:var(--primary);">35%</span>
+                <span id="tol-val" style="font-weight:700; color:var(--primary);">32%</span>
               </label>
-              <input type="range" class="form-range" id="bg-tolerance" min="5" max="85" value="35">
+              <input type="range" class="range-slider" id="bg-tolerance" min="5" max="80" value="32">
             </div>
 
             <div class="form-group">
@@ -1191,9 +1307,12 @@ module.exports = {
               </select>
             </div>
 
-            <button class="btn btn-primary btn-block" id="btn-reprocess-bg" style="margin-top:0.75rem;">
-              <span>✨ Re-process Background</span>
-            </button>
+            <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+              <button type="button" class="btn btn-primary" id="btn-reprocess-bg" style="flex:2;">
+                <span>✨ Re-process Background</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-reset-bg" style="flex:1;">Reset</button>
+            </div>
           </div>
         </div>
 
@@ -1218,10 +1337,12 @@ module.exports = {
       const dropzone = document.getElementById('bg-dropzone');
       const fileInput = document.getElementById('bg-file');
       const controls = document.getElementById('bg-controls');
+      const algoMode = document.getElementById('bg-algo-mode');
       const tolSlider = document.getElementById('bg-tolerance');
       const tolVal = document.getElementById('tol-val');
       const replaceMode = document.getElementById('bg-replace-mode');
       const btnReprocess = document.getElementById('btn-reprocess-bg');
+      const btnResetBg = document.getElementById('btn-reset-bg');
       const placeholder = document.getElementById('bg-placeholder');
       const canvas = document.getElementById('bg-canvas');
       const ctx = canvas.getContext('2d');
@@ -1231,7 +1352,6 @@ module.exports = {
       let originalImg = null;
       let rawPixels = null;
 
-      dropzone.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
         if (e.target.files.length) handleImage(e.target.files[0]);
       });
@@ -1248,16 +1368,44 @@ module.exports = {
         tolVal.textContent = tolSlider.value + '%';
       });
 
+      btnResetBg.addEventListener('click', () => {
+        originalImg = null;
+        rawPixels = null;
+        fileInput.value = '';
+        dropzone.style.display = 'flex';
+        controls.style.display = 'none';
+        canvas.style.display = 'none';
+        dlWrap.style.display = 'none';
+        placeholder.style.display = 'block';
+      });
+
       function handleImage(file) {
+        if (!file.type.startsWith('image/')) {
+          showToast('Please upload a valid image file (JPG, PNG, WebP).', 'error');
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          showToast('Image exceeds 20MB limit.', 'error');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
+          img.onerror = () => showToast('Could not decode image.', 'error');
           img.onload = () => {
             originalImg = img;
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
-            ctx.drawImage(img, 0, 0);
+            const maxEdge = 2400;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (Math.max(w, h) > maxEdge) {
+              const s = maxEdge / Math.max(w, h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
+            }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
             rawPixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            dropzone.style.display = 'none';
             controls.style.display = 'block';
             placeholder.style.display = 'none';
             canvas.style.display = 'block';
@@ -1276,63 +1424,73 @@ module.exports = {
         const src = rawPixels.data;
         const imgData = ctx.createImageData(w, h);
         const dst = imgData.data;
+        dst.set(src);
 
-        // Sample corner pixels to determine background reference color
         const corners = [
-          0, // top-left
-          (w - 1) * 4, // top-right
-          ((h - 1) * w) * 4, // bottom-left
-          ((h - 1) * w + (w - 1)) * 4 // bottom-right
+          0,
+          (w - 1) * 4,
+          ((h - 1) * w) * 4,
+          ((h - 1) * w + (w - 1)) * 4
         ];
-
         let bgR = 0, bgG = 0, bgB = 0;
-        corners.forEach(idx => {
-          bgR += src[idx];
-          bgG += src[idx + 1];
-          bgB += src[idx + 2];
-        });
+        corners.forEach(idx => { bgR += src[idx]; bgG += src[idx + 1]; bgB += src[idx + 2]; });
         bgR /= 4; bgG /= 4; bgB /= 4;
 
-        const tolerance = (parseInt(tolSlider.value) / 100) * 441; // Max RGB distance is sqrt(255^2*3) ~ 441.67
+        const tolerance = (parseInt(tolSlider.value, 10) / 100) * 441;
+        const tolSq = tolerance * tolerance;
         const bgChoice = replaceMode.value;
-
         let fillR = 0, fillG = 0, fillB = 0, fillA = 0;
-        if (bgChoice !== 'transparent') {
-          if (bgChoice.startsWith('#')) {
-            fillR = parseInt(bgChoice.slice(1, 3), 16);
-            fillG = parseInt(bgChoice.slice(3, 5), 16);
-            fillB = parseInt(bgChoice.slice(5, 7), 16);
-            fillA = 255;
+        if (bgChoice !== 'transparent' && bgChoice.startsWith('#')) {
+          fillR = parseInt(bgChoice.slice(1, 3), 16);
+          fillG = parseInt(bgChoice.slice(3, 5), 16);
+          fillB = parseInt(bgChoice.slice(5, 7), 16);
+          fillA = 255;
+        }
+
+        const totalPx = w * h;
+        const isBg = new Uint8Array(totalPx);
+
+        if (algoMode.value === 'flood') {
+          const visited = new Uint8Array(totalPx);
+          const queue = new Int32Array(totalPx);
+          let head = 0, tail = 0;
+          const seed = (p) => {
+            if (visited[p]) return;
+            const idx = p * 4;
+            const dr = src[idx] - bgR, dg = src[idx + 1] - bgG, db = src[idx + 2] - bgB;
+            if (dr * dr + dg * dg + db * db <= tolSq) {
+              visited[p] = 1;
+              isBg[p] = 1;
+              queue[tail++] = p;
+            }
+          };
+          for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+          for (let y = 1; y < h - 1; y++) { seed(y * w); seed(y * w + w - 1); }
+
+          while (head < tail) {
+            const p = queue[head++];
+            const x = p % w, y = (p - x) / w;
+            if (x > 0) seed(p - 1);
+            if (x + 1 < w) seed(p + 1);
+            if (y > 0) seed(p - w);
+            if (y + 1 < h) seed(p + w);
+          }
+        } else {
+          for (let p = 0; p < totalPx; p++) {
+            const idx = p * 4;
+            const dr = src[idx] - bgR, dg = src[idx + 1] - bgG, db = src[idx + 2] - bgB;
+            if (dr * dr + dg * dg + db * db <= tolSq) isBg[p] = 1;
           }
         }
 
-        for (let i = 0; i < src.length; i += 4) {
-          const r = src[i];
-          const g = src[i + 1];
-          const b = src[i + 2];
-          const a = src[i + 3];
-
-          // Euclidean color distance from background sample
-          const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
-
-          if (dist < tolerance) {
-            // Match background
+        for (let p = 0; p < totalPx; p++) {
+          if (isBg[p]) {
+            const idx = p * 4;
             if (bgChoice === 'transparent') {
-              dst[i] = r;
-              dst[i + 1] = g;
-              dst[i + 2] = b;
-              dst[i + 3] = 0; // Transparent
+              dst[idx + 3] = 0;
             } else {
-              dst[i] = fillR;
-              dst[i + 1] = fillG;
-              dst[i + 2] = fillB;
-              dst[i + 3] = fillA;
+              dst[idx] = fillR; dst[idx + 1] = fillG; dst[idx + 2] = fillB; dst[idx + 3] = fillA;
             }
-          } else {
-            dst[i] = r;
-            dst[i + 1] = g;
-            dst[i + 2] = b;
-            dst[i + 3] = a;
           }
         }
 
@@ -1342,6 +1500,7 @@ module.exports = {
 
       btnReprocess.addEventListener('click', removeBackground);
       replaceMode.addEventListener('change', removeBackground);
+      algoMode.addEventListener('change', removeBackground);
 
       btnDownload.addEventListener('click', () => {
         const link = document.createElement('a');
@@ -3887,6 +4046,398 @@ module.exports = {
 
         btnDownload.addEventListener('click', performFullQualityDownload);
         if (btnUpscaleDownload) btnUpscaleDownload.addEventListener('click', performFullQualityDownload);
+      })();
+    `
+  },
+
+  // 9. Universal Image Converter (JPG / PNG / WebP)
+  "image-converter": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="dropzone" id="icv-dropzone">
+            <input type="file" id="icv-file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </div>
+            <div class="dropzone-title">Upload Any Image to Convert</div>
+            <div class="dropzone-subtitle">Supports JPG, PNG, WebP, GIF, BMP, SVG (Max 25MB)</div>
+          </div>
+
+          <div id="icv-info" class="file-preview-card" style="display:none; margin-top:1rem;">
+            <div class="file-preview-info">
+              <img id="icv-thumb" src="" alt="Thumbnail">
+              <div>
+                <div class="file-name" id="icv-name">image.png</div>
+                <div class="file-meta" id="icv-meta">0 KB</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-icv-reset">Reset</button>
+          </div>
+
+          <div class="form-row" style="margin-top:1.25rem;">
+            <div class="form-group">
+              <label class="form-label" for="icv-format">Target Format</label>
+              <select class="form-control" id="icv-format">
+                <option value="image/webp">WEBP (Smallest Web Size)</option>
+                <option value="image/png">PNG (Lossless + Transparent)</option>
+                <option value="image/jpeg">JPG / JPEG (Universal)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="icv-bg">JPG Transparency Fill</label>
+              <input type="color" id="icv-bg" value="#ffffff" style="width:100%; height:42px; border:1px solid var(--border-color); border-radius:var(--radius-sm); cursor:pointer;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="range-header">
+              <label class="form-label" for="icv-quality">Output Quality: <strong id="icv-q-val" style="color:var(--primary);">92%</strong></label>
+            </div>
+            <input type="range" class="range-slider" id="icv-quality" min="30" max="100" value="92">
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-icv-convert" style="width:100%;" disabled>
+            Convert Image Format
+          </button>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box" style="height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="result-header">
+                <span class="result-title">Converted Output</span>
+                <span class="badge badge-success" id="icv-badge" style="display:none;">Ready</span>
+              </div>
+              <div id="icv-placeholder" style="text-align:center; padding:3rem 1rem; color:var(--text-muted);">
+                <p>Upload any image to convert cleanly between JPG, PNG, and WebP formats.</p>
+              </div>
+              <div id="icv-result-view" style="display:none; text-align:center;">
+                <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); overflow:hidden; margin-bottom:1rem; max-height:260px; background:var(--bg-surface);">
+                  <img id="icv-preview" src="" alt="Converted Preview" style="max-height:260px; margin:0 auto; object-fit:contain;">
+                </div>
+                <div class="file-meta" id="icv-out-meta" style="font-weight:600; color:var(--text-main);"></div>
+              </div>
+            </div>
+            <div id="icv-dl-wrap" style="display:none; margin-top:1.5rem;">
+              <button type="button" class="btn btn-success" id="btn-icv-dl" style="width:100%;">
+                ⬇ Download Converted Image
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        let srcImg = null, srcFile = null, outBlob = null, baseName = 'converted';
+        const dropzone = document.getElementById('icv-dropzone');
+        const fileInput = document.getElementById('icv-file');
+        const formatSel = document.getElementById('icv-format');
+        const bgInput = document.getElementById('icv-bg');
+        const qSlider = document.getElementById('icv-quality');
+        const qVal = document.getElementById('icv-q-val');
+        const btnConvert = document.getElementById('btn-icv-convert');
+        const btnReset = document.getElementById('btn-icv-reset');
+        const btnDl = document.getElementById('btn-icv-dl');
+
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+          if (e.dataTransfer.files.length) loadIcv(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => { if (e.target.files.length) loadIcv(e.target.files[0]); });
+
+        qSlider.addEventListener('input', () => { qVal.textContent = qSlider.value + '%'; if (srcImg) convertNow(); });
+        formatSel.addEventListener('change', () => { if (srcImg) convertNow(); });
+        bgInput.addEventListener('input', () => { if (srcImg) convertNow(); });
+        btnConvert.addEventListener('click', convertNow);
+
+        btnReset.addEventListener('click', () => {
+          srcImg = null; srcFile = null; outBlob = null; fileInput.value = '';
+          dropzone.style.display = 'flex';
+          document.getElementById('icv-info').style.display = 'none';
+          btnConvert.disabled = true;
+          document.getElementById('icv-placeholder').style.display = 'block';
+          document.getElementById('icv-result-view').style.display = 'none';
+          document.getElementById('icv-dl-wrap').style.display = 'none';
+          document.getElementById('icv-badge').style.display = 'none';
+        });
+
+        function loadIcv(file) {
+          if (!file.type.startsWith('image/')) { showToast('Please select a valid image file.', 'error'); return; }
+          if (file.size > 25 * 1024 * 1024) { showToast('Max file size is 25MB.', 'error'); return; }
+          srcFile = file;
+          baseName = file.name.replace(/\\.[^/.]+$/, '');
+          const r = new FileReader();
+          r.onload = (ev) => {
+            srcImg = new Image();
+            srcImg.onerror = () => showToast('Could not decode image.', 'error');
+            srcImg.onload = () => {
+              document.getElementById('icv-thumb').src = ev.target.result;
+              document.getElementById('icv-name').textContent = file.name;
+              document.getElementById('icv-meta').textContent = (file.size / 1024).toFixed(1) + ' KB • ' + srcImg.naturalWidth + 'x' + srcImg.naturalHeight + 'px';
+              dropzone.style.display = 'none';
+              document.getElementById('icv-info').style.display = 'flex';
+              btnConvert.disabled = false;
+              convertNow();
+            };
+            srcImg.src = ev.target.result;
+          };
+          r.readAsDataURL(file);
+        }
+
+        function convertNow() {
+          if (!srcImg) return;
+          const fmt = formatSel.value;
+          const q = parseInt(qSlider.value, 10) / 100;
+          const c = document.createElement('canvas');
+          c.width = srcImg.naturalWidth || 1024;
+          c.height = srcImg.naturalHeight || 1024;
+          const cx = c.getContext('2d');
+          if (fmt === 'image/jpeg') {
+            cx.fillStyle = bgInput.value || '#ffffff';
+            cx.fillRect(0, 0, c.width, c.height);
+          }
+          cx.drawImage(srcImg, 0, 0, c.width, c.height);
+          c.toBlob((blob) => {
+            if (!blob) { showToast('Browser could not encode this format.', 'error'); return; }
+            outBlob = blob;
+            document.getElementById('icv-preview').src = URL.createObjectURL(blob);
+            const extLabel = fmt === 'image/png' ? 'PNG' : (fmt === 'image/webp' ? 'WEBP' : 'JPG');
+            document.getElementById('icv-out-meta').textContent = extLabel + ' • ' + (blob.size / 1024).toFixed(1) + ' KB • ' + c.width + 'x' + c.height + 'px';
+            document.getElementById('icv-placeholder').style.display = 'none';
+            document.getElementById('icv-result-view').style.display = 'block';
+            document.getElementById('icv-dl-wrap').style.display = 'block';
+            document.getElementById('icv-badge').style.display = 'inline-block';
+          }, fmt, fmt === 'image/png' ? undefined : q);
+        }
+
+        btnDl.addEventListener('click', () => {
+          if (!outBlob) return;
+          const fmt = formatSel.value;
+          const ext = fmt === 'image/png' ? 'png' : (fmt === 'image/webp' ? 'webp' : 'jpg');
+          const url = URL.createObjectURL(outBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = baseName + '.' + ext;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+          showToast('Converted image downloaded!', 'success');
+        });
+      })();
+    `
+  },
+
+  // 10. Image Enhancer & Sharpener
+  "image-enhancer": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="dropzone" id="ieh-dropzone">
+            <input type="file" id="ieh-file" accept="image/jpeg,image/png,image/webp">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div class="dropzone-title">Upload Photo to Enhance Quality</div>
+            <div class="dropzone-subtitle">Auto-fix lighting, boost clarity, sharpen blurry photos &amp; upscale</div>
+          </div>
+
+          <div id="ieh-controls" style="display:none; margin-top:1rem;">
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+              <button type="button" class="btn btn-primary" id="btn-ieh-auto" style="flex:2;">✨ 1-Click Auto Enhance</button>
+              <button type="button" class="btn btn-secondary" id="btn-ieh-reset" style="flex:1;">Reset</button>
+            </div>
+
+            <div class="form-group">
+              <div class="range-header"><label class="form-label">Sharpness / De-Blur</label><span id="ieh-v-sharp">30%</span></div>
+              <input type="range" class="range-slider" id="ieh-sharp" min="0" max="100" value="30">
+            </div>
+            <div class="form-group">
+              <div class="range-header"><label class="form-label">Contrast &amp; Clarity</label><span id="ieh-v-contrast">112%</span></div>
+              <input type="range" class="range-slider" id="ieh-contrast" min="70" max="160" value="112">
+            </div>
+            <div class="form-group">
+              <div class="range-header"><label class="form-label">Brightness</label><span id="ieh-v-bright">105%</span></div>
+              <input type="range" class="range-slider" id="ieh-bright" min="70" max="150" value="105">
+            </div>
+            <div class="form-group">
+              <div class="range-header"><label class="form-label">Color Vibrance</label><span id="ieh-v-sat">118%</span></div>
+              <input type="range" class="range-slider" id="ieh-sat" min="50" max="180" value="118">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ieh-scale">Resolution Upscale</label>
+              <select class="form-control" id="ieh-scale">
+                <option value="1" selected>Original Resolution (1x)</option>
+                <option value="2">2x HD Upscale</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box" style="height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="result-header">
+                <span class="result-title">Enhanced Preview</span>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-ieh-compare" style="display:none;">Hold for Original</button>
+              </div>
+              <div id="ieh-placeholder" style="text-align:center; padding:3rem 1rem; color:var(--text-muted);">
+                <p>Upload a dark, dull, or blurry photo to enhance lighting, sharpness, and color richness in seconds.</p>
+              </div>
+              <canvas id="ieh-canvas" style="display:none; max-width:100%; max-height:420px; margin:0 auto; border-radius:var(--radius-md);"></canvas>
+            </div>
+            <div id="ieh-dl-wrap" style="display:none; margin-top:1rem;">
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn btn-success" id="btn-ieh-dl-png" style="flex:1;">⬇ Download HD PNG</button>
+                <button type="button" class="btn btn-primary" id="btn-ieh-dl-jpg" style="flex:1;">⬇ Download JPG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        let srcImg = null, baseName = 'enhanced';
+        const dropzone = document.getElementById('ieh-dropzone');
+        const fileInput = document.getElementById('ieh-file');
+        const canvas = document.getElementById('ieh-canvas');
+        const ctx = canvas.getContext('2d');
+        const sharpEl = document.getElementById('ieh-sharp');
+        const contrastEl = document.getElementById('ieh-contrast');
+        const brightEl = document.getElementById('ieh-bright');
+        const satEl = document.getElementById('ieh-sat');
+        const scaleEl = document.getElementById('ieh-scale');
+        const btnCompare = document.getElementById('btn-ieh-compare');
+
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+          if (e.dataTransfer.files.length) loadIeh(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => { if (e.target.files.length) loadIeh(e.target.files[0]); });
+
+        function loadIeh(file) {
+          if (!file.type.startsWith('image/')) { showToast('Please select a valid image.', 'error'); return; }
+          baseName = file.name.replace(/\\.[^/.]+$/, '');
+          const r = new FileReader();
+          r.onload = (ev) => {
+            srcImg = new Image();
+            srcImg.onload = () => {
+              dropzone.style.display = 'none';
+              document.getElementById('ieh-controls').style.display = 'block';
+              document.getElementById('ieh-placeholder').style.display = 'none';
+              canvas.style.display = 'block';
+              document.getElementById('ieh-dl-wrap').style.display = 'block';
+              btnCompare.style.display = 'inline-flex';
+              renderEnhanced(false);
+            };
+            srcImg.src = ev.target.result;
+          };
+          r.readAsDataURL(file);
+        }
+
+        function applySharpen(imgData, amount) {
+          if (amount <= 0) return imgData;
+          const w = imgData.width, h = imgData.height;
+          const src = imgData.data;
+          const out = new Uint8ClampedArray(src);
+          const mix = amount / 100;
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const i = (y * w + x) * 4;
+              for (let c = 0; c < 3; c++) {
+                const center = src[i + c] * 5;
+                const neighbors = src[i - 4 + c] + src[i + 4 + c] + src[i - w * 4 + c] + src[i + w * 4 + c];
+                const sharp = center - neighbors;
+                out[i + c] = Math.max(0, Math.min(255, src[i + c] * (1 - mix) + sharp * mix));
+              }
+            }
+          }
+          imgData.data.set(out);
+          return imgData;
+        }
+
+        function renderEnhanced(showOrig) {
+          if (!srcImg) return;
+          document.getElementById('ieh-v-sharp').textContent = sharpEl.value + '%';
+          document.getElementById('ieh-v-contrast').textContent = contrastEl.value + '%';
+          document.getElementById('ieh-v-bright').textContent = brightEl.value + '%';
+          document.getElementById('ieh-v-sat').textContent = satEl.value + '%';
+
+          const sc = parseInt(scaleEl.value, 10) || 1;
+          let w = srcImg.naturalWidth * sc;
+          let h = srcImg.naturalHeight * sc;
+          const maxDim = 3200;
+          if (Math.max(w, h) > maxDim) {
+            const f = maxDim / Math.max(w, h);
+            w = Math.round(w * f);
+            h = Math.round(h * f);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          if (showOrig) {
+            ctx.filter = 'none';
+            ctx.drawImage(srcImg, 0, 0, w, h);
+            return;
+          }
+
+          ctx.filter = 'brightness(' + brightEl.value + '%) contrast(' + contrastEl.value + '%) saturate(' + satEl.value + '%)';
+          ctx.drawImage(srcImg, 0, 0, w, h);
+          ctx.filter = 'none';
+
+          const sharpAmt = parseInt(sharpEl.value, 10);
+          if (sharpAmt > 0 && w * h <= 4500000) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            applySharpen(imgData, sharpAmt * 0.7);
+            ctx.putImageData(imgData, 0, 0);
+          }
+        }
+
+        [sharpEl, contrastEl, brightEl, satEl, scaleEl].forEach(el => {
+          el.addEventListener('input', () => renderEnhanced(false));
+          el.addEventListener('change', () => renderEnhanced(false));
+        });
+
+        document.getElementById('btn-ieh-auto').addEventListener('click', () => {
+          sharpEl.value = 45; contrastEl.value = 118; brightEl.value = 107; satEl.value = 122;
+          renderEnhanced(false);
+          showToast('Auto-enhanced photo clarity & colors! ✨', 'success');
+        });
+
+        document.getElementById('btn-ieh-reset').addEventListener('click', () => {
+          srcImg = null; fileInput.value = '';
+          sharpEl.value = 30; contrastEl.value = 112; brightEl.value = 105; satEl.value = 118; scaleEl.value = '1';
+          dropzone.style.display = 'flex';
+          document.getElementById('ieh-controls').style.display = 'none';
+          document.getElementById('ieh-placeholder').style.display = 'block';
+          canvas.style.display = 'none';
+          document.getElementById('ieh-dl-wrap').style.display = 'none';
+          btnCompare.style.display = 'none';
+        });
+
+        btnCompare.addEventListener('pointerdown', () => renderEnhanced(true));
+        btnCompare.addEventListener('pointerup', () => renderEnhanced(false));
+        btnCompare.addEventListener('pointerleave', () => renderEnhanced(false));
+
+        document.getElementById('btn-ieh-dl-png').addEventListener('click', () => {
+          const a = document.createElement('a'); a.download = baseName + '-enhanced.png'; a.href = canvas.toDataURL('image/png'); a.click();
+          showToast('Enhanced PNG downloaded!', 'success');
+        });
+        document.getElementById('btn-ieh-dl-jpg').addEventListener('click', () => {
+          const a = document.createElement('a'); a.download = baseName + '-enhanced.jpg'; a.href = canvas.toDataURL('image/jpeg', 0.94); a.click();
+          showToast('Enhanced JPG downloaded!', 'success');
+        });
       })();
     `
   }

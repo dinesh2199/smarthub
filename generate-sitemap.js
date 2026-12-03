@@ -2,7 +2,7 @@ const fs = require('fs');
 const { SMARTHUB_TOOLS } = require('./assets/js/tools-data.js');
 
 const baseUrl = 'https://smarthub.rk-solutions.co.in';
-const today = '2026-12-02';
+const today = '2026-12-03';
 
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
@@ -13,6 +13,7 @@ const staticPages = [
   { url: 'about.html', priority: '0.7', freq: 'monthly' },
   { url: 'contact.html', priority: '0.7', freq: 'monthly' },
   { url: 'privacy-policy.html', priority: '0.5', freq: 'monthly' },
+  { url: 'cookie-policy.html', priority: '0.5', freq: 'monthly' },
   { url: 'terms.html', priority: '0.5', freq: 'monthly' },
   { url: 'disclaimer.html', priority: '0.5', freq: 'monthly' }
 ];

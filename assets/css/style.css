@@ -1,10 +1,10 @@
 /* ===================================================================
    SMARTHUB - All-in-One Online Tools Website
    Theme: Modern Blue, White & Subtle Purple Gradients
-   Version: 1.0.0
+   Version: 2.0.0 (Performance & Core Web Vitals Optimized)
 =================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts loaded non-blocking via <link> in HTML head for faster FCP/LCP */
 
 :root {
   /* Color Palette */
@@ -506,6 +506,7 @@ ul, ol {
 }
 
 .search-box {
+  position: relative;
   display: flex;
   align-items: center;
   background: var(--bg-surface);
@@ -1573,4 +1574,105 @@ body {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* ===================================================================
+   Upgrade v2.0: Accessibility, Hero CTAs, Stats & Directory Controls
+=================================================================== */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem auto 1.25rem;
+}
+
+.hero-stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 1.5rem auto 0;
+  padding: 0.85rem 1.5rem;
+  max-width: 780px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.hero-stat-item strong {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.directory-controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.85rem;
+}
+
+.sort-select {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-section .container > * {
+  animation: fadeInUp 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .btn, .cat-filter-btn, .search-chip, .quick-tag {
+    min-height: 40px;
+  }
+  .hero-stats-bar {
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem;
+  }
+  .hero-stat-item {
+    font-size: 0.8rem;
+  }
+}
+
 

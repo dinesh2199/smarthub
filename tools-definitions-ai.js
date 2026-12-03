@@ -403,18 +403,39 @@ module.exports = {
       const RULES = [
         { pattern: /\\b(teh)\\b/gi, fix: 'the', type: 'Spelling error', desc: 'Typo detected: "teh" -> "the"' },
         { pattern: /\\b(recieve)\\b/gi, fix: 'receive', type: 'Spelling error', desc: 'Rule: "i" before "e" except after "c"' },
+        { pattern: /\\b(beleive)\\b/gi, fix: 'believe', type: 'Spelling error', desc: 'Misspelled: "beleive" -> "believe"' },
         { pattern: /\\b(seperate)\\b/gi, fix: 'separate', type: 'Spelling error', desc: 'Misspelled: "seperate" -> "separate"' },
         { pattern: /\\b(definately)\\b/gi, fix: 'definitely', type: 'Spelling error', desc: 'Misspelled: "definately" -> "definitely"' },
         { pattern: /\\b(occured)\\b/gi, fix: 'occurred', type: 'Spelling error', desc: 'Double "r": "occured" -> "occurred"' },
         { pattern: /\\b(untill)\\b/gi, fix: 'until', type: 'Spelling error', desc: 'Single "l": "untill" -> "until"' },
+        { pattern: /\\b(becuase)\\b/gi, fix: 'because', type: 'Spelling error', desc: 'Misspelled: "becuase" -> "because"' },
+        { pattern: /\\b(enviroment)\\b/gi, fix: 'environment', type: 'Spelling error', desc: 'Missing "n": "enviroment" -> "environment"' },
+        { pattern: /\\b(goverment)\\b/gi, fix: 'government', type: 'Spelling error', desc: 'Missing "n": "goverment" -> "government"' },
+        { pattern: /\\b(neccessary)\\b/gi, fix: 'necessary', type: 'Spelling error', desc: 'Single "c", double "s": "necessary"' },
+        { pattern: /\\b(tommorow)\\b/gi, fix: 'tomorrow', type: 'Spelling error', desc: 'Single "m", double "r": "tomorrow"' },
+        { pattern: /\\b(grammer)\\b/gi, fix: 'grammar', type: 'Spelling error', desc: 'Misspelled: "grammer" -> "grammar"' },
+        { pattern: /\\b(wich)\\b/gi, fix: 'which', type: 'Spelling error', desc: 'Misspelled: "wich" -> "which"' },
+        { pattern: /\\b(thier)\\b/gi, fix: 'their', type: 'Spelling error', desc: 'Misspelled: "thier" -> "their"' },
+        { pattern: /\\b(freind)\\b/gi, fix: 'friend', type: 'Spelling error', desc: 'Misspelled: "freind" -> "friend"' },
+        { pattern: /\\b(accomodate)\\b/gi, fix: 'accommodate', type: 'Spelling error', desc: 'Double "c" and double "m": "accommodate"' },
+        { pattern: /\\b(begining)\\b/gi, fix: 'beginning', type: 'Spelling error', desc: 'Double "n": "beginning"' },
+        { pattern: /\\b(sucess)\\b/gi, fix: 'success', type: 'Spelling error', desc: 'Double "c": "success"' },
+        { pattern: /\\b(calender)\\b/gi, fix: 'calendar', type: 'Spelling error', desc: 'Ends in "-ar": "calendar"' },
+        { pattern: /\\b(should|could|would)\\s+of\\b/gi, fix: '$1 have', type: 'Grammar error', desc: 'Use "have" instead of "of" after modal verbs' },
         { pattern: /\\b(their)\\s+(are|is)\\b/gi, fix: 'there $2', type: 'Grammar error', desc: 'Confusion of "their" (belonging) with "there"' },
-        { pattern: /\\b(your)\\s+(welcome|right|wrong)\\b/gi, fix: "you're $2", type: "Grammar error", desc: "Use contraction you're (you are)" },
-        { pattern: /\\b(its)\\s+(a|the|not|going)\\b/gi, fix: "it's $2", type: 'Punctuation error', desc: 'Needs apostrophe for "it is"' },
+        { pattern: /\\b(your)\\s+(welcome|right|wrong|ready)\\b/gi, fix: "you're $2", type: "Grammar error", desc: "Use contraction you're (you are)" },
+        { pattern: /\\b(its)\\s+(a|the|not|going|very)\\b/gi, fix: "it's $2", type: 'Punctuation error', desc: 'Needs apostrophe for "it is"' },
+        { pattern: /\\si\\s/g, fix: ' I ', type: 'Capitalization', desc: 'Pronoun "I" should always be capitalized' },
         { pattern: /\\b(\\w+)\\s+\\1\\b/gi, fix: '$1', type: 'Duplicate word', desc: 'Repeated word removed' },
         { pattern: /\\s+,/g, fix: ',', type: 'Punctuation error', desc: 'Extra space before comma' },
         { pattern: /\\s+\\./g, fix: '.', type: 'Punctuation error', desc: 'Extra space before period' },
+        { pattern: / {2,}/g, fix: ' ', type: 'Spacing', desc: 'Multiple consecutive spaces' },
         { pattern: /\\b(alot)\\b/gi, fix: 'a lot', type: 'Grammar error', desc: '"a lot" should be two words' }
       ];
+
+      function escGrammar(s) {
+        return String(s).replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c]));
+      }
 
       btnSample.addEventListener('click', () => {
         inputEl.value = "Teh team will recieve their report untill tomorrow. It was a alot of work and its very important that your ready. We must not make the the same mistake.";
@@ -423,13 +444,17 @@ module.exports = {
 
       function analyzeText() {
         const text = inputEl.value;
+        if (text.length > 25000) {
+          showToast('Text exceeds 25,000 character browser limit. Please check in smaller sections.', 'error');
+          return;
+        }
         const words = text.trim().split(/\\s+/).filter(Boolean).length;
         statWords.textContent = words;
 
         let detected = [];
         RULES.forEach(r => {
           let match;
-          const re = new RegExp(r.pattern.source, 'gi');
+          const re = new RegExp(r.pattern.source, r.pattern.flags.includes('g') ? r.pattern.flags : r.pattern.flags + 'g');
           while ((match = re.exec(text)) !== null) {
             detected.push({
               match: match[0],
@@ -451,10 +476,10 @@ module.exports = {
           issuesList.innerHTML = detected.map(d => \`
             <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.5rem 0.75rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
               <div>
-                <span class="badge badge-warning" style="font-size:0.75rem;">\${d.type}</span>
-                <span style="font-size:0.875rem; font-weight:600; margin-left:0.5rem; text-decoration:line-through; color:var(--danger, #ef4444);">\${d.match}</span>
-                <span style="font-size:0.875rem; font-weight:600; margin-left:0.25rem; color:var(--success, #10b981);">→ \${d.fix}</span>
-                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem;">\${d.desc}</div>
+                <span class="badge badge-warning" style="font-size:0.75rem;">\${escGrammar(d.type)}</span>
+                <span style="font-size:0.875rem; font-weight:600; margin-left:0.5rem; text-decoration:line-through; color:var(--danger, #ef4444);">\${escGrammar(d.match)}</span>
+                <span style="font-size:0.875rem; font-weight:600; margin-left:0.25rem; color:var(--success, #10b981);">→ \${escGrammar(d.fix)}</span>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem;">\${escGrammar(d.desc)}</div>
               </div>
             </div>
           \`).join('');
@@ -678,6 +703,10 @@ module.exports = {
     script: `
       const fields = ['name', 'title', 'email', 'phone', 'location', 'link', 'summary', 'experience', 'education', 'skills'];
       
+      function escRes(s) {
+        return String(s).replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c]));
+      }
+
       function updateResume() {
         const name = document.getElementById('res-name').value || 'Dinesh Kumar';
         const title = document.getElementById('res-title').value || 'Full Stack Web Developer';
@@ -693,10 +722,10 @@ module.exports = {
         document.getElementById('prev-name').textContent = name;
         document.getElementById('prev-title').textContent = title;
         document.getElementById('prev-contact').innerHTML = \`
-          <span>📧 \${email}</span>
-          <span>📞 \${phone}</span>
-          <span>📍 \${loc}</span>
-          <span>🔗 \${link}</span>
+          <span>📧 \${escRes(email)}</span>
+          <span>📞 \${escRes(phone)}</span>
+          <span>📍 \${escRes(loc)}</span>
+          <span>🔗 \${escRes(link)}</span>
         \`;
         document.getElementById('prev-summary').textContent = summary;
         document.getElementById('prev-experience').textContent = exp;
@@ -704,7 +733,7 @@ module.exports = {
 
         const skillsArr = skills.split(',').map(s => s.trim()).filter(Boolean);
         document.getElementById('prev-skills').innerHTML = skillsArr.map(s => \`
-          <span style="background:#f1f5f9; color:#1e293b; padding:0.2rem 0.6rem; border-radius:4px; font-weight:500;">\${s}</span>
+          <span style="background:#f1f5f9; color:#1e293b; padding:0.2rem 0.6rem; border-radius:4px; font-weight:500;">\${escRes(s)}</span>
         \`).join('');
       }
 
@@ -894,6 +923,10 @@ module.exports = {
           ];
         }
 
+        function escOpt(s) {
+          return String(s).replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c]));
+        }
+
         container.innerHTML = options.map((opt, idx) => \`
           <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; position:relative;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
@@ -903,7 +936,7 @@ module.exports = {
                 <span>Copy</span>
               </button>
             </div>
-            <div style="font-size:0.95rem; line-height:1.6; color:var(--text-main); white-space:pre-line;">\${opt}</div>
+            <div style="font-size:0.95rem; line-height:1.6; color:var(--text-main); white-space:pre-line;">\${escOpt(opt)}</div>
           </div>
         \`).join('');
 

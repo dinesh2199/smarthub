@@ -5,13 +5,79 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  initDropzoneGuard();
   initMobileMenu();
   initGlobalSearch();
   initNewsletter();
+  initStickyAdGuard();
+  initAnalytics();
   trackCurrentTool();
   initLanguageSwitcher();
   initPWA();
 });
+
+/* ===================================================================
+   Dropzone Double-Click Picker Fix & Sticky Ad Session Guard
+=================================================================== */
+function initDropzoneGuard() {
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.matches && e.target.matches('.dropzone input[type="file"]')) {
+      e.stopPropagation();
+    }
+  }, true);
+}
+
+function initStickyAdGuard() {
+  const stickyAd = document.getElementById('sticky-bottom-ad');
+  if (!stickyAd) return;
+  try {
+    if (sessionStorage.getItem('smarthub_hide_sticky_ad') === '1') {
+      stickyAd.style.display = 'none';
+      document.body.style.paddingBottom = '0';
+      return;
+    }
+    const closeBtn = stickyAd.querySelector('button');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        try { sessionStorage.setItem('smarthub_hide_sticky_ad', '1'); } catch (e) {}
+        document.body.style.paddingBottom = '0';
+      });
+    }
+  } catch (e) {}
+}
+
+/* ===================================================================
+   Google Analytics 4 (GA4) Integration & Event Tracking
+   Set window.SMARTHUB_GA4_ID = 'G-XXXXXXXXXX' to activate live GA4.
+=================================================================== */
+const SMARTHUB_ANALYTICS_CONFIG = {
+  measurementId: (typeof window !== 'undefined' && window.SMARTHUB_GA4_ID) ? window.SMARTHUB_GA4_ID : ''
+};
+
+function initAnalytics() {
+  const id = SMARTHUB_ANALYTICS_CONFIG.measurementId;
+  if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', id, { anonymize_ip: true });
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+  document.head.appendChild(s);
+}
+
+function trackToolEvent(eventName, label = '', extra = {}) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, {
+        event_category: 'SmartHub_Tools',
+        event_label: label,
+        ...extra
+      });
+    }
+  } catch (e) {}
+}
 
 /* ===================================================================
    Path Resolver Helpers
@@ -608,6 +674,7 @@ function initGlobalSearch() {
     }
   });
 
+  let searchTrackTimer = null;
   searchInput.addEventListener('input', (e) => {
     const query = e.target.value.trim().toLowerCase();
     
@@ -624,115 +691,15 @@ function initGlobalSearch() {
 
     if (typeof SMARTHUB_TOOLS === 'undefined') return;
 
-    const words = query.split(/\s+/).filter(Boolean);
-
-    // Collect Synonym matches
-    const synonymMatchedIds = new Set();
-    Object.keys(SEARCH_SYNONYMS).forEach(synKey => {
-      if (query === synKey || query.includes(synKey) || synKey.includes(query) || words.some(w => synKey.startsWith(w) || w.startsWith(synKey))) {
-        SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
-      } else if (query.length >= 4 && getLevenshteinDistance(query, synKey) <= 2) {
-        SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
-      }
-    });
-
-    // Smart Relevance Scoring
-    const scoredTools = [];
-    SMARTHUB_TOOLS.forEach(tool => {
-      const q = query;
-      const name = tool.name.toLowerCase();
-      const cat = (tool.categoryName || '').toLowerCase();
-      const desc = (tool.desc || '').toLowerCase();
-      const keywords = (tool.keywords || []).map(k => k.toLowerCase());
-
-      let score = 0;
-      let matchedKeyword = '';
-
-      // 1. Exact full name match
-      if (name === q) score += 3500;
-      // 2. Name starts with query
-      else if (name.startsWith(q)) score += 2000;
-      // 3. Any word in name starts with query
-      else if (name.split(/\s+/).some(w => w.startsWith(q))) score += 1400;
-      // 4. Name contains query
-      else if (name.includes(q)) score += 700;
-
-      // 5. Synonym / Hinglish match
-      if (synonymMatchedIds.has(tool.id)) {
-        score += 1600;
-        if (!matchedKeyword) matchedKeyword = 'Direct Concept Match';
-      }
-
-      // 6. Keywords match
-      for (const kw of keywords) {
-        if (kw === q) {
-          score += 1500;
-          if (!matchedKeyword) matchedKeyword = kw;
-        } else if (kw.startsWith(q)) {
-          score += 1100;
-          if (!matchedKeyword) matchedKeyword = kw;
-        } else if (kw.split(/\s+/).some(w => w.startsWith(q))) {
-          score += 850;
-          if (!matchedKeyword) matchedKeyword = kw;
-        } else if (kw.includes(q)) {
-          score += 450;
-          if (!matchedKeyword) matchedKeyword = kw;
-        }
-      }
-
-      // 7. Typo Tolerance / Fuzzy Match (Levenshtein distance)
-      if (words.length > 0) {
-        words.forEach(w => {
-          if (w.length >= 4) {
-            // Check name words
-            name.split(/\s+/).forEach(nw => {
-              if (nw.length >= 4) {
-                const dist = getLevenshteinDistance(w, nw);
-                if (dist === 1) score += 950;
-                else if (dist === 2 && w.length >= 5) score += 500;
-              }
-            });
-            // Check keywords
-            keywords.forEach(kw => {
-              const dist = getLevenshteinDistance(w, kw);
-              if (dist <= 1) {
-                score += 800;
-                if (!matchedKeyword) matchedKeyword = kw;
-              } else if (dist === 2 && w.length >= 5) {
-                score += 450;
-                if (!matchedKeyword) matchedKeyword = kw;
-              }
-            });
-          }
-        });
-      }
-
-      // 8. Category match
-      if (cat === q) score += 900;
-      else if (cat.startsWith(q)) score += 700;
-      else if (cat.split(/\s+/).some(w => w.startsWith(q))) score += 500;
-      else if (cat.includes(q)) score += 250;
-
-      // 9. Description match
-      if (desc.split(/\s+/).some(w => w.startsWith(q))) score += 180;
-      else if (desc.includes(q)) score += 90;
-
-      // 10. Multi-word match bonus
-      if (words.length > 1) {
-        const full = `${name} ${cat} ${keywords.join(' ')} ${desc}`;
-        if (words.every(w => full.includes(w))) score += 500;
-      }
-
-      if (tool.popular) score += 25;
-      if (tool.trending) score += 20;
-
-      if (score > 0) {
-        scoredTools.push({ ...tool, score, matchedKeyword });
-      }
-    });
-
-    scoredTools.sort((a, b) => b.score - a.score);
+    const scoredTools = searchSmartHubTools(query);
     renderSearchResults(scoredTools, query, searchDropdown);
+
+    clearTimeout(searchTrackTimer);
+    if (query.length >= 3) {
+      searchTrackTimer = setTimeout(() => {
+        trackToolEvent('search', query, { results_count: scoredTools.length });
+      }, 900);
+    }
   });
 
   if (searchClear) {
@@ -965,10 +932,12 @@ function toggleFavorite(toolId, event) {
   if (index > -1) {
     favs.splice(index, 1);
     showToast('Removed from favorites', 'info');
+    trackToolEvent('favorite_remove', toolId);
   } else {
     favs.push(toolId);
     isFav = true;
     showToast('Saved to favorites! ⭐', 'success');
+    trackToolEvent('favorite_add', toolId);
   }
   localStorage.setItem('smarthub_favorites', JSON.stringify(favs));
   updateFavoriteButtons(toolId, isFav);
@@ -1002,6 +971,7 @@ function trackCurrentTool() {
     recent.unshift(toolId);
     if (recent.length > 8) recent = recent.slice(0, 8);
     localStorage.setItem('smarthub_recent_tools', JSON.stringify(recent));
+    trackToolEvent('tool_view', toolId);
   } catch (e) {}
 }
 
@@ -1089,11 +1059,11 @@ function updateAppNow() {
         });
       }
       setTimeout(() => {
-        window.location.reload(true);
+        window.location.reload();
       }, 500);
     });
   } else {
-    window.location.reload(true);
+    window.location.reload();
   }
 }
 
@@ -1108,7 +1078,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=18').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=19').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
@@ -1401,7 +1371,7 @@ const I18N_TRANSLATIONS = {
     'Tool Categories': 'टूल्स श्रेणियां',
     'Popular Tools': 'लोकप्रिय टूल्स',
     'Company & Legal': 'कंपनी व नियम',
-    'Search 53+ tools (e.g. tractor, bigha, image, pdf)...': '53+ टूल्स खोजें (जैसे: ट्रैक्टर, बीघा, फोटो, पीडीएफ)...',
+    'Search tools (e.g. tractor, bigha, image, pdf)...': 'टूल्स खोजें (जैसे: ट्रैक्टर, बीघा, फोटो, पीडीएफ)...',
     'Popular Searches:': 'लोकप्रिय खोजें:',
     'All Your Online Tools in One Smart Place': 'आपके सभी ऑनलाइन टूल्स, एक स्मार्ट जगह पर',
     'Free, Fast & Easy Online Tools for Everyone. Transform images, convert PDFs, run financial calculations, generate QR codes, and format code—all right inside your browser.': 'सभी के लिए 100% फ्री, सुरक्षित और तेज़ टूल्स। फोटो एडिट करें, पीडीएफ बदलें, ट्रैक्टर व बीघा नापें, बिल बनाएं और कोड फॉर्मेट करें—सीधे अपने ब्राउज़र में।',
@@ -1416,10 +1386,11 @@ const I18N_TRANSLATIONS = {
     'Text Tools': 'टेक्स्ट टूल्स',
     'Developer Tools': 'डेवलपर टूल्स',
     'Unit Converters': 'यूनिट कनवर्टर',
-    'Other Utilities': 'अन्य उपयोगिताएं',
+    'Other Tools': 'अन्य उपयोगिताएं',
+    'Social Media Tools': 'सोशल मीडिया टूल्स',
     'Starred Tools': 'पसंदीदा टूल्स (Starred)',
     'Recently Used Tools': 'हाल ही में इस्तेमाल किए गए टूल्स',
-    'Explore All 53+ Tools': 'सभी 53+ टूल्स देखें',
+    'Explore All Tools': 'सभी टूल्स देखें',
     'Open Tool': 'टूल खोलें',
     'Direct Support Channels': 'सीधे सहायता चैनल',
     'Phone & WhatsApp Support': 'फोन व व्हाट्सएप सहायता',
@@ -1443,7 +1414,7 @@ const I18N_TRANSLATIONS = {
     'Tool Categories': 'સાધનો કેટેગરીઝ',
     'Popular Tools': 'પ્રખ્યાત સાધનો',
     'Company & Legal': 'કંપની અને કાયદાકીય',
-    'Search 53+ tools (e.g. tractor, bigha, image, pdf)...': '53+ સાધનો શોધો (જેમ કે: ટ્રેક્ટર, વીઘા, ફોટો, પીડીએફ)...',
+    'Search tools (e.g. tractor, bigha, image, pdf)...': 'સાધનો શોધો (જેમ કે: ટ્રેક્ટર, વીઘા, ફોટો, પીડીએફ)...',
     'Popular Searches:': 'પ્રખ્યાત શોધો:',
     'All Your Online Tools in One Smart Place': 'તમારા બધા ઓનલાઇન સાધનો, એક સ્માર્ટ જગ્યાએ',
     'Free, Fast & Easy Online Tools for Everyone. Transform images, convert PDFs, run financial calculations, generate QR codes, and format code—all right inside your browser.': 'બધા માટે 100% મફત, ઝડપી અને સુરક્ષિત સાધનો. ફોટા સંપાદિત કરો, પીડીએફ બદલો, ટ્રેક્ટર-વીઘા ગણો, બિલ બનાવો—સીધા બ્રાઉઝરમાં.',
@@ -1458,10 +1429,11 @@ const I18N_TRANSLATIONS = {
     'Text Tools': 'ટેક્સ્ટ સાધનો',
     'Developer Tools': 'ડેવલપર સાધનો',
     'Unit Converters': 'એકમ કન્વર્ટર',
-    'Other Utilities': 'અન્ય ઉપયોગી સાધનો',
+    'Other Tools': 'અન્ય ઉપયોગી સાધનો',
+    'Social Media Tools': 'સોશિયલ મીડિયા સાધનો',
     'Starred Tools': 'મનપસંદ સાધનો (Starred)',
     'Recently Used Tools': 'તાજેતરમાં વપરાયેલ સાધનો',
-    'Explore All 53+ Tools': 'બધા 53+ સાધનો જુઓ',
+    'Explore All Tools': 'બધા સાધનો જુઓ',
     'Open Tool': 'સાધન ખોલો',
     'Direct Support Channels': 'સીધા સપોર્ટ માધ્યમો',
     'Phone & WhatsApp Support': 'ફોન અને WhatsApp સપોર્ટ',
@@ -1497,9 +1469,9 @@ function applySmartHubLanguage(lang) {
   const selectors = document.querySelectorAll('.lang-selector, #lang-select');
   selectors.forEach(s => { if (s) s.value = lang; });
 
-  const searchInput = document.getElementById('search-input');
-  if (searchInput && dict['Search 53+ tools (e.g. tractor, bigha, image, pdf)...']) {
-    searchInput.placeholder = dict['Search 53+ tools (e.g. tractor, bigha, image, pdf)...'];
+  const searchInput = document.getElementById('global-search-input') || document.getElementById('directory-search');
+  if (searchInput && dict['Search tools (e.g. tractor, bigha, image, pdf)...']) {
+    searchInput.placeholder = dict['Search tools (e.g. tractor, bigha, image, pdf)...'];
   }
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -1514,11 +1486,6 @@ function applySmartHubLanguage(lang) {
       node.nodeValue = node.nodeValue.replace(txt, dict[txt]);
     }
   }
-
-  document.querySelectorAll('.nav-link, .dropdown-item span, .footer-col h4, .footer-links a, .hero-title, .hero-desc, .category-card-title, .tool-card-category').forEach(el => {
-    const t = el.textContent.trim();
-    if (dict[t]) el.textContent = dict[t];
-  });
 }
 
 function initLanguageSwitcher() {
@@ -1553,6 +1520,93 @@ window.initToolRating = initToolRating;
 window.getSmartHubLanguage = getSmartHubLanguage;
 window.setSmartHubLanguage = setSmartHubLanguage;
 window.applySmartHubLanguage = applySmartHubLanguage;
+function searchSmartHubTools(rawQuery) {
+  const query = (rawQuery || '').trim().toLowerCase();
+  if (!query || typeof SMARTHUB_TOOLS === 'undefined') return [];
+  const words = query.split(/\s+/).filter(Boolean);
+  const synonymMatchedIds = new Set();
+  Object.keys(SEARCH_SYNONYMS).forEach(synKey => {
+    if (query === synKey || query.includes(synKey) || synKey.includes(query) || words.some(w => synKey.startsWith(w) || w.startsWith(synKey))) {
+      SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
+    } else if (query.length >= 4 && getLevenshteinDistance(query, synKey) <= 2) {
+      SEARCH_SYNONYMS[synKey].forEach(tid => synonymMatchedIds.add(tid));
+    }
+  });
+
+  const scoredTools = [];
+  SMARTHUB_TOOLS.forEach(tool => {
+    const q = query;
+    const name = tool.name.toLowerCase();
+    const cat = (tool.categoryName || '').toLowerCase();
+    const desc = (tool.desc || '').toLowerCase();
+    const keywords = (tool.keywords || []).map(k => k.toLowerCase());
+
+    let score = 0;
+    let matchedKeyword = '';
+
+    if (name === q) score += 3500;
+    else if (name.startsWith(q)) score += 2000;
+    else if (name.split(/\s+/).some(w => w.startsWith(q))) score += 1400;
+    else if (name.includes(q)) score += 700;
+
+    if (synonymMatchedIds.has(tool.id)) {
+      score += 1600;
+      if (!matchedKeyword) matchedKeyword = 'Direct Concept Match';
+    }
+
+    for (const kw of keywords) {
+      if (kw === q) { score += 1500; if (!matchedKeyword) matchedKeyword = kw; }
+      else if (kw.startsWith(q)) { score += 1100; if (!matchedKeyword) matchedKeyword = kw; }
+      else if (kw.split(/\s+/).some(w => w.startsWith(q))) { score += 850; if (!matchedKeyword) matchedKeyword = kw; }
+      else if (kw.includes(q)) { score += 450; if (!matchedKeyword) matchedKeyword = kw; }
+    }
+
+    if (words.length > 0) {
+      words.forEach(w => {
+        if (w.length >= 4) {
+          name.split(/\s+/).forEach(nw => {
+            if (nw.length >= 4) {
+              const dist = getLevenshteinDistance(w, nw);
+              if (dist === 1) score += 950;
+              else if (dist === 2 && w.length >= 5) score += 500;
+            }
+          });
+          keywords.forEach(kw => {
+            const dist = getLevenshteinDistance(w, kw);
+            if (dist <= 1) { score += 800; if (!matchedKeyword) matchedKeyword = kw; }
+            else if (dist === 2 && w.length >= 5) { score += 450; if (!matchedKeyword) matchedKeyword = kw; }
+          });
+        }
+      });
+    }
+
+    if (cat === q) score += 900;
+    else if (cat.startsWith(q)) score += 700;
+    else if (cat.split(/\s+/).some(w => w.startsWith(q))) score += 500;
+    else if (cat.includes(q)) score += 250;
+
+    if (desc.split(/\s+/).some(w => w.startsWith(q))) score += 180;
+    else if (desc.includes(q)) score += 90;
+
+    if (words.length > 1) {
+      const full = `${name} ${cat} ${keywords.join(' ')} ${desc}`;
+      if (words.every(w => full.includes(w))) score += 500;
+    }
+
+    if (tool.popular) score += 25;
+    if (tool.trending) score += 20;
+
+    if (score > 0) scoredTools.push({ ...tool, score, matchedKeyword });
+  });
+
+  scoredTools.sort((a, b) => b.score - a.score);
+  return scoredTools;
+}
+
+window.searchSmartHubTools = searchSmartHubTools;
+window.renderSearchResults = renderSearchResults;
+window.trackToolEvent = trackToolEvent;
+window.SMARTHUB_ANALYTICS_CONFIG = SMARTHUB_ANALYTICS_CONFIG;
 window.updateAppNow = updateAppNow;
 window.showAppDownloadModal = showAppDownloadModal;
 window.switchAppTab = switchAppTab;

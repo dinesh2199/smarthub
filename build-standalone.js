@@ -26,7 +26,14 @@ const faviconSvg = fs.readFileSync(path.join(__dirname, 'assets', 'images', 'fav
 const toolsDataJs = fs.readFileSync(path.join(__dirname, 'assets', 'js', 'tools-data.js'), 'utf8');
 const mainJs = fs.readFileSync(path.join(__dirname, 'assets', 'js', 'main.js'), 'utf8');
 
-// Google AdSense Publisher Script
+// Google AdSense Publisher Script + Non-blocking Fonts & Preconnect
+const perfFontsHead = `
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+`;
+
 const adsenseScript = `
   <!-- Google AdSense Verification & Auto-Ads -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9002868917288395" crossorigin="anonymous"></script>
@@ -128,9 +135,9 @@ function getStandaloneFooter() {
           </a>
           <p>Everything You Need, All in One Smart Place. 100% free, browser-processed, privacy-first online tools for everyone.</p>
           <div class="social-links">
-            <a href="#" class="social-btn" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>
-            <a href="#" class="social-btn" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
-            <a href="#" class="social-btn" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+            <a href="tools.html" class="social-btn" aria-label="Browse All Tools" title="Browse All Tools"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></a>
+            <a href="contact.html" class="social-btn" aria-label="Contact SmartHub" title="Contact Support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+            <a href="https://wa.me/919328142199?text=Hello%20SmartHub" target="_blank" rel="noopener" class="social-btn" aria-label="WhatsApp Support" title="WhatsApp Support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
           </div>
           <div style="margin-top:0.875rem; font-size:0.85rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.35rem;">
             <div>📞 <a href="tel:+919328142199" style="color:var(--text-main); font-weight:600; text-decoration:none;">+91 93281 42199</a></div>
@@ -179,6 +186,7 @@ function getStandaloneFooter() {
             <li><a href="tel:+919328142199">📞 +91 93281 42199</a></li>
             <li><a href="mailto:dineshrana24718@gmail.com">✉️ Email Support</a></li>
             <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="cookie-policy.html">Cookie Policy</a></li>
             <li><a href="terms.html">Terms &amp; Conditions</a></li>
             <li><a href="disclaimer.html">Disclaimer</a></li>
             <li><a href="sitemap.xml">Sitemap</a></li>
@@ -269,8 +277,9 @@ function buildStandaloneIndex() {
   }
   </script>
   
-  <link rel="stylesheet" href="assets/css/style.css?v=18">
-  <link rel="stylesheet" href="assets/css/tools.css?v=18">
+  ${perfFontsHead}
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="assets/css/tools.css?v=19">
   ${adsenseScript}
 </head>
 <body>
@@ -288,15 +297,22 @@ function buildStandaloneIndex() {
       </h1>
       
       <p class="lead-text hero-subtitle">
-        Free, Fast &amp; Easy Online Tools for Everyone. Transform images, convert PDFs, run financial calculations, generate QR codes, and format code—all right inside your browser.
+        Free, Fast &amp; Easy Online Tools for Everyone. Transform images, convert PDFs, run financial &amp; farmer calculations, generate QR codes, and format code—all right inside your browser.
       </p>
+
+      <div class="hero-cta-row">
+        <a href="tools.html" class="btn btn-primary btn-lg">Explore All ${SMARTHUB_TOOLS.length} Tools</a>
+        <a href="photo-editor.html" class="btn btn-secondary btn-lg">🎨 Photo Editor Studio</a>
+        <a href="tools.html?category=pdf" class="btn btn-secondary btn-lg">📑 PDF Tools</a>
+        <a href="tools.html?category=agriculture" class="btn btn-secondary btn-lg">🚜 Farmer Tools</a>
+      </div>
 
       <!-- Instant Functional Search Bar -->
       <div class="search-container">
         <div class="search-box-wrapper">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="search-input" id="global-search-input" placeholder="Search any tool... (Press '/' or 'Ctrl+K' to focus)" autocomplete="off">
+            <input type="text" class="search-input" id="global-search-input" placeholder="Search ${SMARTHUB_TOOLS.length}+ tools... (Press '/' or 'Ctrl+K')" autocomplete="off">
             <button class="search-clear" id="search-clear" title="Clear Search">✕</button>
           </div>
           <div class="search-results-dropdown" id="search-dropdown"></div>
@@ -316,6 +332,13 @@ function buildStandaloneIndex() {
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('invoice')">🧾 Invoice Bill</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('age')">🎂 Age Calculator</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('wifi qr')">📱 WiFi QR</button>
+        </div>
+
+        <div class="hero-stats-bar" aria-label="Platform Highlights">
+          <div class="hero-stat-item">🛠️ <strong>${SMARTHUB_TOOLS.length}</strong> Free Tools</div>
+          <div class="hero-stat-item">📂 <strong>${SMARTHUB_CATEGORIES.length}</strong> Categories</div>
+          <div class="hero-stat-item">🔒 <strong>100%</strong> Browser Private</div>
+          <div class="hero-stat-item">⚡ <strong>Zero</strong> Login Needed</div>
         </div>
 
         <!-- Recently Used Tools Chips Bar (Appears when user has used tools) -->
@@ -421,6 +444,35 @@ function buildStandaloneIndex() {
       </div>
 
       <div class="tools-grid" id="recent-tools-grid"></div>
+    </div>
+  </section>
+
+  <!-- Website Introduction & How SmartHub Works -->
+  <section class="section">
+    <div class="container">
+      <div style="max-width:920px; margin:0 auto; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-xl); padding:2rem; box-shadow:var(--shadow-sm);">
+        <div style="text-align:center; max-width:740px; margin:0 auto 1.75rem;">
+          <span class="hero-badge" style="margin-bottom:0.75rem;">⚡ About the Platform</span>
+          <h2 class="heading-lg" style="margin-bottom:0.75rem;">One Fast Workspace for ${SMARTHUB_TOOLS.length}+ Everyday Tools</h2>
+          <p class="lead-text" style="font-size:1rem;">
+            SmartHub eliminates the clutter of installing bulky desktop software or uploading private files to unknown websites. From editing photos, compressing PDFs, and calculating Indian farmland measurements (Bigha, Tractor Jutai, KCC Interest) to generating QR codes, formatting developer JSON, and drafting AI copy—everything opens in under a second right inside your browser.
+          </p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1rem;">
+          <div style="padding:1rem 1.25rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <strong style="display:block; color:var(--text-main); margin-bottom:0.25rem;">1. Pick or Search a Tool</strong>
+            <span style="font-size:0.875rem; color:var(--text-muted);">Type any keyword in English, Hinglish, or Hindi, or browse 11 structured categories.</span>
+          </div>
+          <div style="padding:1rem 1.25rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <strong style="display:block; color:var(--text-main); margin-bottom:0.25rem;">2. Process Locally on Device</strong>
+            <span style="font-size:0.875rem; color:var(--text-muted);">PDF, image, calculator, and farmer computations run cleanly in your browser memory.</span>
+          </div>
+          <div style="padding:1rem 1.25rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <strong style="display:block; color:var(--text-main); margin-bottom:0.25rem;">3. Download or Share Instantly</strong>
+            <span style="font-size:0.875rem; color:var(--text-muted);">Export crisp HD outputs, CSV sheets, or PDFs with zero watermarks or sign-up gates.</span>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -819,8 +871,9 @@ function buildStandaloneToolsInRoot() {
 ${JSON.stringify(schemaData, null, 2)}
   </script>
   
-  <link rel="stylesheet" href="assets/css/style.css?v=18">
-  <link rel="stylesheet" href="assets/css/tools.css?v=18">
+  ${perfFontsHead}
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="assets/css/tools.css?v=19">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -934,11 +987,13 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=18"></script>
-  <script src="assets/js/main.js?v=18"></script>
+  <script src="assets/js/tools-data.js?v=19"></script>
+  <script src="assets/js/main.js?v=19"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
+      if (typeof trackRecentTool === 'function') trackRecentTool('${tool.id}');
+      if (typeof trackToolEvent === 'function') trackToolEvent('tool_view', '${tool.id}', { tool_category: '${tool.category}' });
       if (typeof initToolRating === 'function') initToolRating('${tool.id}');
       if (typeof isFavorite === 'function' && isFavorite('${tool.id}')) updateFavoriteButtons('${tool.id}', true);
     });
@@ -1032,8 +1087,9 @@ function buildStandaloneToolsDirectory() {
   }
   </script>
   
-  <link rel="stylesheet" href="assets/css/style.css?v=18">
-  <link rel="stylesheet" href="assets/css/tools.css?v=18">
+  ${perfFontsHead}
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="assets/css/tools.css?v=19">
   ${adsenseScript}
 </head>
 <body>
@@ -1055,10 +1111,13 @@ function buildStandaloneToolsDirectory() {
           Browse through our full library of ${SMARTHUB_TOOLS.length}+ professional online tools. Search instantly or filter by category below.
         </p>
 
-        <div class="search-box" style="margin-top:1.5rem;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" class="search-input" id="directory-search" placeholder="Filter tools by name, description, or keywords..." autocomplete="off">
-          <button class="search-clear" id="directory-clear" title="Clear">✕</button>
+        <div class="search-box-wrapper" style="margin-top:1.5rem;">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="directory-search" placeholder="Filter ${SMARTHUB_TOOLS.length}+ tools by name, description, or keywords..." autocomplete="off">
+            <button class="search-clear" id="directory-clear" title="Clear">✕</button>
+          </div>
+          <div class="search-results-dropdown" id="dir-search-dropdown"></div>
         </div>
 
         <div class="search-suggestion-box" style="margin-top:0.75rem; border-radius:var(--radius-md); border:1px solid var(--border-color); text-align:left;" id="dir-suggestions-box">
@@ -1073,14 +1132,26 @@ function buildStandaloneToolsDirectory() {
       <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-bottom:2rem;" id="category-pills">
         <button class="btn btn-sm btn-primary cat-filter-btn" data-cat="all">All Tools (${SMARTHUB_TOOLS.length})</button>
         <button class="btn btn-sm btn-secondary cat-filter-btn" data-cat="favorites">⭐ Favorites</button>
+        <button class="btn btn-sm btn-secondary cat-filter-btn" data-cat="recent">🕒 Recently Used</button>
         ${SMARTHUB_CATEGORIES.map(cat => {
           const count = SMARTHUB_TOOLS.filter(t => t.category === cat.id).length;
           return `<button class="btn btn-sm btn-secondary cat-filter-btn" data-cat="${cat.id}">${cat.name} (${count})</button>`;
         }).join('')}
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+      <div class="directory-controls-bar">
         <span style="font-size:0.9375rem; font-weight:600; color:var(--text-muted);" id="showing-count">Showing ${SMARTHUB_TOOLS.length} of ${SMARTHUB_TOOLS.length} Tools</span>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <label for="dir-sort" style="font-size:0.8125rem; font-weight:600; color:var(--text-muted);">Sort by:</label>
+          <select id="dir-sort" class="sort-select" aria-label="Sort tools">
+            <option value="default">Featured Order</option>
+            <option value="popular">Most Popular</option>
+            <option value="recent">Recently Added</option>
+            <option value="recently-used">Recently Used</option>
+            <option value="az">Alphabetical (A–Z)</option>
+            <option value="za">Alphabetical (Z–A)</option>
+          </select>
+        </div>
       </div>
 
       <div class="tools-grid" id="directory-tools-grid"></div>
@@ -1088,10 +1159,16 @@ function buildStandaloneToolsDirectory() {
         <button type="button" class="btn btn-primary" id="btn-load-more">Load More Tools</button>
       </div>
 
-      <div id="no-results-state" style="display:none; text-align:center; padding:4rem 1rem;">
+      <div id="no-results-state" style="display:none; text-align:center; padding:3.5rem 1rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg);">
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 1rem; color:var(--text-light);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
         <h3 style="font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;">No matching tools found</h3>
-        <p style="color:var(--text-muted); margin-bottom:1.5rem;">Try modifying your search or picking a different category.</p>
+        <p style="color:var(--text-muted); margin-bottom:1.25rem;">Try a shorter keyword, switch category, or explore our most popular suites below.</p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.5rem; margin-bottom:1.25rem;">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="window.applyDirectorySearch && window.applyDirectorySearch('pdf')">📄 PDF Tools</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="window.applyDirectorySearch && window.applyDirectorySearch('image')">🖼️ Image Tools</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="window.applyDirectorySearch && window.applyDirectorySearch('bigha')">🌾 Farmer Tools</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="window.applyDirectorySearch && window.applyDirectorySearch('calculator')">🧮 Calculators</button>
+        </div>
         <button class="btn btn-primary" id="btn-reset-filters">Reset All Filters</button>
       </div>
 
@@ -1114,12 +1191,14 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=18"></script>
-  <script src="assets/js/main.js?v=18"></script>
+  <script src="assets/js/tools-data.js?v=19"></script>
+  <script src="assets/js/main.js?v=19"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
       const searchClear = document.getElementById('directory-clear');
+      const dirDropdown = document.getElementById('dir-search-dropdown');
+      const sortSelect = document.getElementById('dir-sort');
       const grid = document.getElementById('directory-tools-grid');
       const loadMoreWrap = document.getElementById('load-more-wrap');
       const loadMoreBtn = document.getElementById('btn-load-more');
@@ -1129,7 +1208,9 @@ function buildStandaloneToolsDirectory() {
       const resetBtn = document.getElementById('btn-reset-filters');
 
       let currentCategory = 'all';
+      let currentSort = 'default';
       let visibleLimit = 60;
+      let searchTrackTimer = null;
 
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('category');
@@ -1191,14 +1272,55 @@ function buildStandaloneToolsDirectory() {
       };
 
       searchInput.addEventListener('input', () => {
-        searchClear.style.display = searchInput.value.length ? 'block' : 'none';
+        const val = searchInput.value;
+        const cleanQuery = val.trim().toLowerCase();
+        searchClear.style.display = val.length ? 'block' : 'none';
         visibleLimit = 60;
         renderFilteredTools();
+        if (dirDropdown && typeof searchSmartHubTools === 'function' && typeof renderSearchResults === 'function') {
+          if (cleanQuery.length > 0) {
+            const matched = searchSmartHubTools(cleanQuery);
+            if (matched.length > 0) {
+              renderSearchResults(matched, cleanQuery, dirDropdown);
+            } else {
+              dirDropdown.style.display = 'none';
+              dirDropdown.innerHTML = '';
+            }
+          } else {
+            dirDropdown.style.display = 'none';
+            dirDropdown.innerHTML = '';
+          }
+        }
+        clearTimeout(searchTrackTimer);
+        if (cleanQuery.length >= 2 && typeof trackToolEvent === 'function') {
+          searchTrackTimer = setTimeout(() => {
+            trackToolEvent('search', cleanQuery, { search_term: val.trim() });
+          }, 800);
+        }
       });
+
+      document.addEventListener('click', (e) => {
+        if (dirDropdown && !e.target.closest('.search-box-wrapper')) {
+          dirDropdown.style.display = 'none';
+        }
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dirDropdown) dirDropdown.style.display = 'none';
+      });
+
+      if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+          currentSort = sortSelect.value || 'default';
+          visibleLimit = 60;
+          renderFilteredTools();
+        });
+      }
 
       searchClear.addEventListener('click', () => {
         searchInput.value = '';
         searchClear.style.display = 'none';
+        if (dirDropdown) { dirDropdown.style.display = 'none'; dirDropdown.innerHTML = ''; }
         visibleLimit = 60;
         renderFilteredTools();
         searchInput.focus();
@@ -1207,7 +1329,10 @@ function buildStandaloneToolsDirectory() {
       resetBtn.addEventListener('click', () => {
         searchInput.value = '';
         searchClear.style.display = 'none';
+        if (dirDropdown) { dirDropdown.style.display = 'none'; dirDropdown.innerHTML = ''; }
         currentCategory = 'all';
+        currentSort = 'default';
+        if (sortSelect) sortSelect.value = 'default';
         visibleLimit = 60;
         updateActiveButton('all');
         renderFilteredTools();
@@ -1242,13 +1367,17 @@ function buildStandaloneToolsDirectory() {
           });
         }
 
+        const recentList = typeof getRecentTools === 'function' ? getRecentTools() : [];
+        const favList = typeof getFavorites === 'function' ? getFavorites() : [];
+
         const filtered = SMARTHUB_TOOLS.filter(t => {
           let matchesCat = false;
           if (currentCategory === 'all') {
             matchesCat = true;
           } else if (currentCategory === 'favorites') {
-            const favs = typeof getFavorites === 'function' ? getFavorites() : [];
-            matchesCat = favs.includes(t.id);
+            matchesCat = favList.includes(t.id);
+          } else if (currentCategory === 'recent') {
+            matchesCat = recentList.includes(t.id);
           } else {
             matchesCat = t.category === currentCategory;
           }
@@ -1284,6 +1413,23 @@ function buildStandaloneToolsDirectory() {
 
           return matchesCat && matchesQuery;
         });
+
+        const recentIndex = new Map(recentList.map((id, idx) => [id, idx]));
+        if (currentSort === 'az') {
+          filtered.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (currentSort === 'za') {
+          filtered.sort((a, b) => b.name.localeCompare(a.name));
+        } else if (currentSort === 'popular') {
+          filtered.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || (b.trending ? 1 : 0) - (a.trending ? 1 : 0));
+        } else if (currentSort === 'recent') {
+          filtered.sort((a, b) => (b.recent ? 1 : 0) - (a.recent ? 1 : 0));
+        } else if (currentSort === 'recently-used') {
+          filtered.sort((a, b) => {
+            const ia = recentIndex.has(a.id) ? recentIndex.get(a.id) : 99999;
+            const ib = recentIndex.has(b.id) ? recentIndex.get(b.id) : 99999;
+            return ia - ib;
+          });
+        }
 
         countEl.textContent = \`Showing \${filtered.length} of \${SMARTHUB_TOOLS.length} Tools\`;
 
@@ -1349,8 +1495,408 @@ function buildStandaloneToolsDirectory() {
   writeFileSafe(path.join(__dirname, 'tools.html'), toolsHtml);
 }
 
+// 4. Build Standalone About, Contact, Legal & 404 Pages
+function buildStandaloneStaticPages() {
+  const totalTools = SMARTHUB_TOOLS.length;
+  const totalCats = SMARTHUB_CATEGORIES.length;
+
+  function renderStaticShell({
+    filename,
+    activePage,
+    title,
+    description,
+    canonicalPath,
+    breadcrumbLabel,
+    bodyHtml,
+    extraScript = '',
+    robots = 'index, follow',
+    noAds = false
+  }) {
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  <meta name="robots" content="${robots}">
+  <meta name="google-site-verification" content="RYXJeHleoSMyDozdh5z_qn0YtYYmNTCldHPcvba_464" />
+  <link rel="canonical" href="https://smarthub.rk-solutions.co.in/${canonicalPath}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:url" content="https://smarthub.rk-solutions.co.in/${canonicalPath}">
+  <meta property="og:site_name" content="SmartHub">
+  <meta property="og:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="https://smarthub.rk-solutions.co.in/assets/images/icon-512.png">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+
+  ${perfFontsHead}
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="assets/css/tools.css?v=19">
+  ${noAds ? '' : adsenseScript}
+</head>
+<body>
+  ${getStandaloneHeader(activePage)}
+
+  <main class="section" style="padding-top:2rem;">
+    <div class="container" style="max-width:960px;">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="separator">/</span>
+        <span class="current">${breadcrumbLabel}</span>
+      </nav>
+      ${bodyHtml}
+    </div>
+  </main>
+
+  ${getStandaloneFooter()}
+  ${noAds ? '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sticky-bottom-ad");if(s)s.remove();});</script>' : ''}
+  <script src="assets/js/tools-data.js?v=19"></script>
+  <script src="assets/js/main.js?v=19"></script>
+  ${extraScript}
+</body>
+</html>`;
+    writeFileSafe(path.join(__dirname, filename), html);
+  }
+
+  // About Us
+  renderStaticShell({
+    filename: 'about.html',
+    activePage: 'about',
+    title: `About Us – SmartHub (${totalTools}+ Free Online Tools)`,
+    description: `Learn about SmartHub, founded by Dinesh Rana under RK Solutions to provide ${totalTools}+ free, fast, and privacy-focused browser tools for everyone.`,
+    canonicalPath: 'about.html',
+    breadcrumbLabel: 'About Us',
+    bodyHtml: `
+      <div class="tool-workspace" style="padding:2.25rem;">
+        <div style="text-align:center; max-width:740px; margin:0 auto 2rem;">
+          <span class="hero-badge" style="margin-bottom:0.75rem;">Our Mission &amp; Story</span>
+          <h1 class="heading-xl" style="margin-bottom:0.85rem;">About <span class="text-gradient">SmartHub</span></h1>
+          <p class="lead-text">A fast, dependable, and privacy-first platform bringing ${totalTools}+ everyday online tools together in one clean workspace.</p>
+        </div>
+
+        <blockquote style="background:var(--bg-surface-alt); border-left:4px solid var(--primary); border-radius:var(--radius-md); padding:1.5rem 1.75rem; margin:0 0 2rem; font-size:1.0625rem; line-height:1.75; color:var(--text-main);">
+          "SmartHub was founded by Dinesh Rana with a vision to make everyday digital tasks simple, fast, and accessible to everyone. His goal is to provide free, reliable, and privacy-focused online tools that make people's digital lives easier."
+        </blockquote>
+
+        <div class="seo-content" style="margin-top:0;">
+          <h2>Why SmartHub Exists</h2>
+          <p>Too often, finishing a simple digital task—like compressing a PDF under 200 KB, converting agricultural Bigha land units, resizing an ID photo, or formatting JSON—requires installing bloated apps, creating an account, or uploading personal documents to third-party servers. SmartHub solves that by running modern WebAssembly, HTML5 Canvas, and JavaScript tools directly inside your own browser.</p>
+
+          <h2>What You Get Across ${totalCats} Specialized Categories</h2>
+          <ul>
+            <li><strong>PDF &amp; Document Suite:</strong> Merge, split, compress, rotate, unlock, protect, convert PDF to JPG/Word, and create PDFs cleanly on your device.</li>
+            <li><strong>Image Studio:</strong> Compress, resize, crop, convert formats (JPG, PNG, WebP), remove backgrounds, enhance clarity, and build clean images without watermarks.</li>
+            <li><strong>Farmer &amp; Agriculture Calculators:</strong> Tractor Jutai cost, Bigha/Acre/Hectare land conversion, Seed &amp; Fertilizer dosage, Farm Expense &amp; Profit ledger, and KCC Loan interest tools tailored for Indian farmers.</li>
+            <li><strong>AI Writing, QR, Calculators, Converters &amp; Developer Utilities:</strong> Grammar checks, resumes, GST/EMI/SIP math, unit converters, QR generators, and social utilities with zero sign-up barriers.</li>
+          </ul>
+
+          <h2>Built Under RK Solutions With Privacy at the Core</h2>
+          <p>Developed and maintained by <strong>Dinesh Rana</strong> (<a href="https://rk-solutions.co.in" target="_blank" rel="noopener">RK Solutions</a>), SmartHub processes files locally on your phone or computer whenever technically possible. There are no account walls, no hidden subscriptions, and clear navigation across mobile and desktop screens.</p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.75rem;">
+            <a href="tools.html" class="btn btn-primary">Explore All ${totalTools}+ Tools</a>
+            <a href="contact.html" class="btn btn-secondary">Contact Dinesh Rana</a>
+          </div>
+        </div>
+      </div>`
+  });
+
+  // Contact Us
+  renderStaticShell({
+    filename: 'contact.html',
+    activePage: 'contact',
+    title: 'Contact Us – SmartHub Support & Feedback',
+    description: 'Contact SmartHub founder Dinesh Rana for tool requests, bug reports, business partnerships, or AdSense & legal inquiries via email or WhatsApp.',
+    canonicalPath: 'contact.html',
+    breadcrumbLabel: 'Contact Us',
+    bodyHtml: `
+      <div style="text-align:center; max-width:700px; margin:0 auto 2rem;">
+        <span class="hero-badge" style="margin-bottom:0.75rem;">Get in Touch</span>
+        <h1 class="heading-xl" style="margin-bottom:0.75rem;">Contact <span class="text-gradient">SmartHub</span></h1>
+        <p class="lead-text">Have a tool suggestion, bug report, or business inquiry? Reach founder Dinesh Rana and the RK Solutions team directly.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem; align-items:start;">
+        <div class="tool-workspace" style="padding:1.75rem;">
+          <h2 class="heading-md" style="margin-bottom:1rem;">Direct Support Channels</h2>
+          <div style="display:flex; flex-direction:column; gap:1rem; font-size:0.95rem;">
+            <div style="padding:1rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+              <strong style="display:block; margin-bottom:0.25rem;">Founder &amp; Maintainer</strong>
+              <span>Dinesh Rana (RK Solutions)</span>
+            </div>
+            <div style="padding:1rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+              <strong style="display:block; margin-bottom:0.25rem;">✉️ Support Email</strong>
+              <a href="mailto:dineshrana24718@gmail.com" style="color:var(--primary); font-weight:600; word-break:break-all;">dineshrana24718@gmail.com</a>
+            </div>
+            <div style="padding:1rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+              <strong style="display:block; margin-bottom:0.25rem;">📞 Phone &amp; WhatsApp</strong>
+              <a href="tel:+919328142199" style="color:var(--primary); font-weight:600;">+91 93281 42199</a>
+              <div style="margin-top:0.5rem;">
+                <a href="https://wa.me/919328142199?text=Hello%20SmartHub%20Support" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">Chat on WhatsApp</a>
+              </div>
+            </div>
+            <div style="padding:1rem; background:var(--bg-surface-alt); border-radius:var(--radius-md); border:1px solid var(--border-color);">
+              <strong style="display:block; margin-bottom:0.25rem;">⏱️ Typical Response Time</strong>
+              <span style="color:var(--text-muted);">Within 24–48 business hours (Monday to Saturday).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tool-workspace" style="padding:1.75rem;">
+          <h2 class="heading-md" style="margin-bottom:0.5rem;">Send a Message</h2>
+          <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1.25rem;">Fill out the form below to compose a structured message via your email app, WhatsApp, or clipboard.</p>
+          <form id="contact-form" novalidate style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="c-name">Your Name *</label>
+              <input type="text" id="c-name" class="form-input" required minlength="2" placeholder="e.g. Rajesh Patel">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="c-email">Your Email *</label>
+              <input type="email" id="c-email" class="form-input" required placeholder="you@example.com">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="c-topic">Topic</label>
+              <select id="c-topic" class="form-input">
+                <option value="Tool Suggestion">Suggest a New Tool</option>
+                <option value="Bug Report">Report a Tool Issue / Bug</option>
+                <option value="Business / Partnership">Business or Partnership Inquiry</option>
+                <option value="Privacy / Legal">Privacy, Copyright, or Legal Notice</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="c-msg">Message *</label>
+              <textarea id="c-msg" class="form-input" rows="4" required minlength="10" placeholder="Describe your question, tool name, or feedback..."></textarea>
+            </div>
+            <div id="contact-feedback" style="display:none; padding:0.75rem 1rem; border-radius:var(--radius-sm); font-size:0.875rem; font-weight:600;"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">✉️ Send via Email App</button>
+              <button type="button" id="btn-contact-wa" class="btn btn-secondary">💬 Send via WhatsApp</button>
+              <button type="button" id="btn-contact-copy" class="btn btn-secondary">📋 Copy Message</button>
+            </div>
+          </form>
+        </div>
+      </div>`,
+    extraScript: `
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('contact-form');
+        var fb = document.getElementById('contact-feedback');
+        function showFb(msg, ok) {
+          fb.style.display = 'block';
+          fb.style.background = ok ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)';
+          fb.style.color = ok ? '#047857' : '#dc2626';
+          fb.style.border = ok ? '1px solid #10b981' : '1px solid #ef4444';
+          fb.textContent = msg;
+        }
+        function collect() {
+          var name = document.getElementById('c-name').value.trim();
+          var email = document.getElementById('c-email').value.trim();
+          var topic = document.getElementById('c-topic').value;
+          var msg = document.getElementById('c-msg').value.trim();
+          if (name.length < 2) { showFb('Please enter your name (at least 2 characters).', false); return null; }
+          if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { showFb('Please enter a valid email address.', false); return null; }
+          if (msg.length < 10) { showFb('Please enter a message of at least 10 characters.', false); return null; }
+          return { name: name, email: email, topic: topic, msg: msg };
+        }
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var d = collect();
+          if (!d) return;
+          var subject = encodeURIComponent('[SmartHub ' + d.topic + '] From ' + d.name);
+          var body = encodeURIComponent('Name: ' + d.name + '\\nEmail: ' + d.email + '\\nTopic: ' + d.topic + '\\n\\nMessage:\\n' + d.msg);
+          showFb('Opening your email app addressed to dineshrana24718@gmail.com...', true);
+          window.location.href = 'mailto:dineshrana24718@gmail.com?subject=' + subject + '&body=' + body;
+        });
+        document.getElementById('btn-contact-wa').addEventListener('click', function() {
+          var d = collect();
+          if (!d) return;
+          var text = encodeURIComponent('*SmartHub Inquiry (' + d.topic + ')*\\nName: ' + d.name + '\\nEmail: ' + d.email + '\\n\\n' + d.msg);
+          showFb('Opening WhatsApp support chat...', true);
+          window.open('https://wa.me/919328142199?text=' + text, '_blank', 'noopener');
+        });
+        document.getElementById('btn-contact-copy').addEventListener('click', function() {
+          var d = collect();
+          if (!d) return;
+          var full = 'To: dineshrana24718@gmail.com\\nSubject: [SmartHub ' + d.topic + '] From ' + d.name + '\\nReply-To: ' + d.email + '\\n\\n' + d.msg;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(full).then(function() { showFb('Inquiry copied to clipboard! Paste it into any email app.', true); });
+          } else {
+            showFb('Recipient: dineshrana24718@gmail.com', true);
+          }
+        });
+      });
+    </script>`
+  });
+
+  // Privacy Policy
+  renderStaticShell({
+    filename: 'privacy-policy.html',
+    activePage: 'privacy',
+    title: 'Privacy Policy – SmartHub',
+    description: 'Read SmartHub Privacy Policy explaining local client-side file processing, browser storage preferences, Google AdSense cookies, and GDPR/CCPA user rights.',
+    canonicalPath: 'privacy-policy.html',
+    breadcrumbLabel: 'Privacy Policy',
+    bodyHtml: `
+      <article class="tool-workspace seo-content" style="padding:2.25rem; margin-top:0;">
+        <h1 class="heading-xl" style="margin-bottom:0.5rem;">Privacy Policy</h1>
+        <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Last Updated: December 3, 2026 &bull; Website: https://smarthub.rk-solutions.co.in/</p>
+
+        <p>At <strong>SmartHub</strong>, operated by <strong>Dinesh Rana (RK Solutions)</strong>, your privacy is built directly into our technical architecture. This Privacy Policy describes what information is and is not collected when you visit or use our ${totalTools}+ tools.</p>
+
+        <h2>1. Local Client-Side File &amp; Data Processing</h2>
+        <p>Images, PDF documents, text inputs, calculator figures, and farmer ledger numbers entered into SmartHub tools are processed locally inside your web browser using JavaScript, HTML5 Canvas, and WebAssembly. SmartHub does not maintain a file-storage backend to upload, inspect, retain, or resell the files you edit or convert.</p>
+
+        <h2>2. Browser LocalStorage Preferences</h2>
+        <p>To improve usability, SmartHub stores strictly local preferences inside your browser's <code>localStorage</code> and <code>sessionStorage</code>—such as Dark/Light theme choice, selected UI language (English, हिन्दी, ગુજરાતી), favorite tools, and recently used tools. You can clear this data at any time through your browser settings.</p>
+
+        <h2>3. Advertising &amp; Google AdSense</h2>
+        <p>SmartHub uses Google AdSense (Publisher ID: <code>ca-pub-9002868917288395</code>) to keep the platform 100% free. Third-party vendors, including Google, use cookies or device identifiers to serve ads based on a user's prior visits to this website or other websites.</p>
+        <ul>
+          <li>Google's use of advertising cookies enables it and its partners to serve ads based on your visit to SmartHub and/or other sites on the Internet.</li>
+          <li>You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info</a>.</li>
+        </ul>
+
+        <h2>4. Analytics &amp; Log Information</h2>
+        <p>Our hosting infrastructure may log standard HTTP metadata (such as browser type, timestamp, and referring page) for security and uptime protection. When optional Google Analytics 4 measurement is enabled by the site administrator, aggregated usage statistics help us identify popular tools and broken links without collecting sensitive file contents.</p>
+
+        <h2>5. Children's Information</h2>
+        <p>SmartHub does not knowingly collect personally identifiable information from children under 13 years of age. If you believe a minor has provided personal contact details directly via email, please contact us for immediate deletion.</p>
+
+        <h2>6. Contact Regarding Privacy</h2>
+        <p>If you have any questions about this Privacy Policy, email <a href="mailto:dineshrana24718@gmail.com">dineshrana24718@gmail.com</a> or call <a href="tel:+919328142199">+91 93281 42199</a>.</p>
+      </article>`
+  });
+
+  // Cookie Policy
+  renderStaticShell({
+    filename: 'cookie-policy.html',
+    activePage: 'cookies',
+    title: 'Cookie Policy – SmartHub',
+    description: 'Understand how SmartHub uses essential browser storage, preference cookies, and third-party Google AdSense cookies, plus how to manage or disable them.',
+    canonicalPath: 'cookie-policy.html',
+    breadcrumbLabel: 'Cookie Policy',
+    bodyHtml: `
+      <article class="tool-workspace seo-content" style="padding:2.25rem; margin-top:0;">
+        <h1 class="heading-xl" style="margin-bottom:0.5rem;">Cookie Policy</h1>
+        <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Last Updated: December 3, 2026</p>
+
+        <p>This Cookie Policy explains how SmartHub (<strong>smarthub.rk-solutions.co.in</strong>) uses cookies and browser storage technologies when you visit our platform.</p>
+
+        <h2>1. Essential Storage &amp; Preferences</h2>
+        <p>We use browser storage keys (such as <code>smarthub-theme</code>, <code>smarthub-lang</code>, <code>smarthub-favorites</code>, and <code>smarthub-recent</code>) strictly to remember your theme, language, favorites, and recently opened tools. Offline caching via our Service Worker stores static HTML, CSS, and JS files to speed up repeat visits.</p>
+
+        <h2>2. Third-Party Advertising Cookies (Google AdSense)</h2>
+        <p>Google AdSense may place cookies in your browser to deliver relevant advertisements, measure ad performance, limit repetitive ads, and prevent invalid click activity.</p>
+
+        <h2>3. Managing &amp; Disabling Cookies</h2>
+        <p>You can control, block, or delete cookies anytime inside Chrome, Firefox, Safari, or Edge settings. You can also manage personalized advertising preferences via <a href="https://adssettings.google.com" target="_blank" rel="noopener nofollow">Google Ad Settings</a>.</p>
+
+        <h2>4. More Information</h2>
+        <p>Please read our <a href="privacy-policy.html">Privacy Policy</a> or reach out via our <a href="contact.html">Contact page</a>.</p>
+      </article>`
+  });
+
+  // Terms & Conditions
+  renderStaticShell({
+    filename: 'terms.html',
+    activePage: 'terms',
+    title: 'Terms and Conditions – SmartHub',
+    description: 'Read SmartHub Terms and Conditions covering acceptable usage, intellectual property, free tool access, and limitation of liability.',
+    canonicalPath: 'terms.html',
+    breadcrumbLabel: 'Terms & Conditions',
+    bodyHtml: `
+      <article class="tool-workspace seo-content" style="padding:2.25rem; margin-top:0;">
+        <h1 class="heading-xl" style="margin-bottom:0.5rem;">Terms &amp; Conditions</h1>
+        <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Last Updated: December 3, 2026</p>
+
+        <p>By accessing and using <strong>SmartHub</strong> (<code>https://smarthub.rk-solutions.co.in/</code>), you agree to follow these Terms and Conditions.</p>
+
+        <h2>1. Permitted Use</h2>
+        <p>SmartHub provides ${totalTools}+ browser-based tools free of charge for personal, educational, agricultural, and commercial productivity. You agree not to automate abusive scraping, attempt denial-of-service attacks, inject malicious payloads, or generate unlawful content.</p>
+
+        <h2>2. User Responsibility for Inputs &amp; Outputs</h2>
+        <p>Because SmartHub tools execute locally in your browser, you remain solely responsible for verifying converted documents, cropped images, mathematical outputs, financial figures, and farmer unit conversions before filing taxes, executing contracts, or making purchases.</p>
+
+        <h2>3. Intellectual Property</h2>
+        <p>All SmartHub branding, interface code, custom tool scripts, and site content belong to Dinesh Rana / RK Solutions. Files you create or process with SmartHub remain 100% yours.</p>
+
+        <h2>4. Service Availability &amp; Liability</h2>
+        <p>Tools are provided on an "as-is" and "as-available" basis without warranties of uninterrupted uptime or perfection. SmartHub and RK Solutions shall not be liable for indirect or incidental damages arising from tool usage.</p>
+
+        <h2>5. Contact</h2>
+        <p>Questions about these terms may be directed to <a href="mailto:dineshrana24718@gmail.com">dineshrana24718@gmail.com</a>.</p>
+      </article>`
+  });
+
+  // Disclaimer
+  renderStaticShell({
+    filename: 'disclaimer.html',
+    activePage: 'disclaimer',
+    title: 'Disclaimer – SmartHub',
+    description: 'Official disclaimer for SmartHub online calculators, farmer agriculture tools, PDF/image converters, and AI utilities.',
+    canonicalPath: 'disclaimer.html',
+    breadcrumbLabel: 'Disclaimer',
+    bodyHtml: `
+      <article class="tool-workspace seo-content" style="padding:2.25rem; margin-top:0;">
+        <h1 class="heading-xl" style="margin-bottom:0.5rem;">Disclaimer</h1>
+        <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Last Updated: December 3, 2026</p>
+
+        <h2>1. General Informational &amp; Utility Purpose</h2>
+        <p>All ${totalTools}+ calculators, converters, PDF utilities, image editors, AI writing helpers, and agricultural tools on SmartHub are provided for convenience, education, and quick estimation.</p>
+
+        <h2>2. Financial, Tax, Medical &amp; Agricultural Figures</h2>
+        <ul>
+          <li><strong>Finance &amp; Loans:</strong> GST, EMI, SIP, Income Tax, and KCC interest calculators provide estimates based on standard formulas and user inputs; verify official figures with your bank or Chartered Accountant.</li>
+          <li><strong>Farmer &amp; Land Units:</strong> Local land measurements (Bigha, Biswa, Guntha, Acre) vary by Indian state and district. Always cross-check against local revenue records (7/12, Khasra/Khatauni) before property transactions.</li>
+          <li><strong>Health Calculators:</strong> BMI, BMR, and calorie tools are educational references and not medical advice.</li>
+        </ul>
+
+        <h2>3. Advertisements &amp; External Links</h2>
+        <p>SmartHub displays third-party advertisements (Google AdSense) to support free hosting and maintenance. Clicking external links or ads is governed by the privacy and terms policies of those external destinations.</p>
+      </article>`
+  });
+
+  // 404 Not Found Page
+  renderStaticShell({
+    filename: '404.html',
+    activePage: '',
+    title: 'Page Not Found (404) – SmartHub',
+    description: `The requested page could not be found on SmartHub. Search our ${totalTools}+ free online tools or return to the homepage.`,
+    canonicalPath: '404.html',
+    breadcrumbLabel: '404 Not Found',
+    robots: 'noindex, follow',
+    noAds: true,
+    bodyHtml: `
+      <div class="tool-workspace" style="text-align:center; padding:3.5rem 1.5rem;">
+        <span class="hero-badge" style="margin-bottom:0.75rem;">404 Error</span>
+        <h1 class="heading-xl" style="margin-bottom:0.75rem;">Oops! Tool or Page Not Found</h1>
+        <p class="lead-text" style="max-width:560px; margin:0 auto 2rem;">The link may have moved or been mistyped. Search all ${totalTools}+ free SmartHub tools below or jump straight to a category.</p>
+        <form onsubmit="var q=document.getElementById('nf-q').value.trim(); window.location.href='tools.html'+(q?'?q='+encodeURIComponent(q):''); return false;" style="max-width:480px; margin:0 auto 2rem; display:flex; gap:0.5rem;">
+          <input type="text" id="nf-q" class="form-input" placeholder="Search tools (e.g. merge pdf, bigha, resize image)..." style="flex:1;">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem;">
+          <a href="index.html" class="btn btn-primary">Go to Homepage</a>
+          <a href="tools.html" class="btn btn-secondary">Browse All ${totalTools}+ Tools</a>
+          <a href="contact.html" class="btn btn-secondary">Report Broken Link</a>
+        </div>
+      </div>`
+  });
+}
+
 buildStandaloneIndex();
 buildStandaloneToolsInRoot();
 buildStandaloneToolsDirectory();
+buildStandaloneStaticPages();
 
 console.log('Successfully generated 100% self-contained SmartHub website!');

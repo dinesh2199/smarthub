@@ -13,7 +13,7 @@ module.exports = {
         <div class="workspace-col">
           <div class="form-group">
             <label class="form-label">QR Code Content (Text, Link, or Note)</label>
-            <textarea class="form-control" id="qr-content" rows="4" placeholder="Enter any URL, text, phone number or message here...">https://smarthub.online</textarea>
+            <textarea class="form-control" id="qr-content" rows="4" placeholder="Enter any URL, text, phone number or message here...">https://smarthub.rk-solutions.co.in</textarea>
           </div>
 
           <div class="form-row">
@@ -82,7 +82,7 @@ module.exports = {
       generateQR();
 
       function generateQR() {
-        const text = contentInput.value.trim() || 'https://smarthub.online';
+        const text = contentInput.value.trim() || 'https://smarthub.rk-solutions.co.in';
         const size = parseInt(sizeInput.value);
         holder.innerHTML = '';
 
@@ -203,7 +203,7 @@ module.exports = {
 
       function buildWebQR() {
         let raw = urlInput.value.trim().replace(/^https?:\\/\\//, '');
-        if (!raw) raw = 'smarthub.online';
+        if (!raw) raw = 'smarthub.rk-solutions.co.in';
         let full = protoSelect.value + raw;
         const extra = paramsInput.value.trim();
         if (extra) {
