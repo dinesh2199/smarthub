@@ -56,20 +56,46 @@ module.exports = {
 
           <!-- MODE 1: BY TIME -->
           <div id="section-mode-time">
+            <div style="background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.9rem; margin-bottom:1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.65rem;">
+                <span style="font-weight:700; font-size:0.875rem; color:var(--text-main);">⏰ शुरू और बंद करने का समय (Start &amp; End Time)</span>
+                <span style="font-size:0.75rem; color:var(--primary); font-weight:600;">Auto Calculate</span>
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="margin-bottom:0.5rem;">
+                  <label class="form-label" for="tr-start-time">कितने बजे शुरू किया (Start Time)</label>
+                  <div style="display:flex; gap:0.4rem;">
+                    <input type="time" class="form-control" id="tr-start-time" value="08:00" style="flex:1;">
+                    <button type="button" class="btn btn-sm btn-secondary" id="btn-set-start-now" title="वर्तमान समय सेट करें" style="white-space:nowrap;">▶ अभी</button>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0.5rem;">
+                  <label class="form-label" for="tr-end-time">कितने बजे बंद किया (End Time)</label>
+                  <div style="display:flex; gap:0.4rem;">
+                    <input type="time" class="form-control" id="tr-end-time" value="11:30" style="flex:1;">
+                    <button type="button" class="btn btn-sm btn-secondary" id="btn-set-end-now" title="वर्तमान समय सेट करें" style="white-space:nowrap;">⏹ अभी</button>
+                  </div>
+                </div>
+              </div>
+              <div id="tr-time-range-badge" style="font-size:0.8125rem; font-weight:600; color:#047857; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:var(--radius-sm); padding:0.45rem 0.7rem; margin-top:0.25rem;">
+                🕒 8:00 AM से 11:30 AM = 3 घंटे 30 मिनट (3.50 hrs)
+              </div>
+            </div>
+
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Hours Worked (घंटे)</label>
+                <label class="form-label">Total Hours (कुल घंटे)</label>
                 <input type="number" class="form-control" id="tr-hours" min="0" max="999" value="3" step="1">
               </div>
               <div class="form-group">
-                <label class="form-label">Minutes Worked (मिनट)</label>
+                <label class="form-label">Total Minutes (कुल मिनट)</label>
                 <input type="number" class="form-control" id="tr-minutes" min="0" max="59" value="30" step="1">
               </div>
             </div>
             <div class="form-group">
               <label class="form-label">Hourly Rental Rate (प्रति घंटा किराया - ₹/hr)</label>
               <input type="number" class="form-control" id="tr-hourly-rate" min="0" value="900" step="50">
-              <div class="form-hint">Average hourly rate for tractor with implement.</div>
+              <div class="form-hint">समय डालते ही अपने आप घंटे-मिनट और कुल पैसा जुड़ जाएगा।</div>
             </div>
           </div>
 
@@ -187,6 +213,10 @@ module.exports = {
                 <td>Work / Implement:</td>
                 <td style="text-align:right; font-weight:700;" id="tr-slip-work">Rotavator</td>
               </tr>
+              <tr id="row-time-window">
+                <td>Start – End Time (समय):</td>
+                <td style="text-align:right; font-weight:700;" id="tr-slip-time-window">8:00 AM – 11:30 AM</td>
+              </tr>
               <tr>
                 <td>Calculation Base:</td>
                 <td style="text-align:right; font-weight:700;" id="tr-slip-base">3 hrs 30 mins</td>
@@ -231,6 +261,84 @@ module.exports = {
       const badgeMode = document.getElementById('tr-badge-mode');
 
       let currentMode = 'time';
+      let useTimeRange = true;
+
+      function formatTime12h(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return '';
+        const parts = hhmm.split(':');
+        let h = parseInt(parts[0], 10);
+        const m = parts[1].padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return h + ':' + m + ' ' + ampm;
+      }
+
+      function computeDurationFromClock(startVal, endVal) {
+        if (!startVal || !endVal || !startVal.includes(':') || !endVal.includes(':')) return null;
+        const sp = startVal.split(':').map(Number);
+        const ep = endVal.split(':').map(Number);
+        const sMins = sp[0] * 60 + sp[1];
+        const eMins = ep[0] * 60 + ep[1];
+        if (Number.isNaN(sMins) || Number.isNaN(eMins)) return null;
+        let diff = eMins - sMins;
+        let overnight = false;
+        if (diff < 0) {
+          diff += 1440;
+          overnight = true;
+        }
+        return {
+          totalMinutes: diff,
+          hours: Math.floor(diff / 60),
+          minutes: diff % 60,
+          overnight
+        };
+      }
+
+      function syncClockToHours() {
+        const sVal = document.getElementById('tr-start-time').value;
+        const eVal = document.getElementById('tr-end-time').value;
+        const info = computeDurationFromClock(sVal, eVal);
+        const badge = document.getElementById('tr-time-range-badge');
+        if (!info) return;
+
+        useTimeRange = true;
+        document.getElementById('tr-hours').value = info.hours;
+        document.getElementById('tr-minutes').value = info.minutes;
+        const decHrs = (info.totalMinutes / 60).toFixed(2);
+        if (badge) {
+          badge.textContent = '🕒 ' + formatTime12h(sVal) + ' से ' + formatTime12h(eVal) +
+            ' = ' + info.hours + ' घंटे ' + info.minutes + ' मिनट (' + decHrs + ' hrs)' +
+            (info.overnight ? ' 🌙 Next Day' : '');
+        }
+        calcTractor();
+      }
+
+      function setNowTime(inputId) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const el = document.getElementById(inputId);
+        if (el) {
+          el.value = hh + ':' + mm;
+          syncClockToHours();
+        }
+      }
+
+      const startTimeEl = document.getElementById('tr-start-time');
+      const endTimeEl = document.getElementById('tr-end-time');
+      if (startTimeEl) {
+        startTimeEl.addEventListener('input', syncClockToHours);
+        startTimeEl.addEventListener('change', syncClockToHours);
+      }
+      if (endTimeEl) {
+        endTimeEl.addEventListener('input', syncClockToHours);
+        endTimeEl.addEventListener('change', syncClockToHours);
+      }
+      const btnStartNow = document.getElementById('btn-set-start-now');
+      const btnEndNow = document.getElementById('btn-set-end-now');
+      if (btnStartNow) btnStartNow.addEventListener('click', () => setNowTime('tr-start-time'));
+      if (btnEndNow) btnEndNow.addEventListener('click', () => setNowTime('tr-end-time'));
 
       modeTimeBtn.addEventListener('click', () => switchMode('time'));
       modeAreaBtn.addEventListener('click', () => switchMode('area'));
@@ -257,8 +365,25 @@ module.exports = {
         calcTractor();
       }
 
+      const manualTimeInputs = ['tr-hours', 'tr-minutes'];
+      manualTimeInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            useTimeRange = false;
+            const hrs = parseFloat(document.getElementById('tr-hours').value) || 0;
+            const mins = parseFloat(document.getElementById('tr-minutes').value) || 0;
+            const badge = document.getElementById('tr-time-range-badge');
+            if (badge) {
+              badge.textContent = '⏱️ Manual Time: ' + hrs + ' घंटे ' + mins + ' मिनट (' + (hrs + mins / 60).toFixed(2) + ' hrs)';
+            }
+            calcTractor();
+          });
+        }
+      });
+
       const inputs = [
-        'tr-farmer-name', 'tr-work-type', 'tr-hours', 'tr-minutes', 'tr-hourly-rate',
+        'tr-farmer-name', 'tr-work-type', 'tr-hourly-rate',
         'tr-area-val', 'tr-area-unit', 'tr-rate-per-unit', 'tr-passings',
         'tr-diesel-liters', 'tr-diesel-price', 'tr-driver-wage', 'tr-advance-paid', 'tr-discount'
       ];
@@ -274,6 +399,9 @@ module.exports = {
       document.getElementById('btn-calc-tractor').addEventListener('click', calcTractor);
       document.getElementById('btn-reset-tractor').addEventListener('click', () => {
         document.getElementById('tr-farmer-name').value = '';
+        if (startTimeEl) startTimeEl.value = '08:00';
+        if (endTimeEl) endTimeEl.value = '11:30';
+        useTimeRange = true;
         document.getElementById('tr-hours').value = 3;
         document.getElementById('tr-minutes').value = 30;
         document.getElementById('tr-hourly-rate').value = 900;
@@ -284,12 +412,14 @@ module.exports = {
         document.getElementById('tr-driver-wage').value = 0;
         document.getElementById('tr-advance-paid').value = 0;
         document.getElementById('tr-discount').value = 0;
-        calcTractor();
+        syncClockToHours();
       });
 
       function calcTractor() {
         let grossAmt = 0;
         let baseDesc = '';
+        const rowTimeWindow = document.getElementById('row-time-window');
+        const slipTimeWindow = document.getElementById('tr-slip-time-window');
 
         if (currentMode === 'time') {
           const hrs = parseFloat(document.getElementById('tr-hours').value) || 0;
@@ -297,8 +427,19 @@ module.exports = {
           const totalHours = hrs + (mins / 60);
           const rate = parseFloat(document.getElementById('tr-hourly-rate').value) || 0;
           grossAmt = Math.round(totalHours * rate);
+          const sVal = startTimeEl ? startTimeEl.value : '';
+          const eVal = endTimeEl ? endTimeEl.value : '';
+          const rangeText = (useTimeRange && sVal && eVal) ? (formatTime12h(sVal) + ' – ' + formatTime12h(eVal)) : '';
           baseDesc = hrs + ' hrs ' + (mins > 0 ? mins + ' mins' : '') + ' @ ₹' + rate + '/hr';
           document.getElementById('tr-display-duration').textContent = totalHours.toFixed(2) + ' hrs';
+          if (rowTimeWindow && slipTimeWindow) {
+            if (rangeText) {
+              rowTimeWindow.style.display = 'table-row';
+              slipTimeWindow.textContent = rangeText;
+            } else {
+              rowTimeWindow.style.display = 'none';
+            }
+          }
         } else {
           const area = parseFloat(document.getElementById('tr-area-val').value) || 0;
           const unit = document.getElementById('tr-area-unit').value;
@@ -307,6 +448,7 @@ module.exports = {
           grossAmt = Math.round(area * rate * passings);
           baseDesc = area + ' ' + unit + (passings > 1 ? ' (' + passings + ' chakar)' : '') + ' @ ₹' + rate + '/' + unit;
           document.getElementById('tr-display-duration').textContent = area + ' ' + unit;
+          if (rowTimeWindow) rowTimeWindow.style.display = 'none';
         }
 
         const discount = parseFloat(document.getElementById('tr-discount').value) || 0;
@@ -352,12 +494,18 @@ module.exports = {
         const advance = document.getElementById('tr-display-advance').textContent;
         const balance = document.getElementById('tr-display-balance').textContent;
         const base = document.getElementById('tr-slip-base').textContent;
+        const rowTimeWindow = document.getElementById('row-time-window');
+        const slipTimeWindow = document.getElementById('tr-slip-time-window');
+        const timeRangeLine = (currentMode === 'time' && rowTimeWindow && rowTimeWindow.style.display !== 'none' && slipTimeWindow)
+          ? ('🕒 शुरू-बंद: ' + slipTimeWindow.textContent + '\\n')
+          : '';
         const todayStr = new Date().toLocaleDateString('hi-IN', { day:'numeric', month:'short', year:'numeric' });
 
         return '🚜 *ट्रैक्टर काम हिसाब पर्ची (SmartHub)*\\n' +
           '📅 तारीख: ' + todayStr + '\\n' +
           '👤 किसान: ' + farmer + '\\n' +
           '⚙️ काम: ' + work + '\\n' +
+          timeRangeLine +
           '⏱️ समय/रकबा: ' + base + '\\n' +
           '--------------------------------\\n' +
           '💰 कुल रकम: ' + total + '\\n' +
@@ -387,6 +535,11 @@ module.exports = {
         const farmer = document.getElementById('tr-farmer-name').value.trim() || 'Kisan';
         const work = document.getElementById('tr-work-type').value;
         const base = document.getElementById('tr-slip-base').textContent;
+        const rowTimeWindow = document.getElementById('row-time-window');
+        const slipTimeWindow = document.getElementById('tr-slip-time-window');
+        const timeRangeVal = (currentMode === 'time' && rowTimeWindow && rowTimeWindow.style.display !== 'none' && slipTimeWindow)
+          ? slipTimeWindow.textContent
+          : 'N/A';
         const total = document.getElementById('tr-total-bill').textContent.replace(/[^\d.]/g, '');
         const advance = document.getElementById('tr-display-advance').textContent.replace(/[^\d.]/g, '');
         const balance = document.getElementById('tr-display-balance').textContent.replace(/[^\d.]/g, '');
@@ -397,6 +550,7 @@ module.exports = {
           ['Date (तारीख)', todayStr],
           ['Farmer Name (किसान का नाम)', farmer],
           ['Work / Implement (काम)', work],
+          ['Start - End Time (शुरू - बंद समय)', timeRangeVal],
           ['Duration / Area (समय / रकबा)', base],
           ['Total Bill (कुल रकम ₹)', total],
           ['Advance Paid (जमा पेशगी ₹)', advance],

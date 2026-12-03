@@ -164,7 +164,29 @@ function testTractorCalcTime(hrs, mins, rate, advance = 0, discount = 0) {
 const trResult = testTractorCalcTime(3, 30, 900, 500, 0);
 assert.strictEqual(trResult.gross, 3150, 'Tractor gross mismatch');
 assert.strictEqual(trResult.balance, 2650, 'Tractor balance mismatch');
-console.log('✓ Tractor Calculator (Time Mode) verified');
+
+function testTractorClockRange(startHHMM, endHHMM, rate) {
+  const [sh, sm] = startHHMM.split(':').map(Number);
+  const [eh, em] = endHHMM.split(':').map(Number);
+  let diff = (eh * 60 + em) - (sh * 60 + sm);
+  let overnight = false;
+  if (diff < 0) { diff += 1440; overnight = true; }
+  const hrs = Math.floor(diff / 60);
+  const mins = diff % 60;
+  return { hrs, mins, overnight, gross: Math.round((diff / 60) * rate) };
+}
+const trClockDay = testTractorClockRange('08:00', '11:30', 900);
+assert.strictEqual(trClockDay.hrs, 3);
+assert.strictEqual(trClockDay.mins, 30);
+assert.strictEqual(trClockDay.overnight, false);
+assert.strictEqual(trClockDay.gross, 3150);
+
+const trClockNight = testTractorClockRange('22:15', '01:45', 800);
+assert.strictEqual(trClockNight.hrs, 3);
+assert.strictEqual(trClockNight.mins, 30);
+assert.strictEqual(trClockNight.overnight, true);
+assert.strictEqual(trClockNight.gross, 2800);
+console.log('✓ Tractor Calculator (Time + Start/End Clock Mode) verified');
 
 function testTractorCalcArea(bigha, rate, passings = 1) {
   return Math.round(bigha * rate * passings);

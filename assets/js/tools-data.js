@@ -654,11 +654,11 @@ const SMARTHUB_TOOLS = [
     name: "Tractor Work & Rent Calculator",
     category: "agriculture",
     categoryName: "Farmer Tools",
-    desc: "Calculate tractor ploughing, rotavator, and haulage charges by hours or bigha/acre, with diesel consumption, driver wages, and printable bill receipt.",
+    desc: "Calculate tractor ploughing (hal), rotavator, and haulage charges automatically from Start & End time, hours, or bigha/acre, with printable & WhatsApp bill receipt.",
     popular: true,
     recent: true,
     trending: true,
-    keywords: ["farmer", "kisan", "farmer tools", "fa", "tractor", "tractor calculator", "tractor jutai calculator", "tractor rent calculator", "tractor hourly rate", "rotavator cost", "diesel consumption tractor", "tractor bill receipt", "kisan tractor hisab", "tractor bigha calculator", "tractor chal raha hai calculator", "tractor chala"],
+    keywords: ["farmer", "kisan", "farmer tools", "fa", "tractor", "tractor calculator", "tractor jutai calculator", "tractor rent calculator", "tractor hourly rate", "rotavator cost", "diesel consumption tractor", "tractor bill receipt", "kisan tractor hisab", "tractor bigha calculator", "tractor chal raha hai calculator", "tractor chala", "hal time calculator", "kitne baje start", "start time end time", "tractor hal hisab"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="4"/><path d="M9 18h5"/><path d="M9 15h4l1-5H9v5z"/><path d="M14 10h4v2h-4z"/><path d="M6 15V9h3"/></svg>`
   },
   {
