@@ -165,8 +165,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   
   
   
@@ -470,6 +470,7 @@
           </div>
         
       </div>
+      
     </div>
 
     <div class="seo-card">
@@ -752,8 +753,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     (function(){ var cnt=0, active=false, end=0, t=null, pad=document.getElementById('cps-pad'), res=document.getElementById('cps-res'), st=document.getElementById('cps-st');
      pad.onclick=function(){ if(!active){ active=true; cnt=0; end=Date.now()+5000; t=setInterval(function(){ var left=Math.max(0,(end-Date.now())/1000); st.textContent=left.toFixed(1)+'s left ('+cnt+' clicks)'; if(left<=0){ clearInterval(t); active=false; res.textContent=(cnt/5).toFixed(1)+' CPS'; st.textContent='Finished: '+cnt+' clicks in 5s! Click again to retry.'; } },80); } if(Date.now()<=end){ cnt++; res.textContent=cnt+' clicks'; } }; })();

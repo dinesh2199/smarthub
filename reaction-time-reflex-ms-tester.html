@@ -165,8 +165,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   
   
   
@@ -470,6 +470,7 @@
           </div>
         
       </div>
+      
     </div>
 
     <div class="seo-card">
@@ -752,8 +753,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     (function(){ var box=document.getElementById('rx-box'), val=document.getElementById('rx-val'), st='idle', tm=null, t0=0;
      box.onclick=function(){ if(st==='idle'||st==='done'){ st='wait'; box.textContent='WAIT FOR GREEN...'; box.style.background='#ef4444'; box.style.color='#fff'; tm=setTimeout(function(){ st='go'; t0=performance.now(); box.style.background='#10b981'; box.textContent='CLICK NOW!'; }, 1200+Math.random()*2200); } else if(st==='wait'){ clearTimeout(tm); st='done'; box.style.background='#f59e0b'; box.textContent='Too Soon! Click to retry.'; } else if(st==='go'){ var ms=Math.round(performance.now()-t0); st='done'; val.textContent=ms+' ms'; box.style.background='#2563eb'; box.textContent=ms+' ms! Click to test again.'; } }; })();

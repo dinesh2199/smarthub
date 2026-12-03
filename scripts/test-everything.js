@@ -150,11 +150,13 @@ console.log('Checking CSS styles...');
 console.log('Checking JS Source files...');
 [
   'assets/js/main.js',
+  'assets/js/tools-core.js',
   'assets/js/tools-data.js',
   'tools-definitions-ai.js',
   'tools-definitions-calc.js',
   'tools-definitions-conv.js',
   'tools-definitions-dev.js',
+  'tools-definitions-farmer.js',
   'tools-definitions-image.js',
   'tools-definitions-image-pro.js',
   'tools-definitions-other.js',
@@ -170,7 +172,11 @@ console.log('Checking JS Source files...');
   'tools-pack-converters.js',
   'tools-pack-calculators.js',
   'tools-pack-dev-text.js',
-  'tools-pack-creative-qr.js'
+  'tools-pack-creative-qr.js',
+  'tools-pack-3000-calculators.js',
+  'tools-pack-3000-converters.js',
+  'tools-pack-3000-ai-dev-text.js',
+  'tools-pack-3000-creative-pdf-qr-other.js'
 ].forEach(jsPath => {
   if (!fs.existsSync(jsPath)) {
     issues.push({ file: jsPath, type: 'JS', msg: 'JS file missing: ' + jsPath });

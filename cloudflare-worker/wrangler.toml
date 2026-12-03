@@ -1,0 +1,6 @@
+name = "smarthub-api-worker"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+APP_DOMAIN = "https://smarthub.rk-solutions.co.in"

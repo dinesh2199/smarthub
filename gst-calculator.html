@@ -169,8 +169,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   
   
   
@@ -572,6 +572,17 @@
           </div>
         
       </div>
+      
+    <div style="margin-top:1.25rem; padding:1rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+      <h3 style="font-size:1.05rem; font-weight:700; margin:0 0 0.65rem;">India GST Tax Slabs & Reverse Extraction Reference</h3>
+      <div style="overflow-x:auto;">
+        <table class="calc-table" style="margin:0; font-size:0.86rem;">
+          <thead><tr><th>GST Slab</th><th>CGST + SGST (Intra-State)</th><th>IGST (Inter-State)</th><th>Common Categories</th></tr></thead>
+          <tbody><tr><td>5%</td><td>2.5% + 2.5%</td><td>5%</td><td>Essential packaged food, transport, agri inputs</td></tr><tr><td>12%</td><td>6% + 6%</td><td>12%</td><td>Processed foods, selected machinery parts</td></tr><tr><td>18%</td><td>9% + 9%</td><td>18%</td><td>IT services, electronics, general hardware, SaaS</td></tr><tr><td>28%</td><td>14% + 14%</td><td>28%</td><td>Luxury items, automobiles, cement</td></tr></tbody>
+        </table>
+      </div>
+      <p style="margin:0.65rem 0 0; font-size:0.84rem; color:var(--text-muted);">Formula to remove inclusive GST: Base Amount = Gross Bill ÷ (1 + Rate/100).</p>
+    </div>
     </div>
 
     <div class="seo-card">
@@ -854,8 +865,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     
       const amountInput = document.getElementById('gst-amount');

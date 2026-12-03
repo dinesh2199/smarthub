@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNewsletter();
   initStickyAdGuard();
   initAnalytics();
+  initToolActionTracking();
   trackCurrentTool();
   initLanguageSwitcher();
   initPWA();
@@ -78,6 +79,39 @@ function trackToolEvent(eventName, label = '', extra = {}) {
     }
   } catch (e) {}
 }
+
+function initToolActionTracking() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('.tool-workspace button, .tool-workspace .btn') : null;
+    if (!btn) return;
+    const txt = (btn.textContent || '').trim().slice(0, 48);
+    const match = window.location.pathname.match(/([a-z0-9-]+)\.html$/i);
+    const toolId = match ? match[1] : 'unknown';
+    if (/download|pdf|csv|excel|whatsapp|print|copy/i.test(txt)) {
+      trackToolEvent('tool_output_action', toolId, { action_label: txt });
+    } else if (/calculate|convert|generate|merge|split|compress|enhance|save/i.test(txt)) {
+      trackToolEvent('tool_run', toolId, { action_label: txt });
+    }
+  });
+}
+
+/* Optional Serverless AI Worker Hook (No API Keys Exposed in Frontend) */
+window.SMARTHUB_API_BASE = window.SMARTHUB_API_BASE || '';
+window.callSmartHubAI = async function(promptText, systemRole) {
+  if (!window.SMARTHUB_API_BASE) return null;
+  try {
+    const res = await fetch(window.SMARTHUB_API_BASE.replace(/\/$/, '') + '/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: String(promptText || '').slice(0, 6000), role: systemRole || '' })
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && data.output ? data.output : null;
+  } catch (e) {
+    return null;
+  }
+};
 
 /* ===================================================================
    Path Resolver Helpers
@@ -655,8 +689,16 @@ function initGlobalSearch() {
     searchDropdown.style.display = 'block';
   }
 
-  // Show dropdown on click/focus
+  // Show dropdown on click/focus & warm lazy index if needed
   searchInput.addEventListener('focus', () => {
+    if (typeof window.ensureFullToolsIndex === 'function') {
+      window.ensureFullToolsIndex(() => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (q.length >= 1 && typeof SMARTHUB_TOOLS !== 'undefined') {
+          renderSearchResults(searchSmartHubTools(q), q, searchDropdown);
+        }
+      });
+    }
     if (!searchInput.value.trim()) {
       renderPopularDropdown();
     }
@@ -690,6 +732,14 @@ function initGlobalSearch() {
     }
 
     if (typeof SMARTHUB_TOOLS === 'undefined') return;
+    if (typeof window.ensureFullToolsIndex === 'function' && SMARTHUB_TOOLS.length < 100) {
+      window.ensureFullToolsIndex(() => {
+        const cur = searchInput.value.trim().toLowerCase();
+        if (cur.length >= 1 && searchDropdown) {
+          renderSearchResults(searchSmartHubTools(cur), cur, searchDropdown);
+        }
+      });
+    }
 
     const scoredTools = searchSmartHubTools(query);
     renderSearchResults(scoredTools, query, searchDropdown);
@@ -1083,7 +1133,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=20').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=21').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
@@ -1403,7 +1453,16 @@ const I18N_TRANSLATIONS = {
     'Call Now': 'कॉल करें',
     'Email Support': 'ईमेल सहायता',
     'Platform Availability': 'प्लेटफ़ॉर्म उपलब्धता',
-    'Data Privacy Guaranteed': 'डेटा प्राइवेसी की पूरी गारंटी'
+    'Data Privacy Guaranteed': 'डेटा प्राइवेसी की पूरी गारंटी',
+    'Cookie Policy': 'कुकी पॉलिसी',
+    'Daily': 'दैनिक',
+    'Weekly': 'साप्ताहिक',
+    'Monthly': 'मासिक',
+    'Sort by:': 'क्रमबद्ध करें:',
+    'Working Hours': 'काम के घंटे',
+    'Overtime': 'ओवरटाइम',
+    'Gross Wage': 'कुल मजदूरी',
+    'Advance Paid': 'जमा पेशगी'
   },
   gu: {
     'Home': 'હોમ',
@@ -1446,7 +1505,16 @@ const I18N_TRANSLATIONS = {
     'Call Now': 'કૉલ કરો',
     'Email Support': 'ઈમેલ સપોર્ટ',
     'Platform Availability': 'પ્લેટફોર્મ ઉપલબ્ધતા',
-    'Data Privacy Guaranteed': 'ડેટા પ્રાઇવસીની સંપૂર્ણ ખાતરી'
+    'Data Privacy Guaranteed': 'ડેટા પ્રાઇવસીની સંપૂર્ણ ખાતરી',
+    'Cookie Policy': 'કૂકી પોલિસી',
+    'Daily': 'દૈનિક',
+    'Weekly': 'સાપ્તાહિક',
+    'Monthly': 'માસિક',
+    'Sort by:': 'ક્રમબદ્ધ કરો:',
+    'Working Hours': 'કામના કલાકો',
+    'Overtime': 'ઓવરટાઇમ',
+    'Gross Wage': 'કુલ મજૂરી',
+    'Advance Paid': 'જમા ઉપાડ'
   }
 };
 

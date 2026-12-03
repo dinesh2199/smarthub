@@ -169,8 +169,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   
@@ -489,6 +489,17 @@
           </div>
         
       </div>
+      
+    <div style="margin-top:1.25rem; padding:1rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+      <h3 style="font-size:1.05rem; font-weight:700; margin:0 0 0.65rem;">NPCI UPI Deep-Link QR Parameters Reference</h3>
+      <div style="overflow-x:auto;">
+        <table class="calc-table" style="margin:0; font-size:0.86rem;">
+          <thead><tr><th>Parameter</th><th>Meaning</th><th>Example Value</th></tr></thead>
+          <tbody><tr><td>pa</td><td>Payee VPA / UPI ID</td><td>dinesh@upi / merchant@okaxis</td></tr><tr><td>pn</td><td>Payee Display Name</td><td>SmartHub Store</td></tr><tr><td>am</td><td>Locked Payment Amount (Optional)</td><td>500.00</td></tr><tr><td>cu</td><td>Currency Code</td><td>INR</td></tr></tbody>
+        </table>
+      </div>
+      <p style="margin:0.65rem 0 0; font-size:0.84rem; color:var(--text-muted);">Generated QR codes work across BHIM, Google Pay, PhonePe, Paytm, and bank UPI scanners.</p>
+    </div>
     </div>
 
     <div class="seo-card">
@@ -771,8 +782,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     (function(){
       function makePayload(a,b,c){ var u='upi://pay?pa='+encodeURIComponent(a)+'&pn='+encodeURIComponent(b)+'&cu=INR'; if(c&&parseFloat(c)>0) u+='&am='+encodeURIComponent(c); return u; }

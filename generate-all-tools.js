@@ -745,6 +745,7 @@ function getToolSEOContent(tool) {
           </div>
         `).join('')}
       </div>
+      ${getFlagshipTutorialHtml(tool)}
     </div>
 
     <div class="seo-card">
@@ -763,6 +764,119 @@ function getToolSEOContent(tool) {
       </div>
     </div>
   </div>`;
+}
+
+function getFlagshipTutorialHtml(tool) {
+  const wrap = (title, headers, rows, tip) => `
+    <div style="margin-top:1.25rem; padding:1rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+      <h3 style="font-size:1.05rem; font-weight:700; margin:0 0 0.65rem;">${title}</h3>
+      <div style="overflow-x:auto;">
+        <table class="calc-table" style="margin:0; font-size:0.86rem;">
+          <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+      ${tip ? `<p style="margin:0.65rem 0 0; font-size:0.84rem; color:var(--text-muted);">${tip}</p>` : ''}
+    </div>`;
+
+  const guides = {
+    'tractor-calculator': () => wrap(
+      'Tractor Ploughing (Hal) Rate & Time Calculation Examples',
+      ['Billing Mode', 'Example Work', 'Rate Applied', 'Final Bill (₹)'],
+      [
+        ['Start–End Clock', '08:00 AM – 11:30 AM (3.5 hrs)', '₹900 / hour', '₹3,150'],
+        ['Overnight Clock', '10:00 PM – 01:30 AM (3.5 hrs)', '₹800 / hour', '₹2,800'],
+        ['Bigha / Area Mode', '5 Bigha × 2 Passings (Chakar)', '₹600 / Bigha', '₹6,000']
+      ],
+      'Use the ▶ अभी (Now) buttons on start and stop to avoid disputes over field timing.'
+    ),
+    'labour-attendance-calculator': () => wrap(
+      'Labour Shift, Overtime (1.5×) & Advance Balance Reference',
+      ['Worker Shift', 'Break', 'Net / OT Hours', 'Rate & Formula', 'Remaining Balance'],
+      [
+        ['08:00 AM – 04:30 PM', '30 min', '8.00 hrs (0 OT)', '₹500/day − ₹0 adv', '₹500'],
+        ['08:00 AM – 06:30 PM', '30 min', '10.00 hrs (2.0 OT)', '₹500 + 2×(₹62.5×1.5) − ₹100', '₹588'],
+        ['Hourly Crew (×2)', '0 min', '6.00 hrs each', '2 × 6 × ₹100 − ₹200 adv', '₹1,000']
+      ],
+      'All saved shifts persist in your browser Monthly/Weekly/Daily register for PDF printing and Excel CSV export.'
+    ),
+    'bigha-calculator': () => wrap(
+      'State-Wise Indian Bigha to Square Feet, Acre & Guntha Chart',
+      ['State / System', '1 Bigha (Sq Ft)', 'Equivalent Acre', 'Equivalent Guntha'],
+      [
+        ['Gujarat / Saurashtra', '17,424 sq ft', '0.40 Acre', '16 Guntha'],
+        ['Rajasthan / UP (Pucca)', '27,225 sq ft', '0.625 Acre', '25 Guntha'],
+        ['UP / Bihar (Kaccha)', '9,075 sq ft', '0.208 Acre', '8.33 Guntha'],
+        ['Assam / West Bengal', '14,400 sq ft', '0.331 Acre', '13.22 Guntha']
+      ],
+      'Always verify local district revenue records (7/12, Khasra/Khatauni) before property transactions.'
+    ),
+    'kisan-loan-kcc-interest-calculator': () => wrap(
+      'KCC 4% Timely Repayment Subsidy Comparison (12 Months)',
+      ['Sanctioned KCC Limit', 'Standard 7% Interest', 'Effective 4% (Timely)', '3% Govt Subsidy Saved'],
+      [
+        ['₹1,00,000', '₹7,000', '₹4,000', '₹3,000'],
+        ['₹2,00,000', '₹14,000', '₹8,000', '₹6,000'],
+        ['₹3,00,000 (Max Subvention)', '₹21,000', '₹12,000', '₹9,000']
+      ],
+      'Prompt repayment within the bank due window reduces effective crop loan interest from 7% to 4% p.a. up to ₹3 Lakh.'
+    ),
+    'farm-expense-profit-calculator': () => wrap(
+      'Sample 1-Acre Wheat Season Expense & Break-Even Reference',
+      ['Cost Component', 'Sample Cost (₹)', 'Expected Output', 'Break-Even Rate'],
+      [
+        ['Land Prep + Seed + Urea/DAP', '₹14,500', '20 Quintals Wheat', '₹1,025 / Qtl'],
+        ['Irrigation + Harvesting + Labour', '₹6,000', 'Sold @ ₹2,425 MSP', 'Net Profit: ₹28,000+']
+      ],
+      'Adjust rows directly in the interactive ledger and export as CSV or WhatsApp report.'
+    ),
+    'image-compressor': () => wrap(
+      'Indian Exam & Government Portal Image Target Size Guide',
+      ['Portal / Exam', 'Recommended Dimensions', 'Target File Size', 'Output Format'],
+      [
+        ['SSC CGL / CHSL Photo', '3.5 × 4.5 cm (413×531 px)', '20 KB – 50 KB', 'JPG / JPEG'],
+        ['SSC Signature Scan', '4.0 × 2.0 cm (472×236 px)', '10 KB – 20 KB', 'JPG / JPEG'],
+        ['PAN Card Photo (NSDL/UTI)', '213 × 213 px', 'Under 30 KB', 'JPEG (300 DPI)'],
+        ['Web & WhatsApp Fast Share', '1080–1600 px width', '80 KB – 200 KB', 'WebP / JPG']
+      ],
+      ''
+    ),
+    'upi-payment-qr-code-generator': () => wrap(
+      'NPCI UPI Deep-Link QR Parameters Reference',
+      ['Parameter', 'Meaning', 'Example Value'],
+      [
+        ['pa', 'Payee VPA / UPI ID', 'dinesh@upi / merchant@okaxis'],
+        ['pn', 'Payee Display Name', 'SmartHub Store'],
+        ['am', 'Locked Payment Amount (Optional)', '500.00'],
+        ['cu', 'Currency Code', 'INR']
+      ],
+      'Generated QR codes work across BHIM, Google Pay, PhonePe, Paytm, and bank UPI scanners.'
+    ),
+    'gst-calculator': () => wrap(
+      'India GST Tax Slabs & Reverse Extraction Reference',
+      ['GST Slab', 'CGST + SGST (Intra-State)', 'IGST (Inter-State)', 'Common Categories'],
+      [
+        ['5%', '2.5% + 2.5%', '5%', 'Essential packaged food, transport, agri inputs'],
+        ['12%', '6% + 6%', '12%', 'Processed foods, selected machinery parts'],
+        ['18%', '9% + 9%', '18%', 'IT services, electronics, general hardware, SaaS'],
+        ['28%', '14% + 14%', '28%', 'Luxury items, automobiles, cement']
+      ],
+      'Formula to remove inclusive GST: Base Amount = Gross Bill ÷ (1 + Rate/100).'
+    )
+  };
+
+  if (guides[tool.id]) return guides[tool.id]();
+  if (['merge-pdf', 'compress-pdf', 'pdf-to-word', 'word-to-pdf'].includes(tool.id)) {
+    return wrap(
+      'Browser-Side PDF Processing & Quality Quick Guide',
+      ['Operation', 'Processing Location', 'Privacy Guarantee', 'Best Practice'],
+      [
+        [tool.name, '100% Local Browser Memory', 'Files never leave your device', 'Keep individual PDF files concise (<50 MB) for smooth mobile memory performance']
+      ],
+      'If a PDF is password-locked, unlock it first with your authorized password before merging or compressing.'
+    );
+  }
+  return '';
 }
 
 console.log('Base generator helpers prepared.');

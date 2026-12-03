@@ -975,7 +975,12 @@ ul, ol {
 .ad-slot-responsive {
   width: 100%;
   max-width: 970px;
-  min-height: 90px;
+  min-height: 100px;
+  contain: layout;
+}
+
+.ad-slot-sticky {
+  min-height: 68px;
 }
 
 /* ===================================================================

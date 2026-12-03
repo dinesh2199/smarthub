@@ -169,8 +169,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   
   
       <style>
@@ -654,6 +654,17 @@
           </div>
         
       </div>
+      
+    <div style="margin-top:1.25rem; padding:1rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+      <h3 style="font-size:1.05rem; font-weight:700; margin:0 0 0.65rem;">Labour Shift, Overtime (1.5×) & Advance Balance Reference</h3>
+      <div style="overflow-x:auto;">
+        <table class="calc-table" style="margin:0; font-size:0.86rem;">
+          <thead><tr><th>Worker Shift</th><th>Break</th><th>Net / OT Hours</th><th>Rate & Formula</th><th>Remaining Balance</th></tr></thead>
+          <tbody><tr><td>08:00 AM – 04:30 PM</td><td>30 min</td><td>8.00 hrs (0 OT)</td><td>₹500/day − ₹0 adv</td><td>₹500</td></tr><tr><td>08:00 AM – 06:30 PM</td><td>30 min</td><td>10.00 hrs (2.0 OT)</td><td>₹500 + 2×(₹62.5×1.5) − ₹100</td><td>₹588</td></tr><tr><td>Hourly Crew (×2)</td><td>0 min</td><td>6.00 hrs each</td><td>2 × 6 × ₹100 − ₹200 adv</td><td>₹1,000</td></tr></tbody>
+        </table>
+      </div>
+      <p style="margin:0.65rem 0 0; font-size:0.84rem; color:var(--text-muted);">All saved shifts persist in your browser Monthly/Weekly/Daily register for PDF printing and Excel CSV export.</p>
+    </div>
     </div>
 
     <div class="seo-card">
@@ -936,8 +947,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     
       (function() {

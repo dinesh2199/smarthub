@@ -282,8 +282,8 @@ function buildStandaloneIndex() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   ${adsenseScript}
 </head>
 <body>
@@ -577,8 +577,8 @@ function buildStandaloneIndex() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=18"></script>
-  <script src="assets/js/main.js?v=18"></script>
+  <script src="assets/js/tools-data.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // Helper to render interactive tool card with Favorite button
@@ -876,8 +876,8 @@ ${JSON.stringify(schemaData, null, 2)}
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -991,8 +991,8 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
@@ -1092,8 +1092,8 @@ function buildStandaloneToolsDirectory() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   ${adsenseScript}
 </head>
 <body>
@@ -1195,8 +1195,8 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-data.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
@@ -1544,8 +1544,8 @@ function buildStandaloneStaticPages() {
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/tools.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/tools.css?v=21">
   ${noAds ? '' : adsenseScript}
 </head>
 <body>
@@ -1564,8 +1564,8 @@ function buildStandaloneStaticPages() {
 
   ${getStandaloneFooter()}
   ${noAds ? '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sticky-bottom-ad");if(s)s.remove();});</script>' : ''}
-  <script src="assets/js/tools-data.js?v=20"></script>
-  <script src="assets/js/main.js?v=20"></script>
+  <script src="assets/js/tools-core.js?v=21"></script>
+  <script src="assets/js/main.js?v=21"></script>
   ${extraScript}
 </body>
 </html>`;
@@ -1898,6 +1898,64 @@ function buildStandaloneStaticPages() {
   });
 }
 
+// 0. Build Lazy JSON Search Index (tools-index.json) + Slim Initial Core JS (tools-core.js)
+function buildSearchIndexAndCore() {
+  const compactItems = SMARTHUB_TOOLS.map(t => [
+    t.id,
+    t.name,
+    t.category,
+    t.categoryName,
+    t.desc,
+    t.popular ? 1 : 0,
+    t.recent ? 1 : 0,
+    t.trending ? 1 : 0,
+    t.keywords || []
+  ]);
+  writeFileSafe(path.join(__dirname, 'tools-index.json'), JSON.stringify({ items: compactItems }));
+
+  const coreTools = SMARTHUB_TOOLS.filter(t => t.popular || t.trending).slice(0, 40);
+  const coreJs = `/**
+ * SmartHub Slim Core Bundle (Auto-generated for fast initial load on tool & info pages)
+ * Hydrates full ${SMARTHUB_TOOLS.length}+ tools lazily from tools-index.json on search focus.
+ */
+var SMARTHUB_CATEGORIES = ${JSON.stringify(SMARTHUB_CATEGORIES)};
+var SMARTHUB_TOOLS = ${JSON.stringify(coreTools)};
+(function(){
+  var loaded = false, loading = false, queue = [];
+  window.ensureFullToolsIndex = function(cb) {
+    if (typeof cb === 'function') queue.push(cb);
+    if (loaded) { while (queue.length) queue.shift()(); return; }
+    if (loading) return;
+    loading = true;
+    var base = window.location.pathname.indexOf('/tools/') >= 0 ? '../' : './';
+    fetch(base + 'tools-index.json?v=21').then(function(r){ return r.json(); }).then(function(data){
+      var catMap = {};
+      SMARTHUB_CATEGORIES.forEach(function(c){ catMap[c.id] = c; });
+      var have = {};
+      SMARTHUB_TOOLS.forEach(function(t){ have[t.id] = true; });
+      (data && data.items || []).forEach(function(row){
+        if (have[row[0]]) return;
+        have[row[0]] = true;
+        var c = catMap[row[2]] || catMap.other;
+        SMARTHUB_TOOLS.push({
+          id: row[0], name: row[1], category: row[2], categoryName: row[3], desc: row[4],
+          popular: !!row[5], recent: !!row[6], trending: !!row[7], keywords: row[8] || [],
+          icon: c ? c.icon : ''
+        });
+      });
+      loaded = true; loading = false;
+      while (queue.length) { try { queue.shift()(); } catch (e) {} }
+    }).catch(function(){ loading = false; while (queue.length) queue.shift()(); });
+  };
+  if (typeof window !== 'undefined') {
+    window.SMARTHUB_CATEGORIES = SMARTHUB_CATEGORIES;
+    window.SMARTHUB_TOOLS = SMARTHUB_TOOLS;
+  }
+})();`;
+  writeFileSafe(path.join(__dirname, 'assets', 'js', 'tools-core.js'), coreJs);
+}
+
+buildSearchIndexAndCore();
 buildStandaloneIndex();
 buildStandaloneToolsInRoot();
 buildStandaloneToolsDirectory();

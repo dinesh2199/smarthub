@@ -1,9 +1,10 @@
-// SmartHub Progressive Web App Service Worker v19 (Updated 2026-12-03)
-const CACHE_NAME = 'smarthub-v20';
+// SmartHub Progressive Web App Service Worker v21 (Updated 2026-12-03)
+const CACHE_NAME = 'smarthub-v21';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './tools.html',
+  './tools-index.json',
   './contact.html',
   './about.html',
   './privacy-policy.html',
@@ -31,6 +32,7 @@ const ASSETS_TO_CACHE = [
   './assets/css/style.css',
   './assets/css/tools.css',
   './assets/js/main.js',
+  './assets/js/tools-core.js',
   './assets/js/tools-data.js',
   './assets/images/favicon.svg',
   './assets/images/logo.svg',

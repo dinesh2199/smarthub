@@ -82,7 +82,9 @@ const assetFiles = [
   'assets/css/style.css',
   'assets/css/tools.css',
   'assets/js/main.js',
+  'assets/js/tools-core.js',
   'assets/js/tools-data.js',
+  'tools-index.json',
   'assets/images/logo.svg',
   'assets/images/favicon.svg'
 ];
