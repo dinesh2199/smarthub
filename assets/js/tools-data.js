@@ -1020,6 +1020,18 @@ const SMARTHUB_TOOLS = [
       trending: false,
       keywords: ["kcc calculator", "kisan credit card interest", "kisan loan calculator", "agriculture loan interest"],
       icon: catMap.agriculture ? catMap.agriculture.icon : ""
+    },
+    {
+      id: "labour-attendance-calculator",
+      name: "Labour Attendance & Wage Register Calculator",
+      category: "agriculture",
+      categoryName: "Farmer Tools",
+      desc: "Track farm & site worker Start/End time, automatic working hours, daily & hourly wages, overtime, advance balance, Daily/Weekly/Monthly reports, and PDF/Excel export.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["labour attendance calculator", "mazdoor hajiri calculator", "worker wage overtime calculator", "monthly attendance sheet", "daily wage advance calculator", "kisan labour hisab"],
+      icon: catMap.agriculture ? catMap.agriculture.icon : ""
     }
   ];
   NEW_UPGRADE_TOOLS.forEach(function(t) {

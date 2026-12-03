@@ -282,8 +282,8 @@ function buildStandaloneIndex() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=19">
-  <link rel="stylesheet" href="assets/css/tools.css?v=19">
+  <link rel="stylesheet" href="assets/css/style.css?v=20">
+  <link rel="stylesheet" href="assets/css/tools.css?v=20">
   ${adsenseScript}
 </head>
 <body>
@@ -876,8 +876,8 @@ ${JSON.stringify(schemaData, null, 2)}
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=19">
-  <link rel="stylesheet" href="assets/css/tools.css?v=19">
+  <link rel="stylesheet" href="assets/css/style.css?v=20">
+  <link rel="stylesheet" href="assets/css/tools.css?v=20">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -991,8 +991,8 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=19"></script>
-  <script src="assets/js/main.js?v=19"></script>
+  <script src="assets/js/tools-data.js?v=20"></script>
+  <script src="assets/js/main.js?v=20"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
@@ -1092,8 +1092,8 @@ function buildStandaloneToolsDirectory() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=19">
-  <link rel="stylesheet" href="assets/css/tools.css?v=19">
+  <link rel="stylesheet" href="assets/css/style.css?v=20">
+  <link rel="stylesheet" href="assets/css/tools.css?v=20">
   ${adsenseScript}
 </head>
 <body>
@@ -1195,8 +1195,8 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=19"></script>
-  <script src="assets/js/main.js?v=19"></script>
+  <script src="assets/js/tools-data.js?v=20"></script>
+  <script src="assets/js/main.js?v=20"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
@@ -1544,8 +1544,8 @@ function buildStandaloneStaticPages() {
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=19">
-  <link rel="stylesheet" href="assets/css/tools.css?v=19">
+  <link rel="stylesheet" href="assets/css/style.css?v=20">
+  <link rel="stylesheet" href="assets/css/tools.css?v=20">
   ${noAds ? '' : adsenseScript}
 </head>
 <body>
@@ -1564,8 +1564,8 @@ function buildStandaloneStaticPages() {
 
   ${getStandaloneFooter()}
   ${noAds ? '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sticky-bottom-ad");if(s)s.remove();});</script>' : ''}
-  <script src="assets/js/tools-data.js?v=19"></script>
-  <script src="assets/js/main.js?v=19"></script>
+  <script src="assets/js/tools-data.js?v=20"></script>
+  <script src="assets/js/main.js?v=20"></script>
   ${extraScript}
 </body>
 </html>`;

@@ -20,6 +20,7 @@ const ASSETS_TO_CACHE = [
   './farm-expense-profit-calculator.html',
   './kisan-loan-kcc-interest-calculator.html',
   './tractor-calculator.html',
+  './labour-attendance-calculator.html',
   './bigha-calculator.html',
   './crop-profit-calculator.html',
   './fertilizer-calculator.html',

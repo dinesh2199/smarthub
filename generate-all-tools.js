@@ -524,6 +524,11 @@ function getToolSpecificSteps(tool) {
       { title: "Choose Content Format", desc: "Select article structure, bulleted takeaways, summary, or structured brief." },
       { title: "Generate & Copy Output", desc: "Instant algorithmic generation produces structured, readable content ready for editing or publication." }
     ],
+    'labour-attendance-calculator': [
+      { title: "Enter Worker Name, Start & End Time", desc: "Pick when work started and ended (supports lunch break & overnight shifts) for automatic working hours." },
+      { title: "Set Daily or Hourly Wage, Overtime & Advance", desc: "Choose daily or hourly rate, overtime multiplier (1.5x/2x), workers count, and advance paid." },
+      { title: "Save to Daily/Weekly/Monthly Report & Export", desc: "Save attendance logs locally and export clean PDF print sheets, Excel CSV reports, or WhatsApp wage slips." }
+    ],
     'qr-code-generator': [
       { title: "Enter URL or Text", desc: "Paste the website link, plain text, or contact information to encode into the QR code." },
       { title: "Set Resolution & Error Correction", desc: "Choose output image size and error correction level for reliable scanning." },

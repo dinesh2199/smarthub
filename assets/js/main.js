@@ -901,7 +901,12 @@ function initNewsletter() {
       return;
     }
 
-    showToast('🎉 Thank you for subscribing to SmartHub updates!', 'success');
+    try { localStorage.setItem('smarthub_newsletter_email', email); } catch (err) {}
+    trackToolEvent('newsletter_subscribe', 'footer_form');
+    showToast('Opening your email client to confirm subscription with SmartHub support...', 'success');
+    const subj = encodeURIComponent('SmartHub Newsletter Subscription Request');
+    const body = encodeURIComponent('Please notify me of new SmartHub tools and updates.\nSubscriber Email: ' + email);
+    window.location.href = 'mailto:dineshrana24718@gmail.com?subject=' + subj + '&body=' + body;
     input.value = '';
   });
 }
@@ -962,7 +967,7 @@ function trackCurrentTool() {
   const match = currentPath.match(/([a-z0-9-]+)\.html$/i);
   if (!match) return;
   const toolId = match[1];
-  const ignored = ['index', 'tools', 'about', 'contact', 'privacy-policy', 'terms', 'disclaimer'];
+  const ignored = ['index', 'tools', 'about', 'contact', 'privacy-policy', 'cookie-policy', 'terms', 'disclaimer', '404'];
   if (ignored.includes(toolId)) return;
 
   try {
@@ -1078,7 +1083,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=19').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=20').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

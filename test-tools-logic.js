@@ -188,6 +188,25 @@ assert.strictEqual(trClockNight.overnight, true);
 assert.strictEqual(trClockNight.gross, 2800);
 console.log('✓ Tractor Calculator (Time + Start/End Clock Mode) verified');
 
+function testLabourWage(startHHMM, endHHMM, breakMins, stdHrs, rate, wageMode, otMult, advance) {
+  const [sh, sm] = startHHMM.split(':').map(Number);
+  const [eh, em] = endHHMM.split(':').map(Number);
+  let raw = (eh * 60 + em) - (sh * 60 + sm);
+  if (raw < 0) raw += 1440;
+  const workHrs = Math.max(0, raw - breakMins) / 60;
+  const regHrs = Math.min(workHrs, stdHrs);
+  const otHrs = Math.max(0, workHrs - stdHrs);
+  const hrRate = wageMode === 'hourly' ? rate : (rate / stdHrs);
+  const gross = Math.round((regHrs * hrRate) + (otHrs * hrRate * otMult));
+  return { workHrs, otHrs, gross, balance: gross - advance };
+}
+const labTest = testLabourWage('08:00', '18:30', 30, 8, 500, 'daily', 1.5, 100);
+assert.strictEqual(labTest.workHrs, 10);
+assert.strictEqual(labTest.otHrs, 2);
+assert.strictEqual(labTest.gross, 688);
+assert.strictEqual(labTest.balance, 588);
+console.log('✓ Labour Attendance Calculator (Time, Overtime & Advance Balance) verified');
+
 function testTractorCalcArea(bigha, rate, passings = 1) {
   return Math.round(bigha * rate * passings);
 }

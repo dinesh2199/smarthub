@@ -2193,5 +2193,432 @@ module.exports = {
         calcKcc();
       })();
     `
+  },
+
+  // 8. Farmer & Contractor Labour Attendance, Wage, Overtime & Monthly Report Calculator
+  "labour-attendance-calculator": {
+    extraHead: `
+      <style>
+        @media print {
+          body * { visibility: hidden !important; }
+          #labour-report-print-area, #labour-report-print-area * { visibility: visible !important; }
+          #labour-report-print-area { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; border: none !important; box-shadow: none !important; }
+          .no-print { display: none !important; }
+        }
+      </style>
+    `,
+    renderWorkspace: () => `
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div style="background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.9rem; margin-bottom:1rem;">
+            <div style="font-weight:700; font-size:0.875rem; margin-bottom:0.65rem; color:var(--text-main);">
+              👷 मजदूर हाजिरी व समय एंट्री (Worker Shift Entry)
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.6rem;">
+                <label class="form-label" for="lab-worker">Worker / Team Name (मजदूर का नाम)</label>
+                <input type="text" class="form-control" id="lab-worker" placeholder="उदा. Raju Bhai" value="Raju Bhai">
+              </div>
+              <div class="form-group" style="margin-bottom:0.6rem;">
+                <label class="form-label" for="lab-date">Work Date (तारीख)</label>
+                <input type="date" class="form-control" id="lab-date">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0.6rem;">
+                <label class="form-label" for="lab-start">Start Time (शुरू करने का समय)</label>
+                <div style="display:flex; gap:0.35rem;">
+                  <input type="time" class="form-control" id="lab-start" value="08:00" style="flex:1;">
+                  <button type="button" class="btn btn-sm btn-secondary" id="lab-start-now" style="white-space:nowrap;">▶ अभी</button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0.6rem;">
+                <label class="form-label" for="lab-end">End Time (बंद करने का समय)</label>
+                <div style="display:flex; gap:0.35rem;">
+                  <input type="time" class="form-control" id="lab-end" value="18:30" style="flex:1;">
+                  <button type="button" class="btn btn-sm btn-secondary" id="lab-end-now" style="white-space:nowrap;">⏹ अभी</button>
+                </div>
+              </div>
+            </div>
+            <div id="lab-time-badge" style="font-size:0.8125rem; font-weight:600; color:#047857; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:var(--radius-sm); padding:0.45rem 0.7rem;">
+              🕒 8:00 AM – 6:30 PM = 10.00 Net Working Hours
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="lab-break">Lunch Break (लंच ब्रेक - Mins)</label>
+              <input type="number" class="form-control" id="lab-break" min="0" max="240" value="30" step="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lab-std-hrs">Standard Shift (नियमित घंटे)</label>
+              <input type="number" class="form-control" id="lab-std-hrs" min="1" max="16" value="8" step="0.5">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="lab-wage-mode">Wage Mode (मजदूरी प्रकार)</label>
+              <select class="form-control" id="lab-wage-mode">
+                <option value="daily" selected>Daily Wage (दिहाड़ी / दिन - ₹)</option>
+                <option value="hourly">Hourly Wage (घंटे के हिसाब से - ₹/hr)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lab-rate" id="lab-rate-lbl">Daily Wage Rate (दिहाड़ी - ₹)</label>
+              <input type="number" class="form-control" id="lab-rate" min="0" value="500" step="10">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="lab-ot-mult">Overtime Rate (ओवरटाइम दर)</label>
+              <select class="form-control" id="lab-ot-mult">
+                <option value="1">1.0× Same Rate</option>
+                <option value="1.25">1.25× Standard +25%</option>
+                <option value="1.5" selected>1.5× Overtime (डेढ़ गुना)</option>
+                <option value="2">2.0× Double Rate (दोगुना)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lab-workers">Workers Count (मजदूर संख्या)</label>
+              <input type="number" class="form-control" id="lab-workers" min="1" max="500" value="1" step="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="lab-advance">Advance Paid Today (पेशगी / उधार जमा - ₹)</label>
+            <input type="number" class="form-control" id="lab-advance" min="0" value="100" step="50">
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.5rem;">
+            <button type="button" class="btn btn-primary" id="lab-add-btn" style="flex:1;">➕ Save to Attendance Register</button>
+            <button type="button" class="btn btn-secondary" id="lab-reset-btn">Reset Form</button>
+          </div>
+        </div>
+
+        <div class="workspace-col">
+          <div class="result-box" id="labour-report-print-area">
+            <div class="result-header">
+              <span class="result-title">Labour Shift &amp; Wage Summary (पगार हिसाब)</span>
+              <span class="badge badge-primary" id="lab-mode-badge">Daily Wage</span>
+            </div>
+
+            <div style="text-align:center; margin-bottom:1.15rem;">
+              <div class="stat-label">Remaining Balance Payable Today (बाकी पगार देय)</div>
+              <div class="result-value-big" id="lab-net-balance" style="color:var(--primary);">₹588</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);" id="lab-breakdown-sub">
+                Base ₹500 + Overtime ₹188 − Advance ₹100
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value" id="lab-stat-hrs" style="font-size:1.15rem;">10.00 hrs</div>
+                <div class="stat-label">Working Hours (काम)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="lab-stat-ot" style="font-size:1.15rem; color:#d97706;">2.00 hrs</div>
+                <div class="stat-label">Overtime (ओवरटाइम)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="lab-stat-gross" style="font-size:1.15rem;">₹688</div>
+                <div class="stat-label">Gross Wage (कुल मजदूरी)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="lab-stat-adv" style="font-size:1.15rem; color:#10b981;">₹100</div>
+                <div class="stat-label">Advance Paid (जमा)</div>
+              </div>
+            </div>
+
+            <!-- Persistent Daily / Weekly / Monthly Attendance Register -->
+            <div style="margin-top:1.5rem; border-top:1px solid var(--border-color); padding-top:1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+                <strong style="font-size:0.95rem;">📋 Attendance &amp; Salary Register (हाजिरी रजिस्टर)</strong>
+                <div class="no-print" style="display:flex; gap:0.3rem; flex-wrap:wrap;" id="lab-period-tabs">
+                  <button type="button" class="btn btn-sm btn-secondary lab-tab" data-period="daily">Daily</button>
+                  <button type="button" class="btn btn-sm btn-secondary lab-tab" data-period="weekly">Weekly</button>
+                  <button type="button" class="btn btn-sm btn-primary lab-tab" data-period="monthly">Monthly</button>
+                  <button type="button" class="btn btn-sm btn-secondary lab-tab" data-period="all">All</button>
+                </div>
+              </div>
+
+              <div class="no-print" style="display:flex; gap:0.5rem; margin-bottom:0.65rem;">
+                <input type="text" id="lab-filter-worker" class="form-control" placeholder="Filter by worker name..." style="font-size:0.82rem; padding:0.4rem 0.65rem;">
+                <button type="button" id="lab-clear-all" class="btn btn-sm btn-secondary" title="Clear Saved Logs">Clear All</button>
+              </div>
+
+              <div style="overflow-x:auto; max-height:260px; overflow-y:auto; border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+                <table class="calc-table" style="margin:0; font-size:0.8rem;" id="lab-ledger-table">
+                  <thead>
+                    <tr style="background:var(--bg-surface-alt);">
+                      <th>Date</th>
+                      <th>Worker</th>
+                      <th>Hrs (OT)</th>
+                      <th>Gross</th>
+                      <th>Adv</th>
+                      <th>Balance</th>
+                      <th class="no-print"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="lab-ledger-body"></tbody>
+                </table>
+              </div>
+
+              <div id="lab-period-totals" style="margin-top:0.75rem; padding:0.65rem 0.8rem; background:var(--bg-surface-alt); border-radius:var(--radius-sm); font-size:0.84rem; font-weight:600;">
+                Monthly Report: 0 Entries | Net Balance Due: ₹0
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1.1rem;">
+              <button type="button" class="btn btn-primary" id="lab-pdf-btn">🖨️ Print / Save Report as PDF</button>
+              <button type="button" class="btn btn-secondary" id="lab-csv-btn">📊 Export Attendance Report (Excel CSV)</button>
+              <button type="button" class="btn btn-success" id="lab-wa-btn" style="background:#25D366; color:#fff; border:none;">💬 Share Wage Slip on WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        var STORAGE_KEY = 'smarthub_labour_attendance_v1';
+        var dateEl = document.getElementById('lab-date');
+        var todayISO = new Date().toISOString().split('T')[0];
+        if (dateEl) dateEl.value = todayISO;
+
+        var activePeriod = 'monthly';
+        var entries = [];
+        try {
+          var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (Array.isArray(saved)) entries = saved;
+        } catch (e) {}
+
+        function saveEntries() {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e) {}
+        }
+
+        function esc(s) {
+          return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function fmt12(hhmm) {
+          if (!hhmm || hhmm.indexOf(':') < 0) return '';
+          var p = hhmm.split(':'), h = parseInt(p[0], 10), m = p[1], ap = h >= 12 ? 'PM' : 'AM';
+          h = h % 12 || 12;
+          return h + ':' + m + ' ' + ap;
+        }
+
+        function computeShift() {
+          var startVal = document.getElementById('lab-start').value || '08:00';
+          var endVal = document.getElementById('lab-end').value || '18:30';
+          var sp = startVal.split(':').map(Number), ep = endVal.split(':').map(Number);
+          var rawMins = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
+          var overnight = false;
+          if (rawMins < 0) { rawMins += 1440; overnight = true; }
+          var breakMins = Math.max(0, parseFloat(document.getElementById('lab-break').value) || 0);
+          var netMins = Math.max(0, rawMins - breakMins);
+          var workHrs = netMins / 60;
+
+          var stdHrs = Math.max(0.5, parseFloat(document.getElementById('lab-std-hrs').value) || 8);
+          var wageMode = document.getElementById('lab-wage-mode').value;
+          var rate = Math.max(0, parseFloat(document.getElementById('lab-rate').value) || 0);
+          var otMult = Math.max(1, parseFloat(document.getElementById('lab-ot-mult').value) || 1.5);
+          var workers = Math.max(1, Math.round(parseFloat(document.getElementById('lab-workers').value) || 1));
+          var advance = Math.max(0, parseFloat(document.getElementById('lab-advance').value) || 0);
+
+          var rateLbl = document.getElementById('lab-rate-lbl');
+          if (rateLbl) rateLbl.textContent = wageMode === 'hourly' ? 'Hourly Wage Rate (प्रति घंटा - ₹/hr)' : 'Daily Wage Rate (दिहाड़ी - ₹)';
+
+          var regularHrs = Math.min(workHrs, stdHrs);
+          var otHrs = Math.max(0, workHrs - stdHrs);
+          var hourlyEq = wageMode === 'hourly' ? rate : (rate / stdHrs);
+
+          var basePayPerWorker = regularHrs * hourlyEq;
+          var otPayPerWorker = otHrs * hourlyEq * otMult;
+          var grossTotal = Math.round((basePayPerWorker + otPayPerWorker) * workers);
+          var baseTotal = Math.round(basePayPerWorker * workers);
+          var otTotal = Math.round(otPayPerWorker * workers);
+          var balance = grossTotal - advance;
+
+          var badge = document.getElementById('lab-time-badge');
+          if (badge) {
+            badge.textContent = '🕒 ' + fmt12(startVal) + ' – ' + fmt12(endVal) +
+              (breakMins > 0 ? ' (-' + breakMins + 'm break)' : '') +
+              ' = ' + workHrs.toFixed(2) + ' Net Hours' + (overnight ? ' 🌙 Next Day' : '');
+          }
+
+          document.getElementById('lab-mode-badge').textContent = wageMode === 'hourly' ? 'Hourly Wage' : 'Daily Wage';
+          document.getElementById('lab-net-balance').textContent = (balance < 0 ? '-₹' : '₹') + Math.abs(balance).toLocaleString('en-IN');
+          document.getElementById('lab-net-balance').style.color = balance >= 0 ? 'var(--primary)' : '#ef4444';
+          document.getElementById('lab-breakdown-sub').textContent =
+            'Base ₹' + baseTotal.toLocaleString('en-IN') +
+            ' + Overtime ₹' + otTotal.toLocaleString('en-IN') +
+            ' − Advance ₹' + advance.toLocaleString('en-IN') +
+            (workers > 1 ? ' (' + workers + ' workers)' : '');
+
+          document.getElementById('lab-stat-hrs').textContent = workHrs.toFixed(2) + ' hrs';
+          document.getElementById('lab-stat-ot').textContent = otHrs.toFixed(2) + ' hrs';
+          document.getElementById('lab-stat-gross').textContent = '₹' + grossTotal.toLocaleString('en-IN');
+          document.getElementById('lab-stat-adv').textContent = '₹' + advance.toLocaleString('en-IN');
+
+          return {
+            id: Date.now() + '-' + Math.random().toString(16).slice(2, 6),
+            date: (dateEl && dateEl.value) || todayISO,
+            worker: (document.getElementById('lab-worker').value || '').trim() || 'Worker',
+            timeRange: fmt12(startVal) + '–' + fmt12(endVal),
+            workHrs: Number(workHrs.toFixed(2)),
+            otHrs: Number(otHrs.toFixed(2)),
+            workers: workers,
+            gross: grossTotal,
+            advance: advance,
+            balance: balance
+          };
+        }
+
+        function getFilteredEntries() {
+          var q = (document.getElementById('lab-filter-worker').value || '').trim().toLowerCase();
+          var refDate = (dateEl && dateEl.value) || todayISO;
+          var refMs = new Date(refDate + 'T00:00:00').getTime();
+          var refMonth = refDate.slice(0, 7);
+
+          return entries.filter(function(r) {
+            if (q && r.worker.toLowerCase().indexOf(q) < 0) return false;
+            if (activePeriod === 'daily') return r.date === refDate;
+            if (activePeriod === 'weekly') {
+              var dMs = new Date(r.date + 'T00:00:00').getTime();
+              var diffDays = (refMs - dMs) / 86400000;
+              return diffDays >= 0 && diffDays <= 6.5;
+            }
+            if (activePeriod === 'monthly') return r.date.slice(0, 7) === refMonth;
+            return true;
+          });
+        }
+
+        function renderLedger() {
+          var list = getFilteredEntries();
+          var tbody = document.getElementById('lab-ledger-body');
+          var totalsEl = document.getElementById('lab-period-totals');
+
+          if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:0.9rem;">No saved attendance records for this period. Click "➕ Save to Attendance Register" to add today\\'s entry.</td></tr>';
+            totalsEl.textContent = activePeriod.toUpperCase() + ' REPORT: 0 Entries | Net Remaining Balance: ₹0';
+            return;
+          }
+
+          var sumHrs = 0, sumOt = 0, sumGross = 0, sumAdv = 0, sumBal = 0;
+          tbody.innerHTML = list.map(function(r) {
+            sumHrs += r.workHrs; sumOt += r.otHrs; sumGross += r.gross; sumAdv += r.advance; sumBal += r.balance;
+            return '<tr>' +
+              '<td>' + esc(r.date) + '</td>' +
+              '<td><strong>' + esc(r.worker) + '</strong>' + (r.workers > 1 ? ' ×' + r.workers : '') + '</td>' +
+              '<td>' + r.workHrs.toFixed(1) + 'h (' + r.otHrs.toFixed(1) + ')</td>' +
+              '<td>₹' + r.gross.toLocaleString('en-IN') + '</td>' +
+              '<td>₹' + r.advance.toLocaleString('en-IN') + '</td>' +
+              '<td style="font-weight:700;color:' + (r.balance >= 0 ? 'var(--primary)' : '#ef4444') + ';">₹' + r.balance.toLocaleString('en-IN') + '</td>' +
+              '<td class="no-print"><button type="button" class="btn btn-sm btn-secondary lab-del-row" data-id="' + esc(r.id) + '" style="padding:2px 6px;font-size:0.7rem;">✕</button></td>' +
+            '</tr>';
+          }).join('');
+
+          totalsEl.innerHTML = activePeriod.toUpperCase() + ' REPORT (' + list.length + ' shifts): ' +
+            sumHrs.toFixed(1) + ' Hrs (OT ' + sumOt.toFixed(1) + 'h) | Gross ₹' + sumGross.toLocaleString('en-IN') +
+            ' | Adv ₹' + sumAdv.toLocaleString('en-IN') +
+            ' | <span style="color:var(--primary);">Balance Due: ₹' + sumBal.toLocaleString('en-IN') + '</span>';
+
+          document.querySelectorAll('.lab-del-row').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              entries = entries.filter(function(item) { return item.id !== btn.dataset.id; });
+              saveEntries();
+              renderLedger();
+            });
+          });
+        }
+
+        function setNow(id) {
+          var d = new Date();
+          var val = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          document.getElementById(id).value = val;
+          computeShift();
+        }
+        document.getElementById('lab-start-now').addEventListener('click', function() { setNow('lab-start'); });
+        document.getElementById('lab-end-now').addEventListener('click', function() { setNow('lab-end'); });
+
+        ['lab-worker','lab-date','lab-start','lab-end','lab-break','lab-std-hrs','lab-wage-mode','lab-rate','lab-ot-mult','lab-workers','lab-advance'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', function() { computeShift(); if (id === 'lab-date') renderLedger(); });
+            el.addEventListener('change', function() { computeShift(); if (id === 'lab-date') renderLedger(); });
+          }
+        });
+
+        document.getElementById('lab-filter-worker').addEventListener('input', renderLedger);
+        document.querySelectorAll('.lab-tab').forEach(function(tab) {
+          tab.addEventListener('click', function() {
+            activePeriod = tab.dataset.period;
+            document.querySelectorAll('.lab-tab').forEach(function(t) {
+              t.classList.toggle('btn-primary', t === tab);
+              t.classList.toggle('btn-secondary', t !== tab);
+            });
+            renderLedger();
+          });
+        });
+
+        document.getElementById('lab-add-btn').addEventListener('click', function() {
+          var row = computeShift();
+          entries.unshift(row);
+          saveEntries();
+          renderLedger();
+          if (typeof showToast === 'function') showToast('Attendance entry saved for ' + row.worker + '!', 'success');
+        });
+
+        document.getElementById('lab-clear-all').addEventListener('click', function() {
+          entries = [];
+          saveEntries();
+          renderLedger();
+        });
+
+        document.getElementById('lab-reset-btn').addEventListener('click', function() {
+          document.getElementById('lab-worker').value = 'Raju Bhai';
+          if (dateEl) dateEl.value = todayISO;
+          document.getElementById('lab-start').value = '08:00';
+          document.getElementById('lab-end').value = '18:30';
+          document.getElementById('lab-break').value = 30;
+          document.getElementById('lab-std-hrs').value = 8;
+          document.getElementById('lab-wage-mode').value = 'daily';
+          document.getElementById('lab-rate').value = 500;
+          document.getElementById('lab-ot-mult').value = '1.5';
+          document.getElementById('lab-workers').value = 1;
+          document.getElementById('lab-advance').value = 100;
+          computeShift();
+        });
+
+        document.getElementById('lab-pdf-btn').addEventListener('click', function() { window.print(); });
+        document.getElementById('lab-csv-btn').addEventListener('click', function() {
+          var list = getFilteredEntries();
+          var data = [['SmartHub Labour Attendance & Wage Report', activePeriod.toUpperCase()], ['Date','Worker','Time','Work Hrs','OT Hrs','Workers','Gross Wage (INR)','Advance Paid (INR)','Remaining Balance (INR)']];
+          if (list.length) {
+            list.forEach(function(r) { data.push([r.date, r.worker, r.timeRange, r.workHrs, r.otHrs, r.workers, r.gross, r.advance, r.balance]); });
+          } else {
+            var cur = computeShift();
+            data.push([cur.date, cur.worker, cur.timeRange, cur.workHrs, cur.otHrs, cur.workers, cur.gross, cur.advance, cur.balance]);
+          }
+          if (typeof downloadCSV === 'function') downloadCSV('SmartHub-Labour-Attendance-' + activePeriod + '-' + todayISO + '.csv', data);
+        });
+
+        document.getElementById('lab-wa-btn').addEventListener('click', function() {
+          var cur = computeShift();
+          var txt = '👷 *मजदूर हाजिरी व पगार पर्ची (SmartHub)*\\n' +
+            '📅 तारीख: ' + cur.date + '\\n' +
+            '👤 मजदूर: ' + cur.worker + (cur.workers > 1 ? ' (' + cur.workers + ' workers)' : '') + '\\n' +
+            '🕒 समय: ' + cur.timeRange + ' (' + cur.workHrs + ' hrs, OT: ' + cur.otHrs + ' hrs)\\n' +
+            '💰 कुल मजदूरी: ₹' + cur.gross.toLocaleString('en-IN') + '\\n' +
+            '✅ जमा पेशगी (Advance): ₹' + cur.advance.toLocaleString('en-IN') + '\\n' +
+            '🔴 बाकी पगार देय (Balance): ₹' + cur.balance.toLocaleString('en-IN');
+          window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(txt), '_blank');
+        });
+
+        computeShift();
+        renderLedger();
+      })();
+    `
   }
 };
