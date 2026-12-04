@@ -530,6 +530,48 @@ module.exports = {
         .mobile-preview-btn {
           display: none;
         }
+        .res-field-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 0.5rem;
+        }
+        .res-field-head .form-label {
+          margin-bottom: 0;
+        }
+        .res-inc-box {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+          padding: 0.15rem 0.5rem;
+          border-radius: 6px;
+          font-size: 0.72rem;
+          font-weight: 700;
+          cursor: pointer;
+          user-select: none;
+          border: 1px solid #16a34a;
+          background: rgba(22, 163, 74, 0.1);
+          color: #15803d;
+          white-space: nowrap;
+          flex-shrink: 0;
+          transition: all 0.15s ease;
+        }
+        .res-inc-box input[type="checkbox"] {
+          width: 13px;
+          height: 13px;
+          margin: 0;
+          accent-color: #16a34a;
+          cursor: pointer;
+        }
+        .res-inc-box.is-no {
+          border-color: #dc2626;
+          background: rgba(239, 68, 68, 0.08);
+          color: #dc2626;
+        }
+        .res-inc-box.is-no input[type="checkbox"] {
+          accent-color: #dc2626;
+        }
         @media (max-width: 768px) {
           .resume-editor-col {
             max-height: none !important;
@@ -623,54 +665,84 @@ module.exports = {
           </div>
 
           <div class="form-group">
-            <label class="form-label">Full Name</label>
+            <div class="res-field-head">
+              <label class="form-label" for="res-name">Full Name</label>
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-name" checked><span>Yes</span></label>
+            </div>
             <input type="text" class="form-control" id="res-name" placeholder="Dinesh Kumar">
           </div>
 
           <div class="form-group">
-            <label class="form-label">Professional Title</label>
+            <div class="res-field-head">
+              <label class="form-label" for="res-title">Professional Title</label>
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-title" checked><span>Yes</span></label>
+            </div>
             <input type="text" class="form-control" id="res-title" placeholder="Full Stack Web Developer">
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Email</label>
+              <div class="res-field-head">
+                <label class="form-label" for="res-email">Email</label>
+                <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-email" checked><span>Yes</span></label>
+              </div>
               <input type="email" class="form-control" id="res-email" placeholder="dinesh@example.com">
             </div>
             <div class="form-group">
-              <label class="form-label">Phone</label>
+              <div class="res-field-head">
+                <label class="form-label" for="res-phone">Phone</label>
+                <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-phone" checked><span>Yes</span></label>
+              </div>
               <input type="text" class="form-control" id="res-phone" placeholder="+91 98765 43210">
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">City, State</label>
+              <div class="res-field-head">
+                <label class="form-label" for="res-location">City, State</label>
+                <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-location" checked><span>Yes</span></label>
+              </div>
               <input type="text" class="form-control" id="res-location" placeholder="New Delhi, India">
             </div>
             <div class="form-group">
-              <label class="form-label">LinkedIn / Portfolio URL</label>
+              <div class="res-field-head">
+                <label class="form-label" for="res-link">LinkedIn / Portfolio URL</label>
+                <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-link" checked><span>Yes</span></label>
+              </div>
               <input type="text" class="form-control" id="res-link" placeholder="linkedin.com/in/dinesh">
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Professional Summary</label>
+            <div class="res-field-head">
+              <label class="form-label" for="res-summary">Professional Summary</label>
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-summary" checked><span>Yes</span></label>
+            </div>
             <textarea class="form-control" id="res-summary" rows="3" placeholder="Passionate developer with 4+ years of building web applications, APIs, and modern user experiences..."></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Experience (Company, Role, Dates, Achievements)</label>
+            <div class="res-field-head">
+              <label class="form-label" for="res-experience">Experience (Company, Role, Dates, Achievements)</label>
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-experience" checked><span>Yes</span></label>
+            </div>
             <textarea class="form-control" id="res-experience" rows="4" placeholder="Lead Developer at TechCorp (2022 - Present)&#10;• Led team of 5 engineers delivering high-scale web apps&#10;• Reduced load times by 40% with clean architecture"></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Education (Degree, University, Year)</label>
+            <div class="res-field-head">
+              <label class="form-label" for="res-education">Education (Degree, University, Year)</label>
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-education" checked><span>Yes</span></label>
+            </div>
             <textarea class="form-control" id="res-education" rows="2" placeholder="B.Tech in Computer Science&#10;Delhi Technological University, 2018 - 2022"></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Key Skills (Comma separated)</label>
+            <div class="res-field-head">
+              <label class="form-label" for="res-skills">Key Skills (Comma separated)</label>
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" id="inc-skills" checked><span>Yes</span></label>
+            </div>
             <input type="text" class="form-control" id="res-skills" placeholder="JavaScript, React, Node.js, HTML5, CSS3, Git, SQL, Python">
           </div>
 
@@ -701,7 +773,7 @@ module.exports = {
         <!-- Right: Real-time ATS Resume Preview -->
         <div class="workspace-col" id="resume-preview-col">
           <div style="background:#ffffff; color:#1e293b; border:1px solid #cbd5e1; border-radius:var(--radius-md); box-shadow:0 10px 25px rgba(0,0,0,0.06);" id="resume-preview" class="resume-preview-sheet">
-          <div style="border-bottom:2px solid #2563eb; padding-bottom:1rem; margin-bottom:1.25rem;">
+          <div id="prev-header" style="border-bottom:2px solid #2563eb; padding-bottom:1rem; margin-bottom:1.25rem;">
             <h1 id="prev-name" style="font-size:1.75rem; font-weight:800; color:#0f172a; margin:0 0 0.25rem;">Dinesh Kumar</h1>
             <div id="prev-title" style="font-size:1.05rem; font-weight:600; color:#2563eb; margin-bottom:0.5rem;">Full Stack Web Developer</div>
             <div id="prev-contact" style="font-size:0.85rem; color:#64748b; display:flex; flex-wrap:wrap; gap:0.75rem;">
@@ -712,22 +784,22 @@ module.exports = {
             </div>
           </div>
 
-          <div style="margin-bottom:1.25rem;">
+          <div id="prev-summary-sec" style="margin-bottom:1.25rem;">
             <h3 style="font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:0.25rem; margin-bottom:0.5rem;">Professional Summary</h3>
             <p id="prev-summary" style="font-size:0.9rem; line-height:1.6; color:#334155; margin:0;">Passionate developer with 4+ years of building web applications, APIs, and modern user experiences.</p>
           </div>
 
-          <div style="margin-bottom:1.25rem;">
+          <div id="prev-experience-sec" style="margin-bottom:1.25rem;">
             <h3 style="font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:0.25rem; margin-bottom:0.5rem;">Experience</h3>
             <div id="prev-experience" style="font-size:0.9rem; line-height:1.6; color:#334155; white-space:pre-line;">Lead Developer at TechCorp (2022 - Present)&#10;• Led team of 5 engineers delivering high-scale web apps&#10;• Reduced load times by 40% with clean architecture</div>
           </div>
 
-          <div style="margin-bottom:1.25rem;">
+          <div id="prev-education-sec" style="margin-bottom:1.25rem;">
             <h3 style="font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:0.25rem; margin-bottom:0.5rem;">Education</h3>
             <div id="prev-education" style="font-size:0.9rem; line-height:1.6; color:#334155; white-space:pre-line;">B.Tech in Computer Science&#10;Delhi Technological University, 2018 - 2022</div>
           </div>
 
-          <div>
+          <div id="prev-skills-sec">
             <h3 style="font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:0.25rem; margin-bottom:0.5rem;">Skills</h3>
             <div id="prev-skills" style="display:flex; flex-wrap:wrap; gap:0.4rem; font-size:0.85rem; color:#334155;">
               <span class="badge" style="background:#f1f5f9; color:#1e293b;">JavaScript</span>
@@ -745,7 +817,25 @@ module.exports = {
         return String(s).replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c]));
       }
 
+      function isInc(f) {
+        const cb = document.getElementById('inc-' + f);
+        return !cb || cb.checked;
+      }
+
+      function syncToggleUI(f) {
+        const cb = document.getElementById('inc-' + f);
+        const inputEl = document.getElementById('res-' + f);
+        if (!cb) return;
+        const pill = cb.closest('.res-inc-box');
+        const txt = pill ? pill.querySelector('span') : null;
+        if (pill) pill.classList.toggle('is-no', !cb.checked);
+        if (txt) txt.textContent = cb.checked ? 'Yes' : 'No';
+        if (inputEl) inputEl.style.opacity = cb.checked ? '' : '0.55';
+      }
+
       function updateResume() {
+        fields.forEach(syncToggleUI);
+
         const name = document.getElementById('res-name').value || 'Dinesh Kumar';
         const title = document.getElementById('res-title').value || 'Full Stack Web Developer';
         const email = document.getElementById('res-email').value || 'dinesh@example.com';
@@ -757,27 +847,49 @@ module.exports = {
         const edu = document.getElementById('res-education').value || 'Bachelor Degree in Science & Technology\\nState University, 2017 - 2021';
         const skills = document.getElementById('res-skills').value || 'Problem Solving, Communication, Leadership, Project Management';
 
-        document.getElementById('prev-name').textContent = name;
-        document.getElementById('prev-title').textContent = title;
-        document.getElementById('prev-contact').innerHTML = \`
-          <span>📧 \${escRes(email)}</span>
-          <span>📞 \${escRes(phone)}</span>
-          <span>📍 \${escRes(loc)}</span>
-          <span>🔗 \${escRes(link)}</span>
-        \`;
+        const prevName = document.getElementById('prev-name');
+        prevName.textContent = name;
+        prevName.style.display = isInc('name') ? '' : 'none';
+
+        const prevTitle = document.getElementById('prev-title');
+        prevTitle.textContent = title;
+        prevTitle.style.display = isInc('title') ? '' : 'none';
+
+        const contactItems = [];
+        if (isInc('email')) contactItems.push(\`<span>📧 \${escRes(email)}</span>\`);
+        if (isInc('phone')) contactItems.push(\`<span>📞 \${escRes(phone)}</span>\`);
+        if (isInc('location')) contactItems.push(\`<span>📍 \${escRes(loc)}</span>\`);
+        if (isInc('link')) contactItems.push(\`<span>🔗 \${escRes(link)}</span>\`);
+        const prevContact = document.getElementById('prev-contact');
+        prevContact.innerHTML = contactItems.join('');
+        prevContact.style.display = contactItems.length ? 'flex' : 'none';
+
+        const prevHeader = document.getElementById('prev-header');
+        if (prevHeader) {
+          prevHeader.style.display = (isInc('name') || isInc('title') || contactItems.length) ? '' : 'none';
+        }
+
         document.getElementById('prev-summary').textContent = summary;
+        document.getElementById('prev-summary-sec').style.display = isInc('summary') ? '' : 'none';
+
         document.getElementById('prev-experience').textContent = exp;
+        document.getElementById('prev-experience-sec').style.display = isInc('experience') ? '' : 'none';
+
         document.getElementById('prev-education').textContent = edu;
+        document.getElementById('prev-education-sec').style.display = isInc('education') ? '' : 'none';
 
         const skillsArr = skills.split(',').map(s => s.trim()).filter(Boolean);
         document.getElementById('prev-skills').innerHTML = skillsArr.map(s => \`
           <span style="background:#f1f5f9; color:#1e293b; padding:0.2rem 0.6rem; border-radius:4px; font-weight:500;">\${escRes(s)}</span>
         \`).join('');
+        document.getElementById('prev-skills-sec').style.display = isInc('skills') ? '' : 'none';
       }
 
       fields.forEach(f => {
         const el = document.getElementById('res-' + f);
         if (el) el.addEventListener('input', updateResume);
+        const cb = document.getElementById('inc-' + f);
+        if (cb) cb.addEventListener('change', updateResume);
       });
 
       document.getElementById('btn-load-resume-sample').addEventListener('click', () => {
@@ -855,6 +967,7 @@ module.exports = {
           const rawName = document.getElementById('res-name').value || 'Dinesh_Kumar';
           const filename = rawName.trim().replace(/\\s+/g, '_') + '_Resume.doc';
           const previewClone = document.getElementById('resume-preview').cloneNode(true);
+          previewClone.querySelectorAll('[style*="display: none"], [style*="display:none"]').forEach(n => n.remove());
           ['prev-experience', 'prev-education'].forEach(id => {
             const node = previewClone.querySelector('#' + id);
             if (node) {
