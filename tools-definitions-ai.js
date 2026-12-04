@@ -547,26 +547,64 @@ module.exports = {
           }
         }
         @media print {
-          body * {
-            visibility: hidden !important;
+          @page {
+            size: A4;
+            margin: 12mm;
           }
-          #resume-preview, #resume-preview * {
-            visibility: visible !important;
-          }
-          #resume-preview {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 20px !important;
-            border: none !important;
-            box-shadow: none !important;
+          html, body {
             background: #ffffff !important;
             color: #000000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            height: auto !important;
+            overflow: visible !important;
           }
-          .site-header, .site-footer, .tool-header-section, .workspace-col:first-child, .tool-rating-box, .tool-seo-content, .newsletter-card, .ad-slot-wrapper, .ad-slot-sticky, .breadcrumbs {
+          .site-header,
+          .site-footer,
+          .breadcrumbs,
+          .tool-header-section,
+          .ai-privacy-banner,
+          .workspace-col:first-child,
+          .tool-rating-box,
+          .tool-seo-content,
+          .newsletter-card,
+          .ad-slot-wrapper,
+          .ad-slot-sticky,
+          .toast-container,
+          #pwa-install-btn,
+          #pwa-install-banner,
+          #app-download-modal,
+          main .section {
             display: none !important;
+          }
+          main.section,
+          main.section > .container,
+          .tool-workspace,
+          .workspace-grid,
+          #resume-preview-col {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            overflow: visible !important;
+          }
+          #resume-preview {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            min-height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
           }
         }
       </style>
@@ -761,23 +799,46 @@ module.exports = {
       const btnPdf = document.getElementById('btn-download-pdf-resume');
       if (btnPdf) {
         btnPdf.addEventListener('click', () => {
+          updateResume();
           const rawName = document.getElementById('res-name').value || 'Dinesh_Kumar';
-          const filename = rawName.trim().replace(/\s+/g, '_') + '_Resume.pdf';
+          const filename = rawName.trim().replace(/\\s+/g, '_') + '_Resume.pdf';
           const element = document.getElementById('resume-preview');
           
           if (typeof showToast === 'function') showToast('Generating your PDF resume... ⏳', 'info');
 
           if (typeof html2pdf !== 'undefined') {
+            btnPdf.disabled = true;
             const opt = {
               margin: [10, 10, 10, 10],
               filename: filename,
               image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                letterRendering: true,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: '#ffffff',
+                onclone: (clonedDoc) => {
+                  clonedDoc.querySelectorAll('#resume-preview').forEach((cp) => {
+                    cp.style.border = 'none';
+                    cp.style.borderRadius = '0';
+                    cp.style.boxShadow = 'none';
+                    cp.style.margin = '0';
+                    cp.style.padding = '8px';
+                    cp.style.minHeight = 'auto';
+                    cp.style.background = '#ffffff';
+                    cp.style.color = '#1e293b';
+                  });
+                }
+              },
               jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
             html2pdf().set(opt).from(element).save().then(() => {
+              btnPdf.disabled = false;
               if (typeof showToast === 'function') showToast('PDF downloaded successfully! 🎉', 'success');
-            }).catch(err => {
+            }).catch(() => {
+              btnPdf.disabled = false;
               window.print();
             });
           } else {
@@ -790,12 +851,20 @@ module.exports = {
       const btnDoc = document.getElementById('btn-download-doc-resume');
       if (btnDoc) {
         btnDoc.addEventListener('click', () => {
+          updateResume();
           const rawName = document.getElementById('res-name').value || 'Dinesh_Kumar';
-          const filename = rawName.trim().replace(/\s+/g, '_') + '_Resume.doc';
-          const previewHtml = document.getElementById('resume-preview').innerHTML;
+          const filename = rawName.trim().replace(/\\s+/g, '_') + '_Resume.doc';
+          const previewClone = document.getElementById('resume-preview').cloneNode(true);
+          ['prev-experience', 'prev-education'].forEach(id => {
+            const node = previewClone.querySelector('#' + id);
+            if (node) {
+              node.innerHTML = escRes(node.textContent).replace(/\\n/g, '<br>');
+            }
+          });
+          const previewHtml = previewClone.innerHTML;
 
           const docContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
-            '<head><meta charset="utf-8"><title>' + rawName + ' Resume</title>' +
+            '<head><meta charset="utf-8"><title>' + escRes(rawName) + ' Resume</title>' +
             '<style>' +
             'body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1e293b; }' +
             'h1 { font-size: 20pt; color: #0f172a; margin-bottom: 4pt; }' +
@@ -804,16 +873,21 @@ module.exports = {
             'span { font-size: 9.5pt; }' +
             '</style></head><body>' + previewHtml + '</body></html>';
 
-          const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
+          const blob = new Blob(['\\ufeff', docContent], { type: 'application/msword' });
+          const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
+          a.href = url;
           a.download = filename;
+          document.body.appendChild(a);
           a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           if (typeof showToast === 'function') showToast('Word document (.doc) downloaded! 🎉', 'success');
         });
       }
 
       document.getElementById('btn-print-resume').addEventListener('click', () => {
+        updateResume();
         window.print();
       });
 
