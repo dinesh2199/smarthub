@@ -238,6 +238,30 @@
         .res-inc-box.is-no input[type="checkbox"] {
           accent-color: #dc2626;
         }
+        .res-custom-card {
+          border: 1px solid var(--border-color);
+          background: var(--bg-surface-alt);
+          border-radius: var(--radius-md);
+          padding: 0.75rem;
+        }
+        .res-custom-card-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 0.5rem;
+        }
+        .res-custom-grid {
+          display: grid;
+          grid-template-columns: minmax(120px, 0.85fr) minmax(160px, 1.35fr);
+          gap: 0.6rem;
+          align-items: start;
+        }
+        @media (max-width: 520px) {
+          .res-custom-grid {
+            grid-template-columns: 1fr;
+          }
+        }
         @media (max-width: 768px) {
           .resume-editor-col {
             max-height: none !important;
@@ -619,6 +643,14 @@
             <input type="text" class="form-control" id="res-skills" placeholder="JavaScript, React, Node.js, HTML5, CSS3, Git, SQL, Python">
           </div>
 
+          <div class="form-group">
+            <div class="res-field-head">
+              <label class="form-label">Other / Custom Fields</label>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-add-custom-field" style="padding:0.25rem 0.65rem; font-size:0.78rem;">+ Add Option</button>
+            </div>
+            <div id="custom-fields-list" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+          </div>
+
           <div class="form-row" style="margin-top:1rem;">
             <button class="btn btn-primary" id="btn-download-pdf-resume">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -680,6 +712,7 @@
               <span class="badge" style="background:#f1f5f9; color:#1e293b;">Node.js</span>
             </div>
           </div>
+          <div id="prev-custom-sections"></div>
         </div>
       </div>
     
@@ -1135,6 +1168,77 @@
           <span style="background:#f1f5f9; color:#1e293b; padding:0.2rem 0.6rem; border-radius:4px; font-weight:500;">${escRes(s)}</span>
         `).join('');
         document.getElementById('prev-skills-sec').style.display = isInc('skills') ? '' : 'none';
+
+        const customWrap = document.getElementById('prev-custom-sections');
+        if (customWrap) {
+          const cards = document.querySelectorAll('#custom-fields-list .res-custom-card');
+          const htmlParts = [];
+          cards.forEach(card => {
+            const cb = card.querySelector('.custom-inc-cb');
+            const pill = card.querySelector('.res-inc-box');
+            const pillTxt = pill ? pill.querySelector('span') : null;
+            const titleInput = card.querySelector('.custom-title-input');
+            const dataInput = card.querySelector('.custom-data-input');
+            const checked = !cb || cb.checked;
+            if (pill) pill.classList.toggle('is-no', !checked);
+            if (pillTxt) pillTxt.textContent = checked ? 'Yes' : 'No';
+            if (titleInput) titleInput.style.opacity = checked ? '' : '0.55';
+            if (dataInput) dataInput.style.opacity = checked ? '' : '0.55';
+            if (!checked) return;
+
+            const cTitle = (titleInput ? titleInput.value : '').trim();
+            const cData = (dataInput ? dataInput.value : '').trim();
+            if (!cTitle && !cData) return;
+
+            htmlParts.push(
+              '<div style="margin-top:1.25rem;">' +
+                (cTitle ? '<h3 style="font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:0.25rem; margin-bottom:0.5rem;">' + escRes(cTitle) + '</h3>' : '') +
+                (cData ? '<div class="prev-custom-body" style="font-size:0.9rem; line-height:1.6; color:#334155; white-space:pre-line;">' + escRes(cData) + '</div>' : '') +
+              '</div>'
+            );
+          });
+          customWrap.innerHTML = htmlParts.join('');
+        }
+      }
+
+      function addCustomField(initTitle = '', initData = '') {
+        const list = document.getElementById('custom-fields-list');
+        if (!list) return;
+        const card = document.createElement('div');
+        card.className = 'res-custom-card';
+        card.innerHTML = `
+          <div class="res-custom-card-top">
+            <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Custom Field</span>
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <label class="res-inc-box" title="Show in Preview, Print & Download"><input type="checkbox" class="custom-inc-cb" checked><span>Yes</span></label>
+              <button type="button" class="btn-remove-custom" title="Remove Field" style="background:none; border:1px solid var(--border-color); color:#ef4444; border-radius:6px; padding:0.1rem 0.45rem; font-size:0.75rem; font-weight:700; cursor:pointer;">✕</button>
+            </div>
+          </div>
+          <div class="res-custom-grid">
+            <div>
+              <label class="form-label" style="font-size:0.75rem; margin-bottom:0.25rem;">Field Title</label>
+              <input type="text" class="form-control custom-title-input" placeholder="e.g. Projects / Languages" value="${escRes(initTitle)}">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.75rem; margin-bottom:0.25rem;">Field Data</label>
+              <textarea class="form-control custom-data-input" rows="2" placeholder="Enter details here...">${escRes(initData)}</textarea>
+            </div>
+          </div>
+        `;
+        card.querySelector('.custom-title-input').addEventListener('input', updateResume);
+        card.querySelector('.custom-data-input').addEventListener('input', updateResume);
+        card.querySelector('.custom-inc-cb').addEventListener('change', updateResume);
+        card.querySelector('.btn-remove-custom').addEventListener('click', () => {
+          card.remove();
+          updateResume();
+        });
+        list.appendChild(card);
+        updateResume();
+      }
+
+      const btnAddCustom = document.getElementById('btn-add-custom-field');
+      if (btnAddCustom) {
+        btnAddCustom.addEventListener('click', () => addCustomField());
       }
 
       fields.forEach(f => {
@@ -1220,11 +1324,8 @@
           const filename = rawName.trim().replace(/\s+/g, '_') + '_Resume.doc';
           const previewClone = document.getElementById('resume-preview').cloneNode(true);
           previewClone.querySelectorAll('[style*="display: none"], [style*="display:none"]').forEach(n => n.remove());
-          ['prev-experience', 'prev-education'].forEach(id => {
-            const node = previewClone.querySelector('#' + id);
-            if (node) {
-              node.innerHTML = escRes(node.textContent).replace(/\n/g, '<br>');
-            }
+          previewClone.querySelectorAll('#prev-experience, #prev-education, .prev-custom-body').forEach(node => {
+            node.innerHTML = escRes(node.textContent).replace(/\n/g, '<br>');
           });
           const previewHtml = previewClone.innerHTML;
 
