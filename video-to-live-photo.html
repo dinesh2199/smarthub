@@ -390,7 +390,7 @@
             <input type="file" id="v2lp-file" accept="video/*">
             <div class="dropzone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
             <div class="dropzone-title">Upload Video for Live Photo Bundle</div>
-            <div class="dropzone-subtitle">Creates Keyframe Still (JPG) + Loop Clip (WebM)</div>
+            <div class="dropzone-subtitle">Creates Keyframe Still (JPG) + Loop Clip (WebM/MP4)</div>
           </div>
           <div class="form-group" style="margin-top:1rem;"><label class="form-label">Keyframe Time (sec)</label><input type="number" class="form-control" id="v2lp-sec" value="0" min="0" step="0.5"></div>
           <button type="button" class="btn btn-primary" id="v2lp-run" style="width:100%; margin-top:1rem;" disabled>📸 Generate Live Photo Pair</button>
@@ -786,21 +786,33 @@
     
       (function() {
         var inp = document.getElementById('v2lp-file'), vid = document.getElementById('v2lp-video'), out = document.getElementById('v2lp-output'), btn = document.getElementById('v2lp-run'), curFile = null;
-        document.getElementById('v2lp-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('v2lp-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          curFile = e.target.files[0]; vid.src = URL.createObjectURL(curFile); vid.style.display = 'block'; btn.disabled = false;
+          curFile = e.target.files[0]; btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('v2lp-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(curFile); vid.style.display = 'block';
         });
         btn.addEventListener('click', function(){
-          vid.currentTime = Math.min(vid.duration || 0, parseFloat(document.getElementById('v2lp-sec').value) || 0);
-          vid.onseeked = function() {
-            var c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight;
-            c.getContext('2d').drawImage(vid, 0, 0);
+          if (!curFile || vid.readyState < 2) return;
+          var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 0;
+          var targetT = Math.max(0, Math.min(dur, parseFloat(document.getElementById('v2lp-sec').value) || 0));
+          function capture() {
+            var c = document.createElement('canvas'); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+            c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
             var jpgUrl = c.toDataURL('image/jpeg', 0.96);
             var vUrl = URL.createObjectURL(curFile);
-            out.innerHTML = '<img src="'+jpgUrl+'" style="max-height:180px;border-radius:8px;margin:0 auto 0.75rem;"><div style="display:flex;gap:0.5rem;"><a class="btn btn-primary" style="flex:1;" href="'+jpgUrl+'" download="live-photo-still.jpg">Download Still JPG</a><a class="btn btn-secondary" style="flex:1;" href="'+vUrl+'" download="live-photo-motion.mp4">Download Motion Clip</a></div>';
+            var ext = (curFile.name && curFile.name.split('.').pop()) || 'mp4';
+            out.innerHTML = '<img src="'+jpgUrl+'" style="max-height:180px;border-radius:8px;margin:0 auto 0.75rem;"><div style="display:flex;gap:0.5rem;"><a class="btn btn-primary" style="flex:1;" href="'+jpgUrl+'" download="live-photo-still.jpg">Download Still JPG</a><a class="btn btn-secondary" style="flex:1;" href="'+vUrl+'" download="live-photo-motion.'+ext+'">Download Motion Clip</a></div>';
             document.getElementById('v2lp-status').textContent = 'Ready';
-          };
+          }
+          if (Math.abs(vid.currentTime - targetT) < 0.02) { capture(); return; }
+          var done = false;
+          function fin() { if (done) return; done = true; vid.removeEventListener('seeked', fin); capture(); }
+          vid.addEventListener('seeked', fin);
+          vid.currentTime = targetT;
+          setTimeout(fin, 1000);
         });
       })();
     

@@ -88,7 +88,7 @@ function addDocPDFBuilder3(id, name, desc, fields) {
   ).join('\n');
   const labelsArr = JSON.stringify(fields.map(f => f[0]));
   regP43(id, name, 'pdf', desc,
-    `<style>@media print { body *{visibility:hidden!important;} #dp-sheet,#dp-sheet *{visibility:visible!important;} #dp-sheet{position:fixed!important;left:0!important;top:0!important;width:100%!important;padding:24px!important;border:none!important;background:#fff!important;color:#000!important;} }</style>`,
+    `<style>@media print { @page { size: A4; margin: 12mm; } html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;} .site-header,.site-footer,.breadcrumbs,.tool-header-section,.ai-privacy-banner,.workspace-col:first-child,.tool-rating-box,.tool-seo-content,.newsletter-card,.ad-slot-wrapper,.ad-slot-sticky,.toast-container,#pwa-install-btn,#pwa-install-banner,#app-download-modal,main .section{display:none!important;} main.section,main.section>.container,.tool-workspace,.workspace-grid,.workspace-col{display:block!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:none!important;box-shadow:none!important;background:transparent!important;overflow:visible!important;} #dp-sheet{display:block!important;position:static!important;width:100%!important;padding:16px!important;border:none!important;box-shadow:none!important;background:#fff!important;color:#000!important;} }</style>`,
     () => `
       <div class="workspace-grid">
         <div class="workspace-col">

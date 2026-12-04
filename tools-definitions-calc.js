@@ -358,10 +358,11 @@ module.exports = {
     extraHead: `
       <style>
         @media print {
-          body * { visibility: hidden !important; }
-          .site-header, .site-footer, .breadcrumbs, .tool-header-section, .ad-slot-wrapper, .tool-seo-content, .section, #invoice-actions-bar, .invoice-btn-row { display: none !important; }
-          #invoice-printable, #invoice-printable * { visibility: visible !important; }
-          #invoice-printable { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+          @page { size: A4; margin: 10mm; }
+          html, body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+          .site-header, .site-footer, .breadcrumbs, .tool-header-section, .ad-slot-wrapper, .ad-slot-sticky, .tool-rating-box, .tool-seo-content, .newsletter-card, .toast-container, #pwa-install-btn, #pwa-install-banner, #app-download-modal, main .section, #invoice-actions-bar, .invoice-btn-row { display: none !important; }
+          main.section, main.section > .container, .tool-workspace, .tool-workspace > div { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+          #invoice-printable { display: block !important; position: static !important; width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: #ffffff !important; }
         }
       </style>
     `,

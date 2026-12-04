@@ -786,15 +786,54 @@
     
       (function() {
         var inp = document.getElementById('lp2v-file'), vid = document.getElementById('lp2v-video'), out = document.getElementById('lp2v-output'), btn = document.getElementById('lp2v-run'), curFile = null;
-        document.getElementById('lp2v-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('lp2v-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          curFile = e.target.files[0]; vid.src = URL.createObjectURL(curFile); vid.style.display = 'block'; btn.disabled = false;
+          curFile = e.target.files[0]; btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('lp2v-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(curFile); vid.style.display = 'block';
         });
         btn.addEventListener('click', function(){
-          var url = URL.createObjectURL(curFile);
-          out.innerHTML = '<a class="btn btn-primary" href="'+url+'" download="live-photo-video.mp4">⬇ Download Playable Video</a>';
-          document.getElementById('lp2v-status').textContent = 'Ready';
+          if (!curFile || vid.readyState < 2) return;
+          var loops = parseInt(document.getElementById('lp2v-loops').value, 10) || 1;
+          var c = document.createElement('canvas');
+          c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+          if (!c.captureStream || typeof MediaRecorder === 'undefined') {
+            var urlFallback = URL.createObjectURL(curFile);
+            out.innerHTML = '<a class="btn btn-primary" href="'+urlFallback+'" download="live-photo-video.mp4">⬇ Download Playable Video</a>';
+            document.getElementById('lp2v-status').textContent = 'Ready';
+            return;
+          }
+          var cx = c.getContext('2d');
+          var stream = c.captureStream(30);
+          var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          var rec = new MediaRecorder(stream, { mimeType: mime });
+          var chunks = [], remLoops = loops, rafId = 0;
+          rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = function(){
+            cancelAnimationFrame(rafId);
+            btn.disabled = false;
+            var blob = new Blob(chunks, { type: 'video/webm' });
+            var url = URL.createObjectURL(blob);
+            out.innerHTML = '<video controls autoplay loop muted playsinline src="'+url+'" style="width:100%;max-height:240px;border-radius:8px;margin-bottom:0.75rem;"></video><a class="btn btn-primary" style="display:block;" href="'+url+'" download="live-photo-' + loops + 'x.webm">⬇ Download Looping WebM ('+(blob.size/1024).toFixed(1)+' KB)</a>';
+            document.getElementById('lp2v-status').textContent = 'Ready';
+          };
+          function drawLoop() {
+            cx.drawImage(vid, 0, 0, c.width, c.height);
+            if (rec.state === 'recording') rafId = requestAnimationFrame(drawLoop);
+          }
+          vid.onended = function() {
+            remLoops--;
+            if (remLoops > 0) { vid.currentTime = 0; vid.play(); }
+            else { rec.stop(); }
+          };
+          btn.disabled = true;
+          document.getElementById('lp2v-status').textContent = 'Encoding ' + loops + 'x...';
+          vid.currentTime = 0;
+          rec.start();
+          drawLoop();
+          vid.play();
         });
       })();
     

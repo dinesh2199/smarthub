@@ -939,7 +939,22 @@
               margin: [14, 14, 14, 14],
               filename: docBaseName + '.pdf',
               image: { type: 'jpeg', quality: 0.96 },
-              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: '#ffffff',
+                onclone: (clonedDoc) => {
+                  clonedDoc.querySelectorAll('#w2p-preview').forEach(p => {
+                    p.style.maxHeight = 'none';
+                    p.style.height = 'auto';
+                    p.style.overflow = 'visible';
+                    p.style.border = 'none';
+                    p.style.padding = '4px';
+                  });
+                }
+              },
               jsPDF: {
                 unit: 'mm',
                 format: document.getElementById('w2p-pagesize').value,

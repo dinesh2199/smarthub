@@ -786,16 +786,20 @@
     
       (function() {
         var inp = document.getElementById('v2mp-file'), vid = document.getElementById('v2mp-video'), out = document.getElementById('v2mp-output'), btn = document.getElementById('v2mp-run'), curFile = null;
-        document.getElementById('v2mp-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('v2mp-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          curFile = e.target.files[0]; vid.src = URL.createObjectURL(curFile); vid.style.display = 'block'; btn.disabled = false;
+          curFile = e.target.files[0]; btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('v2mp-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(curFile); vid.style.display = 'block';
         });
         btn.addEventListener('click', function(){
+          if (vid.readyState < 2) return;
           var c = document.createElement('canvas'); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
           c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
           var still = c.toDataURL('image/jpeg', 0.96);
-          out.innerHTML = '<a class="btn btn-primary" href="'+still+'" download="motion-photo-cover.jpg">Download Motion Still JPG</a>';
+          out.innerHTML = '<img src="'+still+'" style="max-height:180px;border-radius:8px;margin:0 auto 0.75rem;"><a class="btn btn-primary" style="display:block;" href="'+still+'" download="motion-photo-cover.jpg">Download Motion Still JPG</a>';
           document.getElementById('v2mp-status').textContent = 'Done';
         });
       })();

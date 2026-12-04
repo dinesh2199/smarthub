@@ -391,10 +391,14 @@
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="form-group"><label class="form-label">Song / Title</label><input type="text" class="form-control" id="lvm-title" value="Golden Hour"></div>
-          <div class="form-group"><label class="form-label">Lyrics Lines (1 line per scene)</label><textarea class="form-control" id="lvm-lines" rows="5">It was just two lovers
+          <div class="form-group"><label class="form-label">Lyrics Lines (1 line per scene)</label><textarea class="form-control" id="lvm-lines" rows="4">It was just two lovers
 Sitting in the car
 Listening to Blonde
 Fallin' for each other</textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Animation Style</label><select class="form-control" id="lvm-anim"><option value="wave">Gradient Wave</option><option value="neon">Neon Pulse &amp; Particles</option><option value="zoom">Cinematic Zoom Fade</option><option value="slide">Typewriter Slide Up</option></select></div>
+            <div class="form-group"><label class="form-label">Video Length</label><select class="form-control" id="lvm-dur"><option value="4000">4 Seconds</option><option value="8000" selected>8 Seconds</option><option value="12000">12 Seconds</option></select></div>
+          </div>
           <div style="display:flex; gap:0.5rem;">
             <button type="button" class="btn btn-secondary" id="lvm-play" style="flex:1;">▶ Preview Animation</button>
             <button type="button" class="btn btn-primary" id="lvm-rec" style="flex:1;">⬇ Record &amp; Save Video</button>
@@ -785,33 +789,82 @@ Fallin' for each other</textarea></div>
     
       (function() {
         var canvas = document.getElementById('lvm-canvas'), ctx = canvas.getContext('2d'), t = 0, running = true;
+        var particles = Array.from({length: 22}, function(_, i){ return { x: (i*97)%720, y: (i*53)%405, r: 2+(i%4), sp: 0.4+(i%5)*0.25 }; });
         function frame() {
           var lines = (document.getElementById('lvm-lines').value || 'Hello').split('\n').filter(Boolean);
-          var idx = Math.floor(t / 110) % Math.max(1, lines.length);
+          var anim = document.getElementById('lvm-anim').value || 'wave';
+          var sceneLen = 90;
+          var idx = Math.floor(t / sceneLen) % Math.max(1, lines.length);
+          var prog = (t % sceneLen) / sceneLen;
           var g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-          g.addColorStop(0, 'hsl(' + ((t*0.8)%360) + ', 75%, 35%)');
-          g.addColorStop(1, '#0f172a');
+          if (anim === 'neon') {
+            g.addColorStop(0, '#090d1f'); g.addColorStop(0.5, 'hsl(' + ((t*1.2)%360) + ', 75%, 22%)'); g.addColorStop(1, '#1e1b4b');
+          } else if (anim === 'zoom') {
+            g.addColorStop(0, '#1e293b'); g.addColorStop(1, 'hsl(' + ((200+t*0.4)%360) + ', 65%, 24%)');
+          } else {
+            g.addColorStop(0, 'hsl(' + ((t*0.8)%360) + ', 75%, 35%)'); g.addColorStop(1, '#0f172a');
+          }
           ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.textAlign = 'center'; ctx.font = 'bold 18px sans-serif';
+
+          if (anim === 'neon') {
+            particles.forEach(function(p){
+              p.y -= p.sp; if (p.y < -10) p.y = 415;
+              ctx.fillStyle = 'rgba(56,189,248,0.45)';
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r + Math.sin(t*0.08 + p.x)*1.2, 0, Math.PI*2); ctx.fill();
+            });
+          }
+
+          ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.textAlign = 'center'; ctx.font = 'bold 18px sans-serif';
           ctx.fillText('♪ ' + (document.getElementById('lvm-title').value || ''), canvas.width/2, 46);
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
-          ctx.fillText(lines[idx] || '', canvas.width/2, canvas.height/2 + Math.sin(t*0.08)*4);
+
+          var line = lines[idx] || '';
+          ctx.save();
+          if (anim === 'zoom') {
+            var sc = 0.92 + prog * 0.16;
+            ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(sc, sc);
+            ctx.globalAlpha = prog < 0.15 ? prog/0.15 : (prog > 0.85 ? (1-prog)/0.15 : 1);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+            ctx.fillText(line, 0, 10);
+          } else if (anim === 'slide') {
+            var yOff = Math.max(0, (1 - Math.min(1, prog*3.5)) * 45);
+            var shown = line.slice(0, Math.max(1, Math.ceil(line.length * Math.min(1, prog * 2.2))));
+            ctx.globalAlpha = Math.min(1, prog * 3);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+            ctx.fillText(shown, canvas.width/2, canvas.height/2 + yOff);
+          } else if (anim === 'neon') {
+            ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 18 + Math.sin(t*0.15)*8;
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px sans-serif';
+            ctx.fillText(line, canvas.width/2, canvas.height/2 + Math.sin(t*0.1)*5);
+          } else {
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+            ctx.fillText(line, canvas.width/2, canvas.height/2 + Math.sin(t*0.08)*6);
+          }
+          ctx.restore();
+
           t++;
           if (running) requestAnimationFrame(frame);
         }
         frame();
-        document.getElementById('lvm-play').addEventListener('click', function(){ t = 0; showToast('Preview restarted!', 'info'); });
+        document.getElementById('lvm-play').addEventListener('click', function(){ t = 0; if (typeof showToast === 'function') showToast('Preview restarted!', 'info'); });
         document.getElementById('lvm-rec').addEventListener('click', function() {
-          if (!canvas.captureStream || typeof MediaRecorder === 'undefined') { showToast('Video recording unsupported in this browser.', 'error'); return; }
-          var stream = canvas.captureStream(30), rec = new MediaRecorder(stream), chunks = [];
-          rec.ondataavailable = function(e){ if (e.data.size) chunks.push(e.data); };
+          if (!canvas.captureStream || typeof MediaRecorder === 'undefined') { if (typeof showToast === 'function') showToast('Video recording unsupported in this browser.', 'error'); return; }
+          var btnRec = document.getElementById('lvm-rec');
+          var durMs = parseInt(document.getElementById('lvm-dur').value, 10) || 8000;
+          var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm');
+          var stream = canvas.captureStream(30), rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [];
+          t = 0; btnRec.disabled = true;
+          rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
           rec.onstop = function(){
+            btnRec.disabled = false;
             var url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-            var a = document.createElement('a'); a.href = url; a.download = 'lyrics-video.webm'; a.click();
-            showToast('Lyrics video saved (.webm)! 🎬', 'success');
+            var a = document.createElement('a'); a.href = url; a.download = 'lyrics-video.webm';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+            if (typeof showToast === 'function') showToast('Lyrics video saved (.webm)! 🎬', 'success');
           };
-          rec.start(); showToast('Recording 4 seconds of lyrics video...', 'info');
-          setTimeout(function(){ rec.stop(); }, 4000);
+          rec.start();
+          if (typeof showToast === 'function') showToast('Recording ' + (durMs/1000) + 's animated video...', 'info');
+          setTimeout(function(){ if (rec.state === 'recording') rec.stop(); }, durMs);
         });
       })();
     

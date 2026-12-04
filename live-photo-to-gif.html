@@ -786,10 +786,13 @@
     
       (function() {
         var inp = document.getElementById('lp2g-file'), vid = document.getElementById('lp2g-video'), out = document.getElementById('lp2g-output'), btn = document.getElementById('lp2g-run');
-        document.getElementById('lp2g-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('lp2g-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block'; btn.disabled = false;
+          btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('lp2g-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block';
         });
         // Minimal 6x6x6 Web-safe 216-color LZW GIF89a Encoder
         function encodeGif(frames, w, h, delayCs) {
@@ -811,7 +814,6 @@
               var ri = Math.round(rgba[i*4]/51), gi = Math.round(rgba[i*4+1]/51), bi = Math.round(rgba[i*4+2]/51);
               idxArr[i] = ri*36 + gi*6 + bi;
             }
-            // Uncompressed LZW blocks (clear code 256 before every 120 pixels)
             var bits = 0, bitBuf = 0, sub = [];
             function emit(code) {
               bitBuf |= (code << bits); bits += 9;
@@ -833,24 +835,35 @@
           bytes.push(0x3B);
           return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
         }
+        function seekFrame(t, cb) {
+          if (Math.abs(vid.currentTime - t) < 0.02 && vid.readyState >= 2) { cb(); return; }
+          var done = false;
+          function fin() { if (done) return; done = true; vid.removeEventListener('seeked', fin); cb(); }
+          vid.addEventListener('seeked', fin);
+          vid.currentTime = t;
+          setTimeout(fin, 1200);
+        }
         btn.addEventListener('click', function() {
+          if (vid.readyState < 2) return;
           var tw = Math.max(120, Math.min(600, parseInt(document.getElementById('lp2g-w').value, 10) || 320));
-          var th = Math.round(tw * (vid.videoHeight / Math.max(1, vid.videoWidth)));
+          var th = Math.max(60, Math.round(tw * ((vid.videoHeight || 240) / Math.max(1, vid.videoWidth || 320))));
           var n = Math.max(3, Math.min(24, parseInt(document.getElementById('lp2g-frames').value, 10) || 10));
-          var dur = vid.duration || 1, captured = [], idx = 0;
+          var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 1, captured = [], idx = 0;
           var c = document.createElement('canvas'); c.width = tw; c.height = th;
           var cx = c.getContext('2d');
+          btn.disabled = true;
           document.getElementById('lp2g-status').textContent = 'Encoding...';
           function next() {
             if (idx >= n) {
+              btn.disabled = false;
               var blob = encodeGif(captured, tw, th, 10);
               var url = URL.createObjectURL(blob);
               out.innerHTML = '<img src="'+url+'" style="max-width:100%;border-radius:8px;margin-bottom:0.75rem;"><a class="btn btn-primary" style="display:block;" href="'+url+'" download="smarthub-live.gif">⬇ Download Animated GIF ('+(blob.size/1024).toFixed(1)+' KB)</a>';
               document.getElementById('lp2g-status').textContent = 'Ready';
               return;
             }
-            vid.currentTime = (dur * idx) / n;
-            vid.onseeked = function() { cx.drawImage(vid, 0, 0, tw, th); captured.push(cx.getImageData(0,0,tw,th).data); idx++; next(); };
+            var t = Math.min(Math.max(0, dur - 0.05), (dur * idx) / n);
+            seekFrame(t, function() { cx.drawImage(vid, 0, 0, tw, th); captured.push(cx.getImageData(0,0,tw,th).data); idx++; next(); });
           }
           next();
         });

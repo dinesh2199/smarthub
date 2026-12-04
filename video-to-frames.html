@@ -786,28 +786,45 @@
     
       (function() {
         var inp = document.getElementById('v2f-file'), vid = document.getElementById('v2f-video'), out = document.getElementById('v2f-output'), btn = document.getElementById('v2f-run');
-        document.getElementById('v2f-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('v2f-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block'; btn.disabled = false;
+          btn.disabled = true;
+          document.getElementById('v2f-status').textContent = 'Loading...';
+          vid.onloadeddata = function() {
+            btn.disabled = false;
+            document.getElementById('v2f-status').textContent = 'Ready';
+          };
+          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block';
         });
+        function seekFrame(t, cb) {
+          if (Math.abs(vid.currentTime - t) < 0.02 && vid.readyState >= 2) { cb(); return; }
+          var done = false;
+          function fin() { if (done) return; done = true; vid.removeEventListener('seeked', fin); cb(); }
+          vid.addEventListener('seeked', fin);
+          vid.currentTime = t;
+          setTimeout(fin, 1200);
+        }
         btn.addEventListener('click', function(){
+          if (vid.readyState < 2) return;
           var n = Math.max(1, Math.min(24, parseInt(document.getElementById('v2f-count').value, 10) || 6));
-          var dur = vid.duration || 1;
+          var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 1;
           out.innerHTML = ''; out.style.display = 'grid'; out.style.gridTemplateColumns = 'repeat(auto-fill, minmax(140px, 1fr))'; out.style.gap = '0.5rem';
+          btn.disabled = true;
           var idx = 0;
           function grab() {
-            if (idx >= n) { document.getElementById('v2f-status').textContent = n + ' Frames'; return; }
-            vid.currentTime = (dur * idx) / n;
-            vid.onseeked = function() {
-              var c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight;
-              c.getContext('2d').drawImage(vid, 0, 0);
+            if (idx >= n) { btn.disabled = false; document.getElementById('v2f-status').textContent = n + ' Frames'; return; }
+            var t = n === 1 ? 0 : Math.min(Math.max(0, dur - 0.05), (dur * idx) / n);
+            seekFrame(t, function() {
+              var c = document.createElement('canvas'); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+              c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
               var url = c.toDataURL('image/png');
               var wrap = document.createElement('a'); wrap.href = url; wrap.download = 'frame-' + (idx+1) + '.png';
               wrap.innerHTML = '<img src="' + url + '" style="width:100%;border-radius:6px;border:1px solid var(--border-color);">';
               out.appendChild(wrap);
               idx++; grab();
-            };
+            });
           }
           grab();
         });

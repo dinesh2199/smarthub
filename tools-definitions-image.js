@@ -1866,6 +1866,7 @@ module.exports = {
               <div class="pe-chip-grid" id="pe-draw-modes">
                 <button type="button" class="pe-chip-btn active" data-mode="pen">✏️ Pen</button>
                 <button type="button" class="pe-chip-btn" data-mode="highlighter">🖍️ Marker</button>
+                <button type="button" class="pe-chip-btn" data-mode="blur">💧 Blur Brush</button>
                 <button type="button" class="pe-chip-btn" data-mode="eraser">🧽 Eraser</button>
               </div>
               <div class="pe-section-label">Brush Color</div>
@@ -2745,14 +2746,60 @@ module.exports = {
             gctx.fillRect(0, 0, baseW, baseH);
           }
 
-          // Step 4: Draw Strokes (on image coordinate space)
+          // Step 4: Draw Strokes & Selective Blur Brush (on image coordinate space)
           if (st.strokes && st.strokes.length) {
+            var hasBlurStroke = st.strokes.some(function(s) { return s.mode === 'blur'; });
+            var blurredLayer = null;
+            if (hasBlurStroke) {
+              blurredLayer = document.createElement('canvas');
+              blurredLayer.width = baseW;
+              blurredLayer.height = baseH;
+              var blCtx = blurredLayer.getContext('2d');
+              var bPx = Math.max(6, Math.round(14 * (baseW / 600)));
+              if ('filter' in blCtx) {
+                blCtx.filter = 'blur(' + bPx + 'px)';
+                blCtx.drawImage(geoCanvas, 0, 0);
+                blCtx.filter = 'none';
+              } else {
+                var ds = document.createElement('canvas');
+                ds.width = Math.max(8, Math.round(baseW / 12));
+                ds.height = Math.max(8, Math.round(baseH / 12));
+                ds.getContext('2d').drawImage(geoCanvas, 0, 0, ds.width, ds.height);
+                blCtx.imageSmoothingEnabled = true;
+                blCtx.drawImage(ds, 0, 0, baseW, baseH);
+              }
+            }
             st.strokes.forEach(function(stroke) {
-              if (!stroke.points || stroke.points.length < 2) return;
+              if (!stroke.points || !stroke.points.length) return;
+              var lw = stroke.size * (baseW / 600);
+              if (stroke.mode === 'blur' && blurredLayer) {
+                var maskC = document.createElement('canvas');
+                maskC.width = baseW;
+                maskC.height = baseH;
+                var mctx = maskC.getContext('2d');
+                mctx.lineCap = 'round';
+                mctx.lineJoin = 'round';
+                mctx.lineWidth = lw;
+                mctx.strokeStyle = 'rgba(255,255,255,' + ((stroke.alpha || 100) / 100) + ')';
+                mctx.beginPath();
+                mctx.moveTo(stroke.points[0].x * baseW, stroke.points[0].y * baseH);
+                if (stroke.points.length === 1) {
+                  mctx.lineTo(stroke.points[0].x * baseW + 0.1, stroke.points[0].y * baseH);
+                } else {
+                  for (var bp = 1; bp < stroke.points.length; bp++) {
+                    mctx.lineTo(stroke.points[bp].x * baseW, stroke.points[bp].y * baseH);
+                  }
+                }
+                mctx.stroke();
+                mctx.globalCompositeOperation = 'source-in';
+                mctx.drawImage(blurredLayer, 0, 0);
+                gctx.drawImage(maskC, 0, 0);
+                return;
+              }
               gctx.save();
               gctx.lineCap = 'round';
               gctx.lineJoin = 'round';
-              gctx.lineWidth = stroke.size * (baseW / 600);
+              gctx.lineWidth = lw;
               if (stroke.mode === 'eraser') {
                 gctx.globalCompositeOperation = 'destination-out';
                 gctx.strokeStyle = 'rgba(0,0,0,1)';
@@ -2762,8 +2809,12 @@ module.exports = {
               }
               gctx.beginPath();
               gctx.moveTo(stroke.points[0].x * baseW, stroke.points[0].y * baseH);
-              for (var p = 1; p < stroke.points.length; p++) {
-                gctx.lineTo(stroke.points[p].x * baseW, stroke.points[p].y * baseH);
+              if (stroke.points.length === 1) {
+                gctx.lineTo(stroke.points[0].x * baseW + 0.1, stroke.points[0].y * baseH);
+              } else {
+                for (var p = 1; p < stroke.points.length; p++) {
+                  gctx.lineTo(stroke.points[p].x * baseW, stroke.points[p].y * baseH);
+                }
               }
               gctx.stroke();
               gctx.restore();

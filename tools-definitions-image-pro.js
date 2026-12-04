@@ -450,20 +450,24 @@ module.exports = {
     renderWorkspace: () => `
       <div class="workspace-grid">
         <div class="workspace-col">
-          <div class="dropzone" id="pc-drop"><input type="file" id="pc-file" accept="image/*"><div class="dropzone-title">Upload Photo to Censor</div><div class="dropzone-subtitle">Click &amp; drag boxes over faces, plates, or private text</div></div>
-          <div class="form-row" style="margin-top:1rem;">
-            <div class="form-group"><label class="form-label">Censor Style</label><select class="form-control" id="pc-style"><option value="pixel">Pixelate Mosaic</option><option value="blur">Heavy Blur</option><option value="black">Solid Black Bar</option></select></div>
-            <div class="form-group"><label class="form-label">Block Size</label><input type="range" class="range-slider" id="pc-size" min="8" max="40" value="18"></div>
+          <div class="dropzone" id="pc-drop"><input type="file" id="pc-file" accept="image/*"><div class="dropzone-title">Upload Photo to Blur / Censor</div><div class="dropzone-subtitle">Click &amp; drag boxes over faces, plates, or private text</div></div>
+          <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+            <button type="button" class="btn btn-sm btn-secondary" id="pc-demo" style="flex:1;">✨ Load Demo Photo</button>
+          </div>
+          <div class="form-row" style="margin-top:0.85rem;">
+            <div class="form-group"><label class="form-label">Blur / Censor Style</label><select class="form-control" id="pc-style"><option value="blur">Smooth Heavy Blur</option><option value="pixel">Pixelate Mosaic</option><option value="black">Solid Black Bar</option></select></div>
+            <div class="form-group"><label class="form-label">Blur / Block Size (<span id="pc-size-val">18</span>px)</label><input type="range" class="range-slider" id="pc-size" min="6" max="48" value="18"></div>
           </div>
           <div style="display:flex; gap:0.5rem;">
             <button type="button" class="btn btn-secondary" id="pc-undo" style="flex:1;">Undo Box</button>
-            <button type="button" class="btn btn-primary" id="pc-dl" style="flex:1;" disabled>⬇ Download PNG</button>
+            <button type="button" class="btn btn-secondary" id="pc-clear" style="flex:1;">Clear All</button>
+            <button type="button" class="btn btn-primary" id="pc-dl" style="flex:1.4;" disabled>⬇ Download PNG</button>
           </div>
         </div>
         <div class="workspace-col">
           <div class="result-box" style="text-align:center;">
             <canvas id="pc-canvas" style="max-width:100%; max-height:460px; cursor:crosshair; touch-action:none; border-radius:8px; display:none; margin:0 auto;"></canvas>
-            <div id="pc-ph" style="padding:3rem 1rem; color:var(--text-muted);">Upload a photo then drag boxes on the image to censor areas.</div>
+            <div id="pc-ph" style="padding:3rem 1rem; color:var(--text-muted);">Upload a photo (or click Demo Photo) then drag boxes on the image to blur or censor any part.</div>
           </div>
         </div>
       </div>
@@ -472,35 +476,80 @@ module.exports = {
       (function() {
         var fileEl = document.getElementById('pc-file'), canvas = document.getElementById('pc-canvas'), ctx = canvas.getContext('2d');
         var boxes = [], img = null, start = null, curBox = null;
-        document.getElementById('pc-drop').addEventListener('click', function(){ fileEl.click(); });
+        document.getElementById('pc-drop').addEventListener('click', function(e){ if (e.target !== fileEl) fileEl.click(); });
+        function loadImgSrc(src) {
+          img = new Image();
+          img.onload = function() {
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            canvas.style.display = 'block';
+            document.getElementById('pc-ph').style.display = 'none';
+            document.getElementById('pc-dl').disabled = false;
+            boxes = [];
+            render();
+          };
+          img.src = src;
+        }
         fileEl.addEventListener('change', function(e) {
           if (!e.target.files.length) return;
-          var r = new FileReader(); r.onload = function(ev) {
-            img = new Image(); img.onload = function() {
-              canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
-              canvas.style.display = 'block'; document.getElementById('pc-ph').style.display = 'none';
-              document.getElementById('pc-dl').disabled = false; boxes = []; render();
-            }; img.src = ev.target.result;
-          }; r.readAsDataURL(e.target.files[0]);
+          var r = new FileReader();
+          r.onload = function(ev) { loadImgSrc(ev.target.result); };
+          r.readAsDataURL(e.target.files[0]);
+        });
+        document.getElementById('pc-demo').addEventListener('click', function() {
+          var dc = document.createElement('canvas'); dc.width = 640; dc.height = 420;
+          var dx = dc.getContext('2d');
+          var g = dx.createLinearGradient(0, 0, 640, 420); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#0ea5e9');
+          dx.fillStyle = g; dx.fillRect(0, 0, 640, 420);
+          dx.fillStyle = '#fde047'; dx.beginPath(); dx.arc(200, 170, 60, 0, Math.PI * 2); dx.fill();
+          dx.fillStyle = '#ffffff'; dx.fillRect(320, 130, 260, 90);
+          dx.fillStyle = '#0f172a'; dx.font = 'bold 28px monospace'; dx.fillText('MH-01-AB-1234', 340, 185);
+          dx.fillStyle = '#e2e8f0'; dx.font = '600 18px sans-serif'; dx.fillText('Drag mouse on face or number plate to blur', 130, 340);
+          loadImgSrc(dc.toDataURL('image/png'));
         });
         function render() {
           if (!img) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0);
           var all = curBox ? boxes.concat([curBox]) : boxes;
-          var bs = parseInt(document.getElementById('pc-size').value, 10);
+          var defaultBs = parseInt(document.getElementById('pc-size').value, 10) || 18;
           all.forEach(function(b) {
-            var x = Math.min(b.x1, b.x2), y = Math.min(b.y1, b.y2), bw = Math.abs(b.x2 - b.x1), bh = Math.abs(b.y2 - b.y1);
+            var x = Math.max(0, Math.round(Math.min(b.x1, b.x2)));
+            var y = Math.max(0, Math.round(Math.min(b.y1, b.y2)));
+            var bw = Math.min(canvas.width - x, Math.round(Math.abs(b.x2 - b.x1)));
+            var bh = Math.min(canvas.height - y, Math.round(Math.abs(b.y2 - b.y1)));
+            var bs = b.size || defaultBs;
             if (bw < 4 || bh < 4) return;
-            if (b.style === 'black') { ctx.fillStyle = '#000000'; ctx.fillRect(x, y, bw, bh); }
-            else if (b.style === 'blur') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.clip(); ctx.filter = 'blur(' + bs + 'px)'; ctx.drawImage(img, 0, 0); ctx.restore(); }
-            else {
-              var id = ctx.getImageData(x, y, bw, bh), d = id.data;
-              for (var py = 0; py < bh; py += bs) {
-                for (var px = 0; px < bw; px += bs) {
-                  var si = (py * bw + px) * 4, r = d[si], g = d[si+1], bl = d[si+2];
-                  for (var yy = py; yy < Math.min(bh, py + bs); yy++) {
-                    for (var xx = px; xx < Math.min(bw, px + bs); xx++) {
-                      var di = (yy * bw + xx) * 4; d[di] = r; d[di+1] = g; d[di+2] = bl;
+            if (b.style === 'black') {
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(x, y, bw, bh);
+            } else if (b.style === 'blur') {
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(x, y, bw, bh);
+              ctx.clip();
+              if ('filter' in ctx) {
+                ctx.filter = 'blur(' + bs + 'px)';
+                ctx.drawImage(img, 0, 0);
+                ctx.filter = 'none';
+              } else {
+                var ds = document.createElement('canvas');
+                var scaleF = Math.max(6, Math.round(bs * 0.7));
+                ds.width = Math.max(2, Math.round(bw / scaleF));
+                ds.height = Math.max(2, Math.round(bh / scaleF));
+                ds.getContext('2d').drawImage(img, x, y, bw, bh, 0, 0, ds.width, ds.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.drawImage(ds, 0, 0, ds.width, ds.height, x, y, bw, bh);
+              }
+              ctx.restore();
+            } else {
+              var id = ctx.getImageData(x, y, bw, bh), d = id.data, rw = id.width, rh = id.height;
+              for (var py = 0; py < rh; py += bs) {
+                for (var px = 0; px < rw; px += bs) {
+                  var si = (py * rw + px) * 4, r = d[si], g = d[si+1], bl = d[si+2];
+                  for (var yy = py; yy < Math.min(rh, py + bs); yy++) {
+                    for (var xx = px; xx < Math.min(rw, px + bs); xx++) {
+                      var di = (yy * rw + xx) * 4; d[di] = r; d[di+1] = g; d[di+2] = bl;
                     }
                   }
                 }
@@ -510,11 +559,24 @@ module.exports = {
           });
         }
         function pt(e) { var r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) }; }
-        canvas.addEventListener('pointerdown', function(e) { if (!img) return; start = pt(e); curBox = { x1: start.x, y1: start.y, x2: start.x, y2: start.y, style: document.getElementById('pc-style').value }; canvas.setPointerCapture(e.pointerId); });
+        canvas.addEventListener('pointerdown', function(e) { if (!img) return; start = pt(e); curBox = { x1: start.x, y1: start.y, x2: start.x, y2: start.y, style: document.getElementById('pc-style').value, size: parseInt(document.getElementById('pc-size').value, 10) }; canvas.setPointerCapture(e.pointerId); });
         canvas.addEventListener('pointermove', function(e) { if (!curBox) return; var p = pt(e); curBox.x2 = p.x; curBox.y2 = p.y; render(); });
         canvas.addEventListener('pointerup', function() { if (curBox) { boxes.push(curBox); curBox = null; render(); } });
+        canvas.addEventListener('pointercancel', function() { curBox = null; render(); });
+        document.getElementById('pc-size').addEventListener('input', function(e) {
+          var v = parseInt(e.target.value, 10) || 18;
+          document.getElementById('pc-size-val').textContent = v;
+          if (boxes.length) { boxes[boxes.length - 1].size = v; render(); }
+        });
+        document.getElementById('pc-style').addEventListener('change', function(e) {
+          if (boxes.length) { boxes[boxes.length - 1].style = e.target.value; render(); }
+        });
         document.getElementById('pc-undo').addEventListener('click', function() { boxes.pop(); render(); });
-        document.getElementById('pc-dl').addEventListener('click', function() { var a = document.createElement('a'); a.download = 'censored-photo.png'; a.href = canvas.toDataURL('image/png'); a.click(); });
+        document.getElementById('pc-clear').addEventListener('click', function() { boxes = []; render(); });
+        document.getElementById('pc-dl').addEventListener('click', function() {
+          var a = document.createElement('a'); a.download = 'censored-photo.png'; a.href = canvas.toDataURL('image/png');
+          document.body.appendChild(a); a.click(); a.remove();
+        });
       })();
     `
   },
@@ -1311,28 +1373,45 @@ module.exports = {
     script: `
       (function() {
         var inp = document.getElementById('v2f-file'), vid = document.getElementById('v2f-video'), out = document.getElementById('v2f-output'), btn = document.getElementById('v2f-run');
-        document.getElementById('v2f-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('v2f-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block'; btn.disabled = false;
+          btn.disabled = true;
+          document.getElementById('v2f-status').textContent = 'Loading...';
+          vid.onloadeddata = function() {
+            btn.disabled = false;
+            document.getElementById('v2f-status').textContent = 'Ready';
+          };
+          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block';
         });
+        function seekFrame(t, cb) {
+          if (Math.abs(vid.currentTime - t) < 0.02 && vid.readyState >= 2) { cb(); return; }
+          var done = false;
+          function fin() { if (done) return; done = true; vid.removeEventListener('seeked', fin); cb(); }
+          vid.addEventListener('seeked', fin);
+          vid.currentTime = t;
+          setTimeout(fin, 1200);
+        }
         btn.addEventListener('click', function(){
+          if (vid.readyState < 2) return;
           var n = Math.max(1, Math.min(24, parseInt(document.getElementById('v2f-count').value, 10) || 6));
-          var dur = vid.duration || 1;
+          var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 1;
           out.innerHTML = ''; out.style.display = 'grid'; out.style.gridTemplateColumns = 'repeat(auto-fill, minmax(140px, 1fr))'; out.style.gap = '0.5rem';
+          btn.disabled = true;
           var idx = 0;
           function grab() {
-            if (idx >= n) { document.getElementById('v2f-status').textContent = n + ' Frames'; return; }
-            vid.currentTime = (dur * idx) / n;
-            vid.onseeked = function() {
-              var c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight;
-              c.getContext('2d').drawImage(vid, 0, 0);
+            if (idx >= n) { btn.disabled = false; document.getElementById('v2f-status').textContent = n + ' Frames'; return; }
+            var t = n === 1 ? 0 : Math.min(Math.max(0, dur - 0.05), (dur * idx) / n);
+            seekFrame(t, function() {
+              var c = document.createElement('canvas'); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+              c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
               var url = c.toDataURL('image/png');
               var wrap = document.createElement('a'); wrap.href = url; wrap.download = 'frame-' + (idx+1) + '.png';
               wrap.innerHTML = '<img src="' + url + '" style="width:100%;border-radius:6px;border:1px solid var(--border-color);">';
               out.appendChild(wrap);
               idx++; grab();
-            };
+            });
           }
           grab();
         });
@@ -1342,27 +1421,39 @@ module.exports = {
 
   // 29. Video to Live Photo
   "video-to-live-photo": makeVideoTool({
-    prefix: 'v2lp', accept: 'video/*', dropTitle: 'Upload Video for Live Photo Bundle', dropSub: 'Creates Keyframe Still (JPG) + Loop Clip (WebM)',
+    prefix: 'v2lp', accept: 'video/*', dropTitle: 'Upload Video for Live Photo Bundle', dropSub: 'Creates Keyframe Still (JPG) + Loop Clip (WebM/MP4)',
     controlsHtml: `<div class="form-group" style="margin-top:1rem;"><label class="form-label">Keyframe Time (sec)</label><input type="number" class="form-control" id="v2lp-sec" value="0" min="0" step="0.5"></div>`,
     btnLabel: '📸 Generate Live Photo Pair', outTitle: 'Live Photo Keyframe + Motion',
     script: `
       (function() {
         var inp = document.getElementById('v2lp-file'), vid = document.getElementById('v2lp-video'), out = document.getElementById('v2lp-output'), btn = document.getElementById('v2lp-run'), curFile = null;
-        document.getElementById('v2lp-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('v2lp-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          curFile = e.target.files[0]; vid.src = URL.createObjectURL(curFile); vid.style.display = 'block'; btn.disabled = false;
+          curFile = e.target.files[0]; btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('v2lp-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(curFile); vid.style.display = 'block';
         });
         btn.addEventListener('click', function(){
-          vid.currentTime = Math.min(vid.duration || 0, parseFloat(document.getElementById('v2lp-sec').value) || 0);
-          vid.onseeked = function() {
-            var c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight;
-            c.getContext('2d').drawImage(vid, 0, 0);
+          if (!curFile || vid.readyState < 2) return;
+          var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 0;
+          var targetT = Math.max(0, Math.min(dur, parseFloat(document.getElementById('v2lp-sec').value) || 0));
+          function capture() {
+            var c = document.createElement('canvas'); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+            c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
             var jpgUrl = c.toDataURL('image/jpeg', 0.96);
             var vUrl = URL.createObjectURL(curFile);
-            out.innerHTML = '<img src="'+jpgUrl+'" style="max-height:180px;border-radius:8px;margin:0 auto 0.75rem;"><div style="display:flex;gap:0.5rem;"><a class="btn btn-primary" style="flex:1;" href="'+jpgUrl+'" download="live-photo-still.jpg">Download Still JPG</a><a class="btn btn-secondary" style="flex:1;" href="'+vUrl+'" download="live-photo-motion.mp4">Download Motion Clip</a></div>';
+            var ext = (curFile.name && curFile.name.split('.').pop()) || 'mp4';
+            out.innerHTML = '<img src="'+jpgUrl+'" style="max-height:180px;border-radius:8px;margin:0 auto 0.75rem;"><div style="display:flex;gap:0.5rem;"><a class="btn btn-primary" style="flex:1;" href="'+jpgUrl+'" download="live-photo-still.jpg">Download Still JPG</a><a class="btn btn-secondary" style="flex:1;" href="'+vUrl+'" download="live-photo-motion.'+ext+'">Download Motion Clip</a></div>';
             document.getElementById('v2lp-status').textContent = 'Ready';
-          };
+          }
+          if (Math.abs(vid.currentTime - targetT) < 0.02) { capture(); return; }
+          var done = false;
+          function fin() { if (done) return; done = true; vid.removeEventListener('seeked', fin); capture(); }
+          vid.addEventListener('seeked', fin);
+          vid.currentTime = targetT;
+          setTimeout(fin, 1000);
         });
       })();
     `
@@ -1375,16 +1466,20 @@ module.exports = {
     script: `
       (function() {
         var inp = document.getElementById('v2mp-file'), vid = document.getElementById('v2mp-video'), out = document.getElementById('v2mp-output'), btn = document.getElementById('v2mp-run'), curFile = null;
-        document.getElementById('v2mp-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('v2mp-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          curFile = e.target.files[0]; vid.src = URL.createObjectURL(curFile); vid.style.display = 'block'; btn.disabled = false;
+          curFile = e.target.files[0]; btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('v2mp-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(curFile); vid.style.display = 'block';
         });
         btn.addEventListener('click', function(){
+          if (vid.readyState < 2) return;
           var c = document.createElement('canvas'); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
           c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
           var still = c.toDataURL('image/jpeg', 0.96);
-          out.innerHTML = '<a class="btn btn-primary" href="'+still+'" download="motion-photo-cover.jpg">Download Motion Still JPG</a>';
+          out.innerHTML = '<img src="'+still+'" style="max-height:180px;border-radius:8px;margin:0 auto 0.75rem;"><a class="btn btn-primary" style="display:block;" href="'+still+'" download="motion-photo-cover.jpg">Download Motion Still JPG</a>';
           document.getElementById('v2mp-status').textContent = 'Done';
         });
       })();
@@ -1399,15 +1494,54 @@ module.exports = {
     script: `
       (function() {
         var inp = document.getElementById('lp2v-file'), vid = document.getElementById('lp2v-video'), out = document.getElementById('lp2v-output'), btn = document.getElementById('lp2v-run'), curFile = null;
-        document.getElementById('lp2v-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('lp2v-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          curFile = e.target.files[0]; vid.src = URL.createObjectURL(curFile); vid.style.display = 'block'; btn.disabled = false;
+          curFile = e.target.files[0]; btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('lp2v-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(curFile); vid.style.display = 'block';
         });
         btn.addEventListener('click', function(){
-          var url = URL.createObjectURL(curFile);
-          out.innerHTML = '<a class="btn btn-primary" href="'+url+'" download="live-photo-video.mp4">⬇ Download Playable Video</a>';
-          document.getElementById('lp2v-status').textContent = 'Ready';
+          if (!curFile || vid.readyState < 2) return;
+          var loops = parseInt(document.getElementById('lp2v-loops').value, 10) || 1;
+          var c = document.createElement('canvas');
+          c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+          if (!c.captureStream || typeof MediaRecorder === 'undefined') {
+            var urlFallback = URL.createObjectURL(curFile);
+            out.innerHTML = '<a class="btn btn-primary" href="'+urlFallback+'" download="live-photo-video.mp4">⬇ Download Playable Video</a>';
+            document.getElementById('lp2v-status').textContent = 'Ready';
+            return;
+          }
+          var cx = c.getContext('2d');
+          var stream = c.captureStream(30);
+          var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          var rec = new MediaRecorder(stream, { mimeType: mime });
+          var chunks = [], remLoops = loops, rafId = 0;
+          rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = function(){
+            cancelAnimationFrame(rafId);
+            btn.disabled = false;
+            var blob = new Blob(chunks, { type: 'video/webm' });
+            var url = URL.createObjectURL(blob);
+            out.innerHTML = '<video controls autoplay loop muted playsinline src="'+url+'" style="width:100%;max-height:240px;border-radius:8px;margin-bottom:0.75rem;"></video><a class="btn btn-primary" style="display:block;" href="'+url+'" download="live-photo-' + loops + 'x.webm">⬇ Download Looping WebM ('+(blob.size/1024).toFixed(1)+' KB)</a>';
+            document.getElementById('lp2v-status').textContent = 'Ready';
+          };
+          function drawLoop() {
+            cx.drawImage(vid, 0, 0, c.width, c.height);
+            if (rec.state === 'recording') rafId = requestAnimationFrame(drawLoop);
+          }
+          vid.onended = function() {
+            remLoops--;
+            if (remLoops > 0) { vid.currentTime = 0; vid.play(); }
+            else { rec.stop(); }
+          };
+          btn.disabled = true;
+          document.getElementById('lp2v-status').textContent = 'Encoding ' + loops + 'x...';
+          vid.currentTime = 0;
+          rec.start();
+          drawLoop();
+          vid.play();
         });
       })();
     `
@@ -1421,10 +1555,13 @@ module.exports = {
     script: `
       (function() {
         var inp = document.getElementById('lp2g-file'), vid = document.getElementById('lp2g-video'), out = document.getElementById('lp2g-output'), btn = document.getElementById('lp2g-run');
-        document.getElementById('lp2g-drop').addEventListener('click', function(){ inp.click(); });
+        vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+        document.getElementById('lp2g-drop').addEventListener('click', function(e){ if (e.target !== inp) inp.click(); });
         inp.addEventListener('change', function(e){
           if (!e.target.files.length) return;
-          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block'; btn.disabled = false;
+          btn.disabled = true;
+          vid.onloadeddata = function() { btn.disabled = false; document.getElementById('lp2g-status').textContent = 'Loaded'; };
+          vid.src = URL.createObjectURL(e.target.files[0]); vid.style.display = 'block';
         });
         // Minimal 6x6x6 Web-safe 216-color LZW GIF89a Encoder
         function encodeGif(frames, w, h, delayCs) {
@@ -1446,7 +1583,6 @@ module.exports = {
               var ri = Math.round(rgba[i*4]/51), gi = Math.round(rgba[i*4+1]/51), bi = Math.round(rgba[i*4+2]/51);
               idxArr[i] = ri*36 + gi*6 + bi;
             }
-            // Uncompressed LZW blocks (clear code 256 before every 120 pixels)
             var bits = 0, bitBuf = 0, sub = [];
             function emit(code) {
               bitBuf |= (code << bits); bits += 9;
@@ -1468,24 +1604,35 @@ module.exports = {
           bytes.push(0x3B);
           return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
         }
+        function seekFrame(t, cb) {
+          if (Math.abs(vid.currentTime - t) < 0.02 && vid.readyState >= 2) { cb(); return; }
+          var done = false;
+          function fin() { if (done) return; done = true; vid.removeEventListener('seeked', fin); cb(); }
+          vid.addEventListener('seeked', fin);
+          vid.currentTime = t;
+          setTimeout(fin, 1200);
+        }
         btn.addEventListener('click', function() {
+          if (vid.readyState < 2) return;
           var tw = Math.max(120, Math.min(600, parseInt(document.getElementById('lp2g-w').value, 10) || 320));
-          var th = Math.round(tw * (vid.videoHeight / Math.max(1, vid.videoWidth)));
+          var th = Math.max(60, Math.round(tw * ((vid.videoHeight || 240) / Math.max(1, vid.videoWidth || 320))));
           var n = Math.max(3, Math.min(24, parseInt(document.getElementById('lp2g-frames').value, 10) || 10));
-          var dur = vid.duration || 1, captured = [], idx = 0;
+          var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 1, captured = [], idx = 0;
           var c = document.createElement('canvas'); c.width = tw; c.height = th;
           var cx = c.getContext('2d');
+          btn.disabled = true;
           document.getElementById('lp2g-status').textContent = 'Encoding...';
           function next() {
             if (idx >= n) {
+              btn.disabled = false;
               var blob = encodeGif(captured, tw, th, 10);
               var url = URL.createObjectURL(blob);
               out.innerHTML = '<img src="'+url+'" style="max-width:100%;border-radius:8px;margin-bottom:0.75rem;"><a class="btn btn-primary" style="display:block;" href="'+url+'" download="smarthub-live.gif">⬇ Download Animated GIF ('+(blob.size/1024).toFixed(1)+' KB)</a>';
               document.getElementById('lp2g-status').textContent = 'Ready';
               return;
             }
-            vid.currentTime = (dur * idx) / n;
-            vid.onseeked = function() { cx.drawImage(vid, 0, 0, tw, th); captured.push(cx.getImageData(0,0,tw,th).data); idx++; next(); };
+            var t = Math.min(Math.max(0, dur - 0.05), (dur * idx) / n);
+            seekFrame(t, function() { cx.drawImage(vid, 0, 0, tw, th); captured.push(cx.getImageData(0,0,tw,th).data); idx++; next(); });
           }
           next();
         });

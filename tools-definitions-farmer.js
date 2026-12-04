@@ -13,10 +13,11 @@ module.exports = {
     extraHead: `
       <style>
         @media print {
-          body * { visibility: hidden !important; }
-          #tractor-result-card, #tractor-result-card * { visibility: visible !important; }
-          #tractor-result-card { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; }
-          .btn, .site-header, .site-footer, .ad-slot-wrapper, .breadcrumbs, .tool-rating-box { display: none !important; }
+          @page { size: A4; margin: 10mm; }
+          html, body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+          .btn, .site-header, .site-footer, .ad-slot-wrapper, .ad-slot-sticky, .breadcrumbs, .tool-rating-box, .tool-header-section, .tool-seo-content, .newsletter-card, .toast-container, #pwa-install-btn, #pwa-install-banner, #app-download-modal, main .section, .workspace-col:first-child { display: none !important; }
+          main.section, main.section > .container, .tool-workspace, .workspace-grid, .workspace-col { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+          #tractor-result-card { display: block !important; position: static !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; background: #ffffff !important; color: #000000 !important; }
         }
       </style>
     `,
@@ -1091,10 +1092,11 @@ module.exports = {
     extraHead: `
       <style>
         @media print {
-          body * { visibility: hidden !important; }
-          .result-box, .result-box * { visibility: visible !important; }
-          .result-box { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; }
-          .btn, .site-header, .site-footer, .ad-slot-wrapper, .breadcrumbs, .tool-rating-box { display: none !important; }
+          @page { size: A4; margin: 10mm; }
+          html, body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+          .btn, .site-header, .site-footer, .ad-slot-wrapper, .ad-slot-sticky, .breadcrumbs, .tool-rating-box, .tool-header-section, .tool-seo-content, .newsletter-card, .toast-container, #pwa-install-btn, #pwa-install-banner, #app-download-modal, main .section, .workspace-col:first-child { display: none !important; }
+          main.section, main.section > .container, .tool-workspace, .workspace-grid, .workspace-col { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+          .result-box { display: block !important; position: static !important; width: 100% !important; border: 1px solid #000 !important; box-shadow: none !important; background: #ffffff !important; color: #000000 !important; }
         }
       </style>
     `,
@@ -2200,10 +2202,11 @@ module.exports = {
     extraHead: `
       <style>
         @media print {
-          body * { visibility: hidden !important; }
-          #labour-report-print-area, #labour-report-print-area * { visibility: visible !important; }
-          #labour-report-print-area { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; border: none !important; box-shadow: none !important; }
-          .no-print { display: none !important; }
+          @page { size: A4; margin: 10mm; }
+          html, body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+          .no-print, .site-header, .site-footer, .ad-slot-wrapper, .ad-slot-sticky, .breadcrumbs, .tool-rating-box, .tool-header-section, .tool-seo-content, .newsletter-card, .toast-container, #pwa-install-btn, #pwa-install-banner, #app-download-modal, main .section, .workspace-col:first-child { display: none !important; }
+          main.section, main.section > .container, .tool-workspace, .workspace-grid, .workspace-col { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+          #labour-report-print-area { display: block !important; position: static !important; width: 100% !important; background: #fff !important; color: #000 !important; border: none !important; box-shadow: none !important; }
         }
       </style>
     `,
