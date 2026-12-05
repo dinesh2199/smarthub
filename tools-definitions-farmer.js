@@ -2671,9 +2671,12 @@ module.exports = {
                     <input type="text" class="form-control" id="tk-year" value="2026-27" placeholder="2026-27">
                   </div>
                   <div class="form-group" style="margin-bottom:0;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem; gap:0.3rem;">
                       <label class="form-label" style="margin:0;" id="tk-lbl-farmer">ખેડૂત (Farmer) *</label>
-                      <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-toggle-add-farmer" style="padding:0.12rem 0.5rem; font-size:0.74rem;">+ નવો ખેડૂત</button>
+                      <div style="display:flex; gap:0.25rem;">
+                        <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-edit-farmer-phone" title="Edit selected farmer mobile" style="padding:0.12rem 0.42rem; font-size:0.74rem;">📞</button>
+                        <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-toggle-add-farmer" style="padding:0.12rem 0.5rem; font-size:0.74rem;">+ નવો ખેડૂત</button>
+                      </div>
                     </div>
                     <select class="form-control" id="tk-farmer-select"></select>
                   </div>
@@ -3045,6 +3048,61 @@ module.exports = {
           if (typeof showToast === 'function') showToast(msg, type || 'success');
         }
 
+        function getFarmerPhone(farmerName) {
+          if (!farmerName) return '';
+          var f = userData.farmers.find(function(x) {
+            return x && x.name && x.name.toLowerCase() === String(farmerName).trim().toLowerCase();
+          });
+          if (!f || !f.phone) return '';
+          var digits = String(f.phone).replace(/[^0-9]/g, '');
+          if (digits.length === 10) return '91' + digits;
+          if (digits.length === 11 && digits.charAt(0) === '0') return '91' + digits.slice(1);
+          return digits;
+        }
+
+        function openWhatsAppUrl(phoneDigits, txt) {
+          var url = 'https://api.whatsapp.com/send?';
+          if (phoneDigits) url += 'phone=' + encodeURIComponent(phoneDigits) + '&';
+          url += 'text=' + encodeURIComponent(txt);
+          window.open(url, '_blank');
+        }
+
+        function sendRowWhatsApp(entryId) {
+          var e = userData.entries.find(function(r) { return r.id === entryId; });
+          if (!e) return;
+          var t = I18N[currentLang];
+          var amt = Number(e.amount) || 0;
+          var rec = Math.min(amt, Number(e.received) || 0);
+          var due = Math.max(0, amt - rec);
+          var stLabel = due === 0 ? t.statusPaid : (rec > 0 ? t.statusPartial : t.statusDue);
+
+          var fTotAmt = 0, fTotRec = 0, fTotDue = 0, fCount = 0;
+          userData.entries.forEach(function(r) {
+            if (r.farmer === e.farmer) {
+              var a = Number(r.amount) || 0;
+              var rc = Math.min(a, Number(r.received) || 0);
+              fTotAmt += a;
+              fTotRec += rc;
+              fTotDue += Math.max(0, a - rc);
+              fCount++;
+            }
+          });
+
+          var txt = '*' + t.sheetTitle + '* (' + (activeAcc ? activeAcc.ownerName : '') + ')\\n' +
+            '👤 ' + e.farmer + '\\n' +
+            '📅 ' + formatDisplayDate(e.date) + '\\n' +
+            '⚙️ ' + e.work + ' (' + formatDuration(e) + ' @ ₹' + (Number(e.rate) || 0).toLocaleString('en-IN') + ')\\n' +
+            (e.note && e.note.trim() ? ('📝 ' + e.note.trim() + '\\n') : '') +
+            '--------------------------------\\n' +
+            '💰 ' + t.cols[5] + ': ₹ ' + amt.toLocaleString('en-IN') + '\\n' +
+            '✅ ' + t.received + ': ₹ ' + rec.toLocaleString('en-IN') + '\\n' +
+            '🔴 ' + t.due + ': ₹ ' + due.toLocaleString('en-IN') + ' (' + stLabel + ')\\n' +
+            (fCount > 1 ? ('--------------------------------\\n📊 ' + t.total + ' (' + fCount + '): ₹ ' + fTotAmt.toLocaleString('en-IN') + ' | ' + t.received + ': ₹ ' + fTotRec.toLocaleString('en-IN') + ' | *' + t.due + ': ₹ ' + fTotDue.toLocaleString('en-IN') + '*\\n') : '') +
+            '--------------------------------\\nSmartHub Tractor Hisab Khata';
+
+          openWhatsAppUrl(getFarmerPhone(e.farmer), txt);
+        }
+
         function esc(s) {
           return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
@@ -3389,6 +3447,7 @@ module.exports = {
               '<td style="font-weight:700; white-space:nowrap;">₹ ' + due.toLocaleString('en-IN') + '</td>' +
               '<td class="' + stClass + '" style="white-space:nowrap;">' + esc(stLabel) + '</td>' +
               '<td class="tk-no-print" style="text-align:right; white-space:nowrap;">' +
+                '<button type="button" class="btn btn-sm tk-act-wa" data-id="' + esc(e.id) + '" title="Send on WhatsApp" style="padding:0.15rem 0.42rem; font-size:0.75rem; background:#25D366; color:#fff; border:none;">💬</button> ' +
                 (due > 0 ? '<button type="button" class="btn btn-sm btn-secondary tk-act-pay" data-id="' + esc(e.id) + '" title="Receive Payment" style="padding:0.15rem 0.4rem; font-size:0.75rem;">💰</button> ' : '') +
                 '<button type="button" class="btn btn-sm btn-secondary tk-act-edit" data-id="' + esc(e.id) + '" title="Edit" style="padding:0.15rem 0.4rem; font-size:0.75rem;">✏️</button> ' +
                 '<button type="button" class="btn btn-sm btn-secondary tk-act-del" data-id="' + esc(e.id) + '" title="Delete" style="padding:0.15rem 0.4rem; font-size:0.75rem; color:#dc2626;">🗑️</button>' +
@@ -3413,6 +3472,9 @@ module.exports = {
             '<td class="tk-no-print"></td>' +
           '</tr>';
 
+          tbody.querySelectorAll('.tk-act-wa').forEach(function(btn) {
+            btn.addEventListener('click', function() { sendRowWhatsApp(btn.dataset.id); });
+          });
           tbody.querySelectorAll('.tk-act-pay').forEach(function(btn) {
             btn.addEventListener('click', function() { openPayModal(btn.dataset.id); });
           });
@@ -3624,7 +3686,24 @@ module.exports = {
         document.getElementById('tk-btn-toggle-add-farmer').addEventListener('click', function() {
           var box = document.getElementById('tk-quick-add-farmer');
           box.style.display = box.style.display === 'none' ? 'block' : 'none';
-          if (box.style.display === 'block') document.getElementById('tk-new-farmer-name').focus();
+          if (box.style.display === 'block') {
+            document.getElementById('tk-new-farmer-name').value = '';
+            document.getElementById('tk-new-farmer-phone').value = '';
+            document.getElementById('tk-new-farmer-name').focus();
+          }
+        });
+        document.getElementById('tk-btn-edit-farmer-phone').addEventListener('click', function() {
+          var sel = document.getElementById('tk-farmer-select').value;
+          if (!sel) {
+            document.getElementById('tk-btn-toggle-add-farmer').click();
+            return;
+          }
+          var existingF = userData.farmers.find(function(f) { return f && f.name && f.name.toLowerCase() === sel.toLowerCase(); });
+          var box = document.getElementById('tk-quick-add-farmer');
+          box.style.display = 'block';
+          document.getElementById('tk-new-farmer-name').value = sel;
+          document.getElementById('tk-new-farmer-phone').value = existingF && existingF.phone ? existingF.phone : '';
+          document.getElementById('tk-new-farmer-phone').focus();
         });
         document.getElementById('tk-btn-cancel-farmer').addEventListener('click', function() {
           document.getElementById('tk-quick-add-farmer').style.display = 'none';
@@ -3633,16 +3712,20 @@ module.exports = {
           var name = document.getElementById('tk-new-farmer-name').value.trim();
           var phone = document.getElementById('tk-new-farmer-phone').value.trim();
           if (!name) { toast('Enter farmer name', 'error'); return; }
-          if (!userData.farmers.some(function(f) { return f.name.toLowerCase() === name.toLowerCase(); })) {
+          var existingF = userData.farmers.find(function(f) { return f && f.name && f.name.toLowerCase() === name.toLowerCase(); });
+          if (existingF) {
+            existingF.phone = phone;
+            saveUserData();
+          } else {
             userData.farmers.push({ name: name, phone: phone });
             saveUserData();
           }
           refreshDropdowns();
-          document.getElementById('tk-farmer-select').value = name;
+          document.getElementById('tk-farmer-select').value = existingF ? existingF.name : name;
           document.getElementById('tk-new-farmer-name').value = '';
           document.getElementById('tk-new-farmer-phone').value = '';
           document.getElementById('tk-quick-add-farmer').style.display = 'none';
-          toast('Farmer "' + name + '" added!', 'success');
+          toast(existingF ? ('Farmer "' + existingF.name + '" updated!') : ('Farmer "' + name + '" added!'), 'success');
         });
 
         document.getElementById('tk-work-select').addEventListener('change', function() {
@@ -3833,23 +3916,31 @@ module.exports = {
           var ff = document.getElementById('tk-filter-farmer').value;
           var fy = document.getElementById('tk-filter-year').value;
           var totAmt = 0, totRec = 0, totDue = 0;
-          list.forEach(function(e) {
+          var lines = [];
+          list.forEach(function(e, idx) {
             var amt = Number(e.amount) || 0;
             var rec = Math.min(amt, Number(e.received) || 0);
+            var due = Math.max(0, amt - rec);
             totAmt += amt;
             totRec += rec;
-            totDue += Math.max(0, amt - rec);
+            totDue += due;
+            if (idx < 15) {
+              lines.push('• ' + formatDisplayDate(e.date) + (ff === 'all' ? (' [' + e.farmer + ']') : '') + ': ' + e.work + ' (' + formatDuration(e) + ') = ₹' + amt.toLocaleString('en-IN') + (due > 0 ? (' [' + t.due + ' ₹' + due.toLocaleString('en-IN') + ']') : ' [✓]'));
+            }
           });
+          if (list.length > 15) lines.push('... +' + (list.length - 15) + ' more entries');
           var txt = '*' + t.sheetTitle + '* (' + (activeAcc ? activeAcc.ownerName : '') + ')\\n' +
             t.year + ': ' + (fy === 'all' ? 'All' : fy) + '\\n' +
             t.selectFarmer + ': ' + (ff === 'all' ? t.allFarmers : ff) + '\\n' +
             'Entries: ' + list.length + '\\n' +
+            (lines.length ? ('--------------------------------\\n' + lines.join('\\n') + '\\n') : '') +
             '--------------------------------\\n' +
             t.total + ': ₹ ' + totAmt.toLocaleString('en-IN') + '\\n' +
             t.received + ': ₹ ' + totRec.toLocaleString('en-IN') + '\\n' +
             '*' + t.due + ': ₹ ' + totDue.toLocaleString('en-IN') + '*\\n' +
             '--------------------------------\\nSmartHub Tractor Hisab Khata';
-          window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(txt), '_blank');
+          var targetPhone = ff !== 'all' ? getFarmerPhone(ff) : '';
+          openWhatsAppUrl(targetPhone, txt);
         });
 
         document.getElementById('tk-btn-backup-json').addEventListener('click', function() {
