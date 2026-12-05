@@ -1,5 +1,5 @@
-// SmartHub Progressive Web App Service Worker v28 (Updated 2026-12-05)
-const CACHE_NAME = 'smarthub-v28';
+// SmartHub Progressive Web App Service Worker v29 (Updated 2026-12-05)
+const CACHE_NAME = 'smarthub-v29';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const ASSETS_TO_CACHE = [
   './farm-expense-profit-calculator.html',
   './kisan-loan-kcc-interest-calculator.html',
   './tractor-calculator.html',
+  './tractor-hisab-khata.html',
   './labour-attendance-calculator.html',
   './bigha-calculator.html',
   './crop-profit-calculator.html',

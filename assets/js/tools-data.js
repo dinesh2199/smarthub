@@ -662,6 +662,18 @@ const SMARTHUB_TOOLS = [
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="4"/><path d="M9 18h5"/><path d="M9 15h4l1-5H9v5z"/><path d="M14 10h4v2h-4z"/><path d="M6 15V9h3"/></svg>`
   },
   {
+    id: "tractor-hisab-khata",
+    name: "Tractor Hisab Khata & Ledger",
+    category: "agriculture",
+    categoryName: "Farmer Tools",
+    desc: "Complete tractor owner khata book with Sign-In account & photo profile, multi-farmer ledger, auto-saved entries, Gujarati/Hindi/English PDF report, JSON backup & WhatsApp summary.",
+    popular: true,
+    recent: true,
+    trending: true,
+    keywords: ["tractor hisab", "tractor khata", "ટ્રેક્ટર હિસાબ", "tractor hisab book", "tractor ledger", "khedut hisab", "farmer khata", "tractor billing register", "tractor owner account", "tractor pdf report", "kisan tractor khata", "vadi tractor hisab"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></svg>`
+  },
+  {
     id: "bigha-calculator",
     name: "Bigha & Land Area Calculator",
     category: "agriculture",

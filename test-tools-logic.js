@@ -166,6 +166,20 @@ assert.strictEqual(trResult.gross, 3150, 'Tractor gross mismatch');
 assert.strictEqual(trResult.balance, 2650, 'Tractor balance mismatch');
 console.log('✓ Tractor Calculator (Time Mode) verified');
 
+// 17b. Tractor Hisab Khata Ledger Logic
+function testTractorKhataEntry(hrs, mins, rate, received) {
+  const amount = Math.round((hrs + mins / 60) * rate);
+  const rec = Math.min(amount, received);
+  const due = Math.max(0, amount - rec);
+  const status = due === 0 ? 'paid' : (rec > 0 ? 'partial' : 'due');
+  return { amount, rec, due, status };
+}
+assert.deepStrictEqual(testTractorKhataEntry(0, 35, 800, 0), { amount: 467, rec: 0, due: 467, status: 'due' });
+assert.deepStrictEqual(testTractorKhataEntry(1, 20, 1000, 0), { amount: 1333, rec: 0, due: 1333, status: 'due' });
+assert.deepStrictEqual(testTractorKhataEntry(1, 0, 800, 800), { amount: 800, rec: 800, due: 0, status: 'paid' });
+assert.deepStrictEqual(testTractorKhataEntry(0, 55, 800, 733), { amount: 733, rec: 733, due: 0, status: 'paid' });
+console.log('✓ Tractor Hisab Khata (Ledger & Payment Math) verified');
+
 function testLabourWage(startHHMM, endHHMM, breakMins, stdHrs, rate, wageMode, otMult, advance) {
   const [sh, sm] = startHHMM.split(':').map(Number);
   const [eh, em] = endHHMM.split(':').map(Number);

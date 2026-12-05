@@ -246,6 +246,14 @@ function getCategoryFAQs(tool) {
       { q: `Does this calculator support different implements like Rotavator and Harrow?`, a: `Yes, you can choose Rotavator, Plough/Hal, Cultivator, Disc Harrow, Seed Drill, Laser Leveller, Harvester, or Trolley haulage.` }
     ];
   }
+  if (tool.id === 'tractor-hisab-khata') {
+    return [
+      { q: `How does the Tractor Owner Sign-In & Data Save system work?`, a: `Create a free Tractor Owner profile with your Name, Farm/Brand name, Mobile number, 4-digit PIN, and profile photo. All farmers, work entries, payments, and notes are automatically saved in your browser per account with one-click JSON backup & restore.` },
+      { q: `Can I generate a PDF statement like VADI / ટ્રેક્ટર હિસાબ?`, a: `Yes! Filter by Year (e.g. 2026-27), Farmer, or Status (All / Pending / Paid) and click Print / Download PDF to export a clean green-and-peach statement showing owner photo, received amount, pending balance, work notes, and totals.` },
+      { q: `Does Tractor Hisab Khata support Gujarati, Hindi, and English?`, a: `Yes! Switch anytime between ગુજરાતી (Gujarati), हिन्दी (Hindi), and English. Both the ledger interface and printed PDF report automatically update to your chosen language.` },
+      { q: `How do I record partial or full payments from a farmer later?`, a: `Click the Jama / Payment button on any pending entry row to add cash received or settle the remaining balance in one click. The entry status automatically updates from Pending (બાકી) to Paid (પૂર્ણ ચૂકવેલ).` }
+    ];
+  }
   if (tool.id === 'bigha-calculator') {
     return [
       { q: `How many Square Feet are there in one Bigha?`, a: `The size of a Bigha varies by state: In Gujarat, 1 Bigha = 16 Guntha = 17,424 sq ft (1 Acre = 2.5 Bigha). In Rajasthan and UP (Pucca Bigha), 1 Bigha = 27,225 sq ft (20 Biswa = 0.625 Acre). In UP/MP (Kaccha Bigha), 1 Bigha = 9,075 sq ft. In Bihar & Bengal, 1 Bigha = 14,400 sq ft.` },
@@ -358,6 +366,11 @@ function getToolSpecificSteps(tool) {
       { title: "Select Calculation Mode & Unit", desc: "Choose between Hourly Billing (hours & minutes worked) or Land Area (Bigha / Acre) depending on how you charge your tractor work." },
       { title: "Configure Rates, Implements & Fuel", desc: "Select the implement (Rotavator, Plough, Cultivator, Trolley), enter your hourly or per-bigha rate, and input diesel consumed & fuel price to track real operating expenses." },
       { title: "Record Advance & Share WhatsApp Slip", desc: "Enter any advance cash received. The calculator automatically computes the balance due and net owner profit. Click 'Share Bill Slip on WhatsApp' to send a digital invoice to the farmer." }
+    ],
+    'tractor-hisab-khata': [
+      { title: "Sign In or Create Tractor Owner Profile", desc: "Sign in with your Mobile & 4-digit PIN (or upload your profile photo & farm brand name) so your entire tractor khata stays private and organized per account." },
+      { title: "Add Farmers & Work Entries", desc: "Select or add a farmer, choose the date, implement (Rotavator, Raap, Hal, Trolley), hours/minutes or days, rate, received cash, and field note (e.g. Dhoriya, Vavetar)." },
+      { title: "Filter Ledger & Export PDF / Backup", desc: "Filter by Year, Farmer, or Payment Status, record follow-up payments in one click, and print/save the formatted PDF statement, Excel CSV, JSON backup, or WhatsApp summary." }
     ],
     'bigha-calculator': [
       { title: "Select Regional State Standard", desc: "Choose your state standard (Gujarat, Rajasthan, UP Pucca, UP Kaccha, Bihar, Bengal, Punjab) and choose regular rectangle or irregular 4-sided field boundary." },
@@ -630,6 +643,9 @@ function getToolAboutText(tool) {
   if (tool.id === 'tractor-calculator') {
     intro = `SmartHub's <strong>Tractor Work & Rent Calculator</strong> (ट्रैक्टर हिसाब और बिलिंग कैलकुलेटर) is a specialized agricultural utility built for tractor owners, custom hiring operators, and Indian farmers. Managing field billing by memory or paper diaries often leads to disputed hours, unpaid balances, and uncalculated diesel losses.`;
     details = `This tool solves that challenge by offering two flexible calculation modes: <strong>Hourly Billing</strong> (exact hours and minutes worked) and <strong>Land Area Billing</strong> (Bigha or Acre worked multiplied by passing count). It also tracks operational diesel consumption, fuel cost per liter, and driver charges to reveal the owner's true net profit. With one click, generate an itemized bill slip and share it directly on WhatsApp with the farmer.`;
+  } else if (tool.id === 'tractor-hisab-khata') {
+    intro = `SmartHub's <strong>Tractor Hisab Khata &amp; Ledger</strong> (ટ્રેક્ટર હિસાબ ખાતાવહી / ट्रैक्टर हिसाब किताब) is a complete digital khata book built for Indian tractor owners and custom hiring operators. Instead of losing track of seasonal ploughing entries in paper notebooks, manage every farmer's account cleanly with an owner Sign-In profile, photo badge, and year-wise filters.`;
+    details = `Switch seamlessly between <strong>Gujarati (ગુજરાતી)</strong>, <strong>Hindi (हिन्दी)</strong>, and <strong>English</strong>. Record date, farmer name, implement, hours &amp; minutes (or days / bigha), hourly rate, received amount, and field notes. Track total received vs pending balances at a glance, update payments in one tap, download JSON backups, share summaries on WhatsApp, and print clean A4 PDF ledger statements.`;
   } else if (tool.id === 'bigha-calculator') {
     intro = `SmartHub's <strong>Bigha Land Area Calculator & Converter</strong> (बीघा जमीन नाप और रूपांतरण कैलकुलेटर) provides standardized land measurement tailored to Indian state land revenue systems. Because the physical size of a Bigha differs drastically between Gujarat, Rajasthan, Uttar Pradesh, Madhya Pradesh, Bihar, and Punjab, generic area converters produce serious errors.`;
     details = `Our calculator supports both standard rectangular plots and irregular 4-sided fields (चार भुजाओं वाला खेत) using the Indian Patwari average method. Instantly convert land area across Bigha, Acre, Hectare, Guntha, Biswa, Katha, Gaj (Square Yards), Square Feet, and Square Meters, complete with WhatsApp shareable measurement receipts.`;
@@ -789,6 +805,17 @@ function getFlagshipTutorialHtml(tool) {
         ['Bigha / Area Mode', '5 Bigha × 2 Passings (Chakar)', '₹600 / Bigha', '₹6,000']
       ],
       'Enter total hours & minutes or land area in Bigha/Acre and share the itemized slip directly on WhatsApp.'
+    ),
+    'tractor-hisab-khata': () => wrap(
+      'Tractor Hisab Khata Sample Ledger Calculations',
+      ['Work Duration / Unit', 'Rate (₹)', 'Total Amount (₹)', 'Received (₹)', 'Balance & Status'],
+      [
+        ['35 Min (અન્ય ઉપકરણ)', '₹800 / hr', '₹467', '₹0', '₹467 (Pending / બાકી)'],
+        ['1 Hr 20 Min (અન્ય ઉપકરણ)', '₹1,000 / hr', '₹1,333', '₹0', '₹1,333 (Pending / બાકી)'],
+        ['1 Hr (રોટાવેટર)', '₹1,000 / hr', '₹1,000', '₹0', '₹1,000 (Pending / બાકી)'],
+        ['1 Hr 20 Min (અન્ય ઉપકરણ)', '₹800 / hr', '₹1,064', '₹1,064', '₹0 (Paid / પૂર્ણ ચૂકવેલ)']
+      ],
+      'All entries auto-save locally to your signed-in Tractor Owner profile. Always export a JSON backup periodically when switching devices.'
     ),
     'labour-attendance-calculator': () => wrap(
       'Labour Shift, Overtime (1.5×) & Advance Balance Reference',

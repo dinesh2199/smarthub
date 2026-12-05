@@ -22,6 +22,15 @@ module.exports = {
       </style>
     `,
     renderWorkspace: () => `
+      <div style="background:linear-gradient(135deg, rgba(16,185,129,0.1), rgba(37,99,235,0.08)); border:1px solid rgba(16,185,129,0.35); border-radius:var(--radius-md); padding:0.75rem 1rem; margin-bottom:1.1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.65rem;">
+        <div style="font-size:0.875rem; line-height:1.4;">
+          <strong style="color:var(--text-main);">📒 पूरा ट्रैक्टर हिसाब खाता (Sign-In + All Data Save + PDF Ledger) चाहिए?</strong>
+          <span style="display:block; font-size:0.8rem; color:var(--text-muted);">किसान-वार पुराना बाकी/जमा हिसाब, Owner Photo/PIN Account और Gujarati/Hindi/English PDF रिपोर्ट के लिए खोलें।</span>
+        </div>
+        <a href="tractor-hisab-khata.html" class="btn btn-sm btn-primary" style="background:#15803d; border:none; white-space:nowrap; text-decoration:none;">
+          🚜 Open Tractor Hisab Khata →
+        </a>
+      </div>
       <div class="workspace-grid">
         <div class="workspace-col">
           <div class="calc-mode-selector" style="background:var(--bg-surface-alt); padding:0.35rem; border-radius:var(--radius-md); display:flex; gap:0.4rem; margin-bottom:1.25rem; border:1px solid var(--border-color); width:100%; box-sizing:border-box;">
@@ -2467,6 +2476,1465 @@ module.exports = {
 
         computeShift();
         renderLedger();
+      })();
+    `
+  },
+
+  // 9. Tractor Hisab Khata & Ledger (Complete Owner Sign-In + Multi-Farmer Ledger + PDF Statement)
+  "tractor-hisab-khata": {
+    extraHead: `
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+      <style>
+        #tk-app { font-family: 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Plus Jakarta Sans', 'Inter', sans-serif; }
+        .tk-topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.7rem 1rem; margin-bottom:1.1rem; }
+        .tk-lang-group { display:flex; gap:0.35rem; flex-wrap:wrap; }
+        .tk-lang-btn { border:1px solid var(--border-color); background:var(--bg-surface); color:var(--text-main); padding:0.32rem 0.7rem; border-radius:9999px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+        .tk-lang-btn.active { background:#15803d; color:#ffffff; border-color:#15803d; }
+        .tk-auth-card { max-width:560px; margin:0.5rem auto; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.35rem; box-shadow:0 8px 24px rgba(0,0,0,0.06); }
+        .tk-saved-acc { display:flex; align-items:center; justify-content:space-between; gap:0.65rem; padding:0.6rem 0.8rem; border:1px solid var(--border-color); border-radius:var(--radius-md); background:var(--bg-surface-alt); cursor:pointer; margin-bottom:0.5rem; transition:border-color .15s; }
+        .tk-saved-acc:hover { border-color:#15803d; }
+        .tk-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid #16a34a; background:#dcfce7; display:flex; align-items:center; justify-content:center; font-weight:800; color:#15803d; flex-shrink:0; overflow:hidden; }
+        .tk-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+        .tk-layout { display:grid; grid-template-columns:minmax(310px, 410px) 1fr; gap:1.25rem; align-items:start; }
+        @media (max-width: 980px) { .tk-layout { grid-template-columns:1fr; } }
+        .tk-card { background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; margin-bottom:1rem; }
+        .tk-card-title { font-size:0.95rem; font-weight:800; color:var(--text-main); margin:0 0 0.75rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; }
+        .tk-mode-pills { display:flex; gap:0.35rem; background:var(--bg-surface-alt); padding:0.3rem; border-radius:var(--radius-sm); border:1px solid var(--border-color); margin-bottom:0.85rem; }
+        .tk-mode-pill { flex:1; border:none; background:transparent; color:var(--text-muted); padding:0.42rem 0.3rem; border-radius:var(--radius-sm); font-size:0.78rem; font-weight:700; cursor:pointer; text-align:center; }
+        .tk-mode-pill.active { background:#15803d; color:#ffffff; }
+        .tk-sheet { background:#ffffff; color:#111827; border:1px solid #d1d5db; border-radius:10px; padding:1.25rem; box-shadow:0 4px 18px rgba(0,0,0,0.05); }
+        .tk-sheet-top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; padding-bottom:0.75rem; border-bottom:2px solid #86efac; }
+        .tk-brand-pill { font-size:1.15rem; font-weight:800; color:#4b5563; letter-spacing:0.5px; display:inline-flex; align-items:center; gap:0.35rem; }
+        .tk-sheet-owner { text-align:right; }
+        .tk-sheet-heading { font-size:1.2rem; font-weight:800; color:#15803d; margin-bottom:0.35rem; }
+        .tk-sheet-owner-row { display:inline-flex; align-items:center; gap:0.55rem; justify-content:flex-end; }
+        .tk-sheet-owner-name { font-size:0.95rem; font-weight:800; color:#166534; }
+        .tk-meta-box { margin-top:0.85rem; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:0.65rem 0.9rem; font-size:0.83rem; line-height:1.55; color:#1f2937; }
+        .tk-kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-top:0.9rem; }
+        @media (max-width: 520px) { .tk-kpi-grid { grid-template-columns:1fr; } }
+        .tk-kpi-card { background:#fff7ed; border:1.5px solid #fdba74; border-radius:8px; padding:0.75rem 1rem; text-align:center; }
+        .tk-kpi-label { font-size:0.78rem; color:#4b5563; font-weight:600; margin-bottom:0.2rem; }
+        .tk-kpi-val { font-size:1.35rem; font-weight:800; color:#111827; }
+        .tk-table-wrap { overflow-x:auto; margin-top:0.95rem; }
+        .tk-table { width:100%; border-collapse:collapse; font-size:0.81rem; color:#111827; }
+        .tk-table th { background:#dcfce7; color:#14532d; font-weight:800; text-align:left; padding:0.52rem 0.45rem; border-bottom:1.5px solid #86efac; white-space:nowrap; }
+        .tk-table td { padding:0.48rem 0.45rem; border-bottom:1px solid #e5e7eb; vertical-align:middle; }
+        .tk-table tr.tk-note-row td { padding:0.22rem 0.45rem 0.48rem; font-size:0.76rem; color:#475569; border-bottom:1px solid #cbd5e1; background:#fafafa; }
+        .tk-table tr.tk-total-row td { background:#dcfce7; color:#14532d; font-weight:800; border-top:1.5px solid #86efac; border-bottom:1.5px solid #86efac; padding:0.55rem 0.45rem; }
+        .tk-badge-paid { color:#15803d; font-weight:700; }
+        .tk-badge-due { color:#b91c1c; font-weight:700; }
+        .tk-badge-partial { color:#b45309; font-weight:700; }
+        .tk-modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:10000; display:none; align-items:center; justify-content:center; padding:1rem; }
+        .tk-modal-backdrop.open { display:flex; }
+        .tk-modal-box { width:100%; max-width:440px; background:var(--bg-surface); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.2rem; box-shadow:0 16px 40px rgba(0,0,0,0.25); max-height:90vh; overflow-y:auto; }
+        @media print {
+          @page { size: A4 portrait; margin: 9mm; }
+          html, body { background:#ffffff !important; color:#000000 !important; margin:0 !important; padding:0 !important; height:auto !important; overflow:visible !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+          .tk-no-print, .btn, .site-header, .site-footer, .ad-slot-wrapper, .ad-slot-sticky, .breadcrumbs, .tool-rating-box, .tool-header-section, .tool-seo-content, .newsletter-card, .toast-container, #pwa-install-btn, #pwa-install-banner, #app-download-modal, .tk-modal-backdrop, section.section { display:none !important; }
+          main.section, main.section > .container, .tool-workspace, #tk-app, #tk-main-app, .tk-layout, .tk-sheet-col { display:block !important; position:static !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; border:none !important; box-shadow:none !important; background:transparent !important; overflow:visible !important; }
+          #tk-print-sheet { display:block !important; border:1px solid #d1d5db !important; box-shadow:none !important; padding:10px !important; }
+          .tk-table { font-size:10.5px !important; }
+          .tk-table th, .tk-table td { padding:4px 4px !important; }
+          .tk-kpi-grid { display:grid !important; grid-template-columns:1fr 1fr !important; gap:10px !important; }
+        }
+      </style>
+    `,
+    renderWorkspace: () => `
+      <div id="tk-app">
+        <!-- Top Language & Session Bar -->
+        <div class="tk-topbar tk-no-print">
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+            <span style="font-weight:800; font-size:0.85rem; color:var(--text-main);" id="tk-lbl-lang">🌐 Language:</span>
+            <div class="tk-lang-group">
+              <button type="button" class="tk-lang-btn active" data-lang="gu">ગુજરાતી</button>
+              <button type="button" class="tk-lang-btn" data-lang="hi">हिन्दी</button>
+              <button type="button" class="tk-lang-btn" data-lang="en">English</button>
+            </div>
+          </div>
+          <div id="tk-session-bar" style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- AUTH PANEL (Shown when signed out) -->
+        <div id="tk-auth-panel" class="tk-auth-card tk-no-print">
+          <div style="text-align:center; margin-bottom:1rem;">
+            <div style="font-size:2rem; line-height:1;">🚜</div>
+            <h2 style="font-size:1.25rem; font-weight:800; margin:0.35rem 0 0.25rem;" id="tk-auth-title">ટ્રેક્ટર હિસાબ - Owner Sign In</h2>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin:0;" id="tk-auth-subtitle">દરેક ટ્રેક્ટર માલિકનું અલગ ખાતું અને બધો ડેટા સુરક્ષિત સેવ થાય છે.</p>
+          </div>
+
+          <div class="tk-mode-pills" style="margin-bottom:1rem;">
+            <button type="button" class="tk-mode-pill active" id="tk-tab-signin">🔑 Sign In (લોગિન)</button>
+            <button type="button" class="tk-mode-pill" id="tk-tab-signup">✨ New Account (નવું ખાતું)</button>
+          </div>
+
+          <!-- Sign In Form -->
+          <div id="tk-signin-box">
+            <div id="tk-saved-accounts-wrap" style="margin-bottom:0.85rem; display:none;">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:0.4rem;" id="tk-lbl-saved-acc">Saved Accounts (ક્લિક કરીને પસંદ કરો):</div>
+              <div id="tk-saved-accounts-list"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="tk-lbl-si-mobile">Mobile Number / User ID (મોબાઇલ નંબર)</label>
+              <input type="text" class="form-control" id="tk-si-mobile" placeholder="e.g. 9876543210">
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="tk-lbl-si-pin">4-Digit PIN (પિન)</label>
+              <input type="password" class="form-control" id="tk-si-pin" maxlength="8" inputmode="numeric" placeholder="****">
+            </div>
+            <button type="button" class="btn btn-primary" id="tk-btn-signin" style="width:100%; background:#15803d; border:none;">
+              🔓 Sign In &amp; Open Khata
+            </button>
+            <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px dashed var(--border-color); text-align:center;">
+              <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-demo" style="width:100%;">
+                ⚡ Try Demo Account (Rajeshbhai Thakor Sample Data)
+              </button>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;" id="tk-demo-hint">
+                Demo Mobile: 9876543210 | PIN: 1234
+              </div>
+            </div>
+          </div>
+
+          <!-- Sign Up Form -->
+          <div id="tk-signup-box" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" id="tk-lbl-su-name">Owner Full Name (માલિકનું પૂરું નામ) *</label>
+              <input type="text" class="form-control" id="tk-su-name" placeholder="उदा. Rajeshbhai mohanbhai Thakor">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" id="tk-lbl-su-brand">Farm / Brand Name (વાડી / ફાર્મ નામ)</label>
+                <input type="text" class="form-control" id="tk-su-brand" placeholder="e.g. VADI" value="VADI">
+              </div>
+              <div class="form-group">
+                <label class="form-label" id="tk-lbl-su-mobile">Mobile Number (મોબાઇલ) *</label>
+                <input type="text" class="form-control" id="tk-su-mobile" placeholder="10-digit number">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" id="tk-lbl-su-pin">Create 4+ Digit PIN (નવો PIN) *</label>
+                <input type="password" class="form-control" id="tk-su-pin" maxlength="8" inputmode="numeric" placeholder="e.g. 1234">
+              </div>
+              <div class="form-group">
+                <label class="form-label" id="tk-lbl-su-photo">Profile Photo (ફોટો - Optional)</label>
+                <input type="file" class="form-control" id="tk-su-photo" accept="image/*" style="padding:0.35rem;">
+              </div>
+            </div>
+            <div id="tk-su-photo-preview" style="display:none; align-items:center; gap:0.6rem; margin-bottom:0.85rem;">
+              <div class="tk-avatar" id="tk-su-avatar-box"></div>
+              <span style="font-size:0.8rem; color:#15803d; font-weight:600;">Photo Ready ✓</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="tk-btn-signup" style="width:100%; background:#15803d; border:none;">
+              ✅ Create Account &amp; Start Khata
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN LEDGER APP (Shown when signed in) -->
+        <div id="tk-main-app" style="display:none;">
+          <!-- Owner Action Strip -->
+          <div class="tk-card tk-no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.75rem 1rem;">
+            <div style="display:flex; align-items:center; gap:0.7rem;">
+              <div class="tk-avatar" id="tk-owner-avatar"></div>
+              <div>
+                <div style="font-weight:800; font-size:0.95rem; color:var(--text-main);" id="tk-owner-display-name">Owner Name</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);" id="tk-owner-display-sub">Mobile • Brand</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-edit-profile">✏️ Profile / Photo</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-backup-json">💾 Backup JSON</button>
+              <label class="btn btn-sm btn-secondary" style="margin:0; cursor:pointer;">
+                📥 Restore JSON
+                <input type="file" id="tk-input-restore-json" accept=".json,application/json" style="display:none;">
+              </label>
+              <a href="tractor-calculator.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">🧮 Quick Calc</a>
+              <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-signout" style="color:#dc2626;">🚪 Sign Out</button>
+            </div>
+          </div>
+
+          <div class="tk-layout">
+            <!-- LEFT COLUMN: ENTRY FORM & FILTERS -->
+            <div class="tk-no-print">
+              <div class="tk-card">
+                <div class="tk-card-title">
+                  <span id="tk-form-title">➕ નવી કામ એન્ટ્રી ઉમેરો</span>
+                  <span class="badge badge-primary" id="tk-edit-badge" style="display:none; background:#f59e0b; color:#fff;">Editing</span>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-date">તારીખ (Date)</label>
+                    <input type="date" class="form-control" id="tk-date">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-year">વર્ષ (Year / Season)</label>
+                    <input type="text" class="form-control" id="tk-year" value="2026-27" placeholder="2026-27">
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0.7rem;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                    <label class="form-label" style="margin:0;" id="tk-lbl-farmer">ખેડૂત (Farmer) *</label>
+                    <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-toggle-add-farmer" style="padding:0.15rem 0.55rem; font-size:0.75rem;">+ નવો ખેડૂત</button>
+                  </div>
+                  <select class="form-control" id="tk-farmer-select"></select>
+                  <div id="tk-quick-add-farmer" style="display:none; margin-top:0.5rem; padding:0.6rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+                    <div class="form-row" style="margin-bottom:0.45rem;">
+                      <input type="text" class="form-control" id="tk-new-farmer-name" placeholder="Farmer Name (e.g. Hachi)">
+                      <input type="text" class="form-control" id="tk-new-farmer-phone" placeholder="Mobile (Optional)">
+                    </div>
+                    <div style="display:flex; gap:0.4rem;">
+                      <button type="button" class="btn btn-sm btn-primary" id="tk-btn-save-farmer" style="background:#15803d; border:none;">Save Farmer</button>
+                      <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-cancel-farmer">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0.7rem;">
+                  <label class="form-label" id="tk-lbl-work">કામ / ઉપકરણ (Work / Implement)</label>
+                  <select class="form-control" id="tk-work-select">
+                    <option value="અન્ય ઉપકરણ">અન્ય ઉપકરણ (Other Implement)</option>
+                    <option value="રોટાવેટર">રોટાવેટર (Rotavator)</option>
+                    <option value="રાપ">રાપ (Raap / Blade Harrow)</option>
+                    <option value="હળ / ખેડ">હળ / ખેડ (Plough / Hal)</option>
+                    <option value="કલ્ટીવેટર">કલ્ટીવેટર (Cultivator)</option>
+                    <option value="વાવેતર / ઓરણી">વાવેતર / ઓરણી (Seed Drill)</option>
+                    <option value="હેરો">હેરો (Disc Harrow)</option>
+                    <option value="ટ્રોલી ભાડું">ટ્રોલી ભાડું (Trolley)</option>
+                    <option value="થ્રેશર">થ્રેશર (Thresher)</option>
+                    <option value="__custom__">✏️ Custom Work Name...</option>
+                  </select>
+                  <input type="text" class="form-control" id="tk-work-custom" style="display:none; margin-top:0.45rem;" placeholder="Enter custom work name">
+                </div>
+
+                <div class="tk-mode-pills">
+                  <button type="button" class="tk-mode-pill active" data-unit-mode="time" id="tk-umode-time">⏱️ કલાક/મિનિટ</button>
+                  <button type="button" class="tk-mode-pill" data-unit-mode="day" id="tk-umode-day">📅 દિવસ</button>
+                  <button type="button" class="tk-mode-pill" data-unit-mode="area" id="tk-umode-area">🌾 વીઘા/એકર</button>
+                </div>
+
+                <div id="tk-inputs-time" class="form-row">
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-hrs">કલાક (Hours)</label>
+                    <input type="number" class="form-control" id="tk-hrs" min="0" value="1" step="1">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-mins">મિનિટ (Minutes)</label>
+                    <input type="number" class="form-control" id="tk-mins" min="0" max="59" value="0" step="1">
+                  </div>
+                </div>
+
+                <div id="tk-inputs-day" style="display:none;">
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-days">કુલ દિવસ (Days)</label>
+                    <input type="number" class="form-control" id="tk-days" min="0" value="1" step="0.5">
+                  </div>
+                </div>
+
+                <div id="tk-inputs-area" class="form-row" style="display:none;">
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-area">જમીન (Area)</label>
+                    <input type="number" class="form-control" id="tk-area-val" min="0" value="2" step="0.25">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-area-unit">એકમ (Unit)</label>
+                    <select class="form-control" id="tk-area-unit">
+                      <option value="વીઘા">વીઘા (Bigha)</option>
+                      <option value="એકર">એકર (Acre)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-rate">દર (Rate ₹)</label>
+                    <input type="number" class="form-control" id="tk-rate" min="0" value="800" step="50">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.7rem;">
+                    <label class="form-label" id="tk-lbl-amount">કુલ રકમ (Amount ₹)</label>
+                    <input type="number" class="form-control" id="tk-amount" min="0" value="800" step="1">
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0.7rem;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                    <label class="form-label" style="margin:0;" id="tk-lbl-received">મળેલી રકમ (Received ₹)</label>
+                    <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-full-paid" style="padding:0.15rem 0.55rem; font-size:0.74rem;">✓ Full Paid</button>
+                  </div>
+                  <input type="number" class="form-control" id="tk-received" min="0" value="0" step="10">
+                </div>
+
+                <div class="form-group" style="margin-bottom:0.85rem;">
+                  <label class="form-label" id="tk-lbl-note">નોંધ / ખેતરનું નામ (Note)</label>
+                  <input type="text" class="form-control" id="tk-note" placeholder="उदा. Dhoriya, Vavetar oto, Baju maa">
+                </div>
+
+                <div style="display:flex; gap:0.5rem;">
+                  <button type="button" class="btn btn-primary" id="tk-btn-save-entry" style="flex:1; background:#15803d; border:none;">
+                    💾 Save Entry (સેવ કરો)
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="tk-btn-cancel-edit" style="display:none;">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              <!-- Filter & Export Card -->
+              <div class="tk-card">
+                <div class="tk-card-title">
+                  <span id="tk-filter-title">🔍 ફિલ્ટર અને રિપોર્ટ (Filters &amp; Export)</span>
+                </div>
+                <div class="form-row">
+                  <div class="form-group" style="margin-bottom:0.65rem;">
+                    <label class="form-label" id="tk-lbl-f-year">વર્ષ (Year)</label>
+                    <select class="form-control" id="tk-filter-year"></select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.65rem;">
+                    <label class="form-label" id="tk-lbl-f-status">સ્ટેટસ (Status)</label>
+                    <select class="form-control" id="tk-filter-status">
+                      <option value="all">બધી એન્ટ્રી (All)</option>
+                      <option value="pending">બાકી (Pending / Partial)</option>
+                      <option value="paid">પૂર્ણ ચૂકવેલ (Paid)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0.65rem;">
+                  <label class="form-label" id="tk-lbl-f-farmer">ખેડૂત પસંદ કરો (Select Farmer)</label>
+                  <select class="form-control" id="tk-filter-farmer"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0.85rem;">
+                  <input type="text" class="form-control" id="tk-filter-search" placeholder="Search note / work / farmer...">
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                  <button type="button" class="btn btn-primary" id="tk-btn-print-pdf" style="background:#15803d; border:none;">
+                    🖨️ Print / Save PDF Report (PDF ડાઉનલોડ)
+                  </button>
+                  <button type="button" class="btn btn-success" id="tk-btn-whatsapp" style="background:#25D366; color:#fff; border:none;">
+                    💬 Share Statement on WhatsApp
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="tk-btn-export-csv">
+                    📊 Export Excel (CSV)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: LIVE PDF-STYLE STATEMENT SHEET -->
+            <div class="tk-sheet-col">
+              <div class="tk-sheet" id="tk-print-sheet">
+                <div class="tk-sheet-top">
+                  <div>
+                    <div class="tk-brand-pill" id="tk-sheet-brand">🌾 VADI</div>
+                  </div>
+                  <div class="tk-sheet-owner">
+                    <div class="tk-sheet-heading" id="tk-sheet-title">🚜 ટ્રેક્ટર હિસાબ</div>
+                    <div class="tk-sheet-owner-row">
+                      <div class="tk-avatar" id="tk-sheet-avatar" style="width:36px; height:36px;"></div>
+                      <span class="tk-sheet-owner-name" id="tk-sheet-owner-name">Owner Name</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tk-meta-box" id="tk-sheet-meta"></div>
+
+                <div class="tk-kpi-grid">
+                  <div class="tk-kpi-card">
+                    <div class="tk-kpi-label" id="tk-lbl-kpi-due">બાકી</div>
+                    <div class="tk-kpi-val" id="tk-kpi-due" style="color:#b91c1c;">₹ 0</div>
+                  </div>
+                  <div class="tk-kpi-card">
+                    <div class="tk-kpi-label" id="tk-lbl-kpi-rec">મળેલી રકમ</div>
+                    <div class="tk-kpi-val" id="tk-kpi-rec" style="color:#15803d;">₹ 0</div>
+                  </div>
+                </div>
+
+                <div class="tk-table-wrap">
+                  <table class="tk-table">
+                    <thead id="tk-table-head"></thead>
+                    <tbody id="tk-table-body"></tbody>
+                    <tfoot id="tk-table-foot"></tfoot>
+                  </table>
+                </div>
+
+                <div id="tk-empty-msg" style="display:none; text-align:center; padding:1.75rem 1rem; color:#6b7280; font-size:0.88rem;">
+                  No entries match this filter. Add your first work entry on the left!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK PAYMENT MODAL -->
+        <div class="tk-modal-backdrop" id="tk-pay-modal">
+          <div class="tk-modal-box">
+            <h3 style="margin:0 0 0.75rem; font-size:1.05rem; font-weight:800;" id="tk-pay-modal-title">💰 જમા રકમ ઉમેરો (Record Payment)</h3>
+            <div id="tk-pay-summary" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.85rem;"></div>
+            <div class="form-group">
+              <label class="form-label" id="tk-lbl-pay-add">નવી મળેલી રકમ (Cash Received Now ₹)</label>
+              <input type="number" class="form-control" id="tk-pay-add-input" min="0" step="10">
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="tk-btn-pay-save" style="flex:1; background:#15803d; border:none;">Save Payment</button>
+              <button type="button" class="btn btn-secondary" id="tk-btn-pay-full">Full Balance</button>
+              <button type="button" class="btn btn-secondary" id="tk-btn-pay-close">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EDIT PROFILE MODAL -->
+        <div class="tk-modal-backdrop" id="tk-profile-modal">
+          <div class="tk-modal-box">
+            <h3 style="margin:0 0 0.85rem; font-size:1.05rem; font-weight:800;">✏️ Edit Owner Profile &amp; Photo</h3>
+            <div class="form-group">
+              <label class="form-label">Owner Full Name *</label>
+              <input type="text" class="form-control" id="tk-ep-name">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Farm / Brand Name</label>
+                <input type="text" class="form-control" id="tk-ep-brand">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mobile Number *</label>
+                <input type="text" class="form-control" id="tk-ep-mobile">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">New PIN (Leave blank to keep same)</label>
+              <input type="password" class="form-control" id="tk-ep-pin" maxlength="8" inputmode="numeric" placeholder="Optional new PIN">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Change Profile Photo</label>
+              <input type="file" class="form-control" id="tk-ep-photo" accept="image/*" style="padding:0.35rem;">
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="tk-btn-ep-save" style="flex:1; background:#15803d; border:none;">Save Profile</button>
+              <button type="button" class="btn btn-secondary" id="tk-btn-ep-close">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      (function() {
+        var ACC_KEY = 'smarthub_tractor_khata_accounts_v1';
+        var SESS_KEY = 'smarthub_tractor_khata_session_v1';
+        var DATA_PREFIX = 'smarthub_tractor_khata_data_v1_';
+        var LANG_KEY = 'smarthub_tractor_khata_lang_v1';
+
+        var I18N = {
+          gu: {
+            langLbl: '🌐 ભાષા:',
+            authTitle: 'ટ્રેક્ટર હિસાબ - Owner Sign In',
+            authSub: 'દરેક ટ્રેક્ટર માલિકનું અલગ ખાતું અને બધો ડેટા સુરક્ષિત સેવ થાય છે.',
+            savedAcc: 'સેવ થયેલા એકાઉન્ટ (ક્લિક કરીને પસંદ કરો):',
+            sheetTitle: '🚜 ટ્રેક્ટર હિસાબ',
+            year: 'વર્ષ',
+            selectFarmer: 'ખેડૂત પસંદ કરો',
+            allFarmers: 'બધા ખેડૂત',
+            status: 'સ્ટેટસ',
+            allEntries: 'બધી એન્ટ્રી',
+            pendingOnly: 'બાકી એન્ટ્રી',
+            paidOnly: 'પૂર્ણ ચૂકવેલ',
+            createdAt: 'બનાવવાનો સમય',
+            due: 'બાકી',
+            received: 'મળેલી રકમ',
+            total: 'કુલ',
+            statusPaid: 'પૂર્ણ ચૂકવેલ',
+            statusDue: 'બાકી',
+            statusPartial: 'અંશતઃ બાકી',
+            cols: ['તારીખ', 'ખેડૂત', 'કામ', 'કલાક/દિવસ', 'દર', 'રકમ', 'મળેલી રકમ', 'બાકી', 'ચુકવણી'],
+            actionsCol: 'ફેરફાર',
+            hrShort: 'ક',
+            minShort: 'મિ',
+            dayShort: 'દિવસ',
+            formAdd: '➕ નવી કામ એન્ટ્રી ઉમેરો',
+            formEdit: '✏️ એન્ટ્રી સુધારો',
+            saveBtn: '💾 Save Entry (સેવ કરો)',
+            updateBtn: '✅ Update Entry (અપડેટ કરો)',
+            months: ['જાન્યુ', 'ફેબ્રુ', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટે', 'ઓક્ટો', 'નવે', 'ડિસે']
+          },
+          hi: {
+            langLbl: '🌐 भाषा:',
+            authTitle: 'ट्रैक्टर हिसाब - Owner Sign In',
+            authSub: 'हर ट्रैक्टर मालिक का अलग अकाउंट और सारा डेटा सुरक्षित सेव रहता है।',
+            savedAcc: 'सेव किए गए अकाउंट (क्लिक करके चुनें):',
+            sheetTitle: '🚜 ट्रैक्टर हिसाब',
+            year: 'वर्ष',
+            selectFarmer: 'किसान चुनें',
+            allFarmers: 'सभी किसान',
+            status: 'स्टेटस',
+            allEntries: 'सभी एंट्री',
+            pendingOnly: 'बाकी एंट्री',
+            paidOnly: 'पूर्ण भुगतान',
+            createdAt: 'बनाने का समय',
+            due: 'बाकी',
+            received: 'मिली रकम',
+            total: 'कुल',
+            statusPaid: 'पूर्ण भुगतान',
+            statusDue: 'बाकी',
+            statusPartial: 'आंशिक बाकी',
+            cols: ['तारीख', 'किसान', 'काम', 'घंटे/दिन', 'दर', 'रकम', 'मिली रकम', 'बाकी', 'भुगतान'],
+            actionsCol: 'बदलें',
+            hrShort: 'घं',
+            minShort: 'मि',
+            dayShort: 'दिन',
+            formAdd: '➕ नई काम एंट्री जोड़ें',
+            formEdit: '✏️ एंट्री सुधारें',
+            saveBtn: '💾 Save Entry (सेव करें)',
+            updateBtn: '✅ Update Entry (अपडेट करें)',
+            months: ['जन', 'फर', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग', 'सित', 'अक्टू', 'नव', 'दिस']
+          },
+          en: {
+            langLbl: '🌐 Language:',
+            authTitle: 'Tractor Hisab - Owner Sign In',
+            authSub: 'Each tractor owner gets a separate account with auto-saved farmer ledger.',
+            savedAcc: 'Saved Accounts (Click to select):',
+            sheetTitle: '🚜 Tractor Hisab',
+            year: 'Year',
+            selectFarmer: 'Select Farmer',
+            allFarmers: 'All Farmers',
+            status: 'Status',
+            allEntries: 'All Entries',
+            pendingOnly: 'Pending Only',
+            paidOnly: 'Fully Paid',
+            createdAt: 'Generated At',
+            due: 'Balance Due',
+            received: 'Received Amount',
+            total: 'Total',
+            statusPaid: 'Paid',
+            statusDue: 'Pending',
+            statusPartial: 'Partial',
+            cols: ['Date', 'Farmer', 'Work', 'Hrs/Days', 'Rate', 'Amount', 'Received', 'Balance', 'Status'],
+            actionsCol: 'Action',
+            hrShort: 'h',
+            minShort: 'm',
+            dayShort: 'd',
+            formAdd: '➕ Add New Work Entry',
+            formEdit: '✏️ Edit Entry',
+            saveBtn: '💾 Save Entry',
+            updateBtn: '✅ Update Entry',
+            months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+          }
+        };
+
+        var currentLang = 'gu';
+        try {
+          var savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang && I18N[savedLang]) currentLang = savedLang;
+        } catch (e) {}
+
+        var accounts = [];
+        var activeAcc = null;
+        var userData = { farmers: [], entries: [] };
+        var currentUnitMode = 'time';
+        var editingEntryId = null;
+        var payingEntryId = null;
+        var pendingSignupPhoto = '';
+        var pendingEditPhoto = null;
+        var amountManuallyEdited = false;
+
+        function toast(msg, type) {
+          if (typeof showToast === 'function') showToast(msg, type || 'success');
+        }
+
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function hashPin(mobile, pin) {
+          var str = String(mobile).trim() + ':' + String(pin).trim();
+          var h = 2166136261;
+          for (var i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = (h * 16777619) >>> 0;
+          }
+          return 'p_' + h.toString(16);
+        }
+
+        function loadAccounts() {
+          try {
+            var raw = JSON.parse(localStorage.getItem(ACC_KEY));
+            if (Array.isArray(raw)) accounts = raw;
+          } catch (e) { accounts = []; }
+        }
+
+        function saveAccounts() {
+          try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (e) {}
+        }
+
+        function saveSession(accId) {
+          try {
+            if (accId) localStorage.setItem(SESS_KEY, JSON.stringify({ activeAccountId: accId }));
+            else localStorage.removeItem(SESS_KEY);
+          } catch (e) {}
+        }
+
+        function loadUserData(accId) {
+          try {
+            var raw = JSON.parse(localStorage.getItem(DATA_PREFIX + accId));
+            if (raw && typeof raw === 'object') {
+              userData = {
+                farmers: Array.isArray(raw.farmers) ? raw.farmers : [],
+                entries: Array.isArray(raw.entries) ? raw.entries : []
+              };
+              return;
+            }
+          } catch (e) {}
+          userData = { farmers: [], entries: [] };
+        }
+
+        function saveUserData() {
+          if (!activeAcc) return;
+          try { localStorage.setItem(DATA_PREFIX + activeAcc.id, JSON.stringify(userData)); } catch (e) {}
+        }
+
+        function resizeImageToAvatar(file, cb) {
+          if (!file) { cb(''); return; }
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              var canvas = document.createElement('canvas');
+              canvas.width = 128;
+              canvas.height = 128;
+              var ctx = canvas.getContext('2d');
+              var minSide = Math.min(img.width, img.height);
+              var sx = (img.width - minSide) / 2;
+              var sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
+              cb(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function renderAvatarEl(el, acc) {
+          if (!el) return;
+          if (acc && acc.avatarDataUrl) {
+            el.innerHTML = '<img src="' + acc.avatarDataUrl + '" alt="Owner">';
+          } else {
+            var initials = acc && acc.ownerName ? acc.ownerName.trim().slice(0, 2).toUpperCase() : 'TR';
+            el.textContent = initials;
+          }
+        }
+
+        function deriveCropYear(isoDate) {
+          if (!isoDate || isoDate.length < 7) return '2026-27';
+          var y = parseInt(isoDate.slice(0, 4), 10);
+          var m = parseInt(isoDate.slice(5, 7), 10);
+          var startY = m >= 4 ? y : y - 1;
+          return startY + '-' + String((startY + 1) % 100).padStart(2, '0');
+        }
+
+        function formatDisplayDate(isoDate) {
+          if (!isoDate || isoDate.indexOf('-') < 0) return isoDate || '';
+          var p = isoDate.split('-');
+          var y = parseInt(p[0], 10);
+          var mIdx = parseInt(p[1], 10) - 1;
+          var d = parseInt(p[2], 10);
+          var t = I18N[currentLang];
+          var mName = (t.months && t.months[mIdx]) ? t.months[mIdx] : p[1];
+          return d + ' ' + mName + ', ' + y;
+        }
+
+        function formatNowStamp() {
+          var now = new Date();
+          var d = String(now.getDate()).padStart(2, '0');
+          var mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          var m = mNames[now.getMonth()];
+          var y = now.getFullYear();
+          var hh = now.getHours();
+          var ap = hh >= 12 ? 'pm' : 'am';
+          hh = hh % 12 || 12;
+          var mm = String(now.getMinutes()).padStart(2, '0');
+          return d + '-' + m + '-' + y + ', ' + String(hh).padStart(2, '0') + ':' + mm + ' ' + ap;
+        }
+
+        function formatDuration(entry) {
+          var t = I18N[currentLang];
+          if (entry.unitMode === 'day') {
+            return entry.days + ' ' + t.dayShort;
+          }
+          if (entry.unitMode === 'area') {
+            return entry.area + ' ' + (entry.areaUnit || '');
+          }
+          var h = Number(entry.hrs) || 0;
+          var m = Number(entry.mins) || 0;
+          if (h > 0 && m > 0) return h + ' ' + t.hrShort + ' ' + m + ' ' + t.minShort;
+          if (h > 0) return h + ' ' + t.hrShort;
+          return m + ' ' + t.minShort;
+        }
+
+        function applyLanguageUI() {
+          var t = I18N[currentLang];
+          document.querySelectorAll('.tk-lang-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.lang === currentLang);
+          });
+          document.getElementById('tk-lbl-lang').textContent = t.langLbl;
+          document.getElementById('tk-auth-title').textContent = t.authTitle;
+          document.getElementById('tk-auth-subtitle').textContent = t.authSub;
+          document.getElementById('tk-lbl-saved-acc').textContent = t.savedAcc;
+          document.getElementById('tk-sheet-title').textContent = t.sheetTitle;
+          document.getElementById('tk-lbl-kpi-due').textContent = t.due;
+          document.getElementById('tk-lbl-kpi-rec').textContent = t.received;
+          document.getElementById('tk-form-title').textContent = editingEntryId ? t.formEdit : t.formAdd;
+          document.getElementById('tk-btn-save-entry').textContent = editingEntryId ? t.updateBtn : t.saveBtn;
+          if (activeAcc) renderSheet();
+        }
+
+        function renderSavedAccounts() {
+          var wrap = document.getElementById('tk-saved-accounts-wrap');
+          var list = document.getElementById('tk-saved-accounts-list');
+          if (!accounts.length) {
+            wrap.style.display = 'none';
+            list.innerHTML = '';
+            return;
+          }
+          wrap.style.display = 'block';
+          list.innerHTML = accounts.map(function(acc) {
+            var avatarHtml = acc.avatarDataUrl
+              ? '<img src="' + acc.avatarDataUrl + '" alt="">'
+              : esc((acc.ownerName || 'TR').slice(0, 2).toUpperCase());
+            return '<div class="tk-saved-acc" data-acc-id="' + esc(acc.id) + '">' +
+              '<div style="display:flex; align-items:center; gap:0.6rem;">' +
+                '<div class="tk-avatar" style="width:36px; height:36px;">' + avatarHtml + '</div>' +
+                '<div>' +
+                  '<div style="font-weight:700; font-size:0.86rem;">' + esc(acc.ownerName) + '</div>' +
+                  '<div style="font-size:0.75rem; color:var(--text-muted);">' + esc(acc.mobile) + ' • ' + esc(acc.brandName || 'Tractor') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span style="font-size:0.76rem; font-weight:700; color:#15803d;">Select →</span>' +
+            '</div>';
+          }).join('');
+          list.querySelectorAll('.tk-saved-acc').forEach(function(el) {
+            el.addEventListener('click', function() {
+              var acc = accounts.find(function(a) { return a.id === el.dataset.accId; });
+              if (acc) {
+                document.getElementById('tk-si-mobile').value = acc.mobile;
+                document.getElementById('tk-si-pin').focus();
+              }
+            });
+          });
+        }
+
+        function updateAuthView() {
+          var authPanel = document.getElementById('tk-auth-panel');
+          var mainApp = document.getElementById('tk-main-app');
+          var sessBar = document.getElementById('tk-session-bar');
+
+          if (!activeAcc) {
+            authPanel.style.display = 'block';
+            mainApp.style.display = 'none';
+            sessBar.innerHTML = '<span style="font-size:0.78rem; color:var(--text-muted);">Not signed in</span>';
+            renderSavedAccounts();
+          } else {
+            authPanel.style.display = 'none';
+            mainApp.style.display = 'block';
+            sessBar.innerHTML = '<span style="font-size:0.8rem; font-weight:700; color:#15803d;">● ' + esc(activeAcc.ownerName) + '</span>';
+            renderAvatarEl(document.getElementById('tk-owner-avatar'), activeAcc);
+            renderAvatarEl(document.getElementById('tk-sheet-avatar'), activeAcc);
+            document.getElementById('tk-owner-display-name').textContent = activeAcc.ownerName;
+            document.getElementById('tk-owner-display-sub').textContent = activeAcc.mobile + (activeAcc.brandName ? ' • ' + activeAcc.brandName : '');
+            document.getElementById('tk-sheet-owner-name').textContent = activeAcc.ownerName;
+            document.getElementById('tk-sheet-brand').textContent = '🌾 ' + (activeAcc.brandName || 'SMARTHUB');
+            refreshDropdowns();
+            renderSheet();
+          }
+        }
+
+        function refreshDropdowns() {
+          var t = I18N[currentLang];
+          var farmerSel = document.getElementById('tk-farmer-select');
+          var filterFarmerSel = document.getElementById('tk-filter-farmer');
+          var filterYearSel = document.getElementById('tk-filter-year');
+
+          var prevFarmer = farmerSel.value;
+          var prevFilterFarmer = filterFarmerSel.value || 'all';
+          var prevFilterYear = filterYearSel.value || 'all';
+
+          var farmerNamesSet = {};
+          userData.farmers.forEach(function(f) { if (f && f.name) farmerNamesSet[f.name] = true; });
+          userData.entries.forEach(function(e) { if (e && e.farmer) farmerNamesSet[e.farmer] = true; });
+          var farmerNames = Object.keys(farmerNamesSet).sort();
+
+          if (!farmerNames.length) {
+            farmerSel.innerHTML = '<option value="">-- Add Farmer First --</option>';
+          } else {
+            farmerSel.innerHTML = farmerNames.map(function(n) {
+              return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+            }).join('');
+            if (prevFarmer && farmerNamesSet[prevFarmer]) farmerSel.value = prevFarmer;
+          }
+
+          filterFarmerSel.innerHTML = '<option value="all">' + esc(t.allFarmers) + '</option>' +
+            farmerNames.map(function(n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+          filterFarmerSel.value = (prevFilterFarmer === 'all' || farmerNamesSet[prevFilterFarmer]) ? prevFilterFarmer : 'all';
+
+          var yearSet = {};
+          var defYear = document.getElementById('tk-year').value || '2026-27';
+          yearSet[defYear] = true;
+          userData.entries.forEach(function(e) { if (e.year) yearSet[e.year] = true; });
+          var years = Object.keys(yearSet).sort().reverse();
+          filterYearSel.innerHTML = '<option value="all">All Years</option>' +
+            years.map(function(y) { return '<option value="' + esc(y) + '">' + esc(y) + '</option>'; }).join('');
+          filterYearSel.value = (prevFilterYear === 'all' || yearSet[prevFilterYear]) ? prevFilterYear : years[0];
+        }
+
+        function getFilteredEntries() {
+          var fy = document.getElementById('tk-filter-year').value;
+          var ff = document.getElementById('tk-filter-farmer').value;
+          var fs = document.getElementById('tk-filter-status').value;
+          var q = (document.getElementById('tk-filter-search').value || '').trim().toLowerCase();
+
+          return userData.entries.filter(function(e) {
+            if (fy && fy !== 'all' && e.year !== fy) return false;
+            if (ff && ff !== 'all' && e.farmer !== ff) return false;
+            var bal = Math.max(0, (Number(e.amount) || 0) - (Number(e.received) || 0));
+            if (fs === 'pending' && bal <= 0) return false;
+            if (fs === 'paid' && bal > 0) return false;
+            if (q) {
+              var blob = ((e.farmer || '') + ' ' + (e.work || '') + ' ' + (e.note || '') + ' ' + (e.date || '')).toLowerCase();
+              if (blob.indexOf(q) < 0) return false;
+            }
+            return true;
+          }).sort(function(a, b) {
+            return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
+          });
+        }
+
+        function renderSheet() {
+          var t = I18N[currentLang];
+          var list = getFilteredEntries();
+          var fy = document.getElementById('tk-filter-year').value;
+          var ff = document.getElementById('tk-filter-farmer').value;
+          var fs = document.getElementById('tk-filter-status').value;
+
+          var statusText = fs === 'pending' ? t.pendingOnly : (fs === 'paid' ? t.paidOnly : t.allEntries);
+          var farmerText = ff === 'all' ? t.allFarmers : ff;
+          var yearText = fy === 'all' ? 'All' : fy;
+
+          document.getElementById('tk-sheet-meta').innerHTML =
+            '<div><strong>' + esc(t.year) + ':</strong> ' + esc(yearText) + '</div>' +
+            '<div><strong>' + esc(t.selectFarmer) + ':</strong> ' + esc(farmerText) + '</div>' +
+            '<div><strong>' + esc(t.status) + ':</strong> ' + esc(statusText) + '</div>' +
+            '<div><strong>' + esc(t.createdAt) + ':</strong> ' + esc(formatNowStamp()) + '</div>';
+
+          var totalAmt = 0;
+          var totalRec = 0;
+          var totalDue = 0;
+
+          list.forEach(function(e) {
+            var amt = Number(e.amount) || 0;
+            var rec = Math.min(amt, Number(e.received) || 0);
+            var due = Math.max(0, amt - rec);
+            totalAmt += amt;
+            totalRec += rec;
+            totalDue += due;
+          });
+
+          document.getElementById('tk-kpi-due').textContent = '₹ ' + totalDue.toLocaleString('en-IN');
+          document.getElementById('tk-kpi-rec').textContent = '₹ ' + totalRec.toLocaleString('en-IN');
+
+          var thead = document.getElementById('tk-table-head');
+          var tbody = document.getElementById('tk-table-body');
+          var tfoot = document.getElementById('tk-table-foot');
+          var emptyMsg = document.getElementById('tk-empty-msg');
+
+          thead.innerHTML = '<tr>' + t.cols.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+            '<th class="tk-no-print" style="text-align:right;">' + esc(t.actionsCol) + '</th></tr>';
+
+          if (!list.length) {
+            tbody.innerHTML = '';
+            tfoot.innerHTML = '';
+            emptyMsg.style.display = 'block';
+            return;
+          }
+          emptyMsg.style.display = 'none';
+
+          var rowsHtml = '';
+          list.forEach(function(e) {
+            var amt = Number(e.amount) || 0;
+            var rec = Math.min(amt, Number(e.received) || 0);
+            var due = Math.max(0, amt - rec);
+            var stClass = due === 0 ? 'tk-badge-paid' : (rec > 0 ? 'tk-badge-partial' : 'tk-badge-due');
+            var stLabel = due === 0 ? t.statusPaid : (rec > 0 ? t.statusPartial : t.statusDue);
+
+            rowsHtml += '<tr>' +
+              '<td style="white-space:nowrap;">' + esc(formatDisplayDate(e.date)) + '</td>' +
+              '<td style="font-weight:700;">' + esc(e.farmer) + '</td>' +
+              '<td>' + esc(e.work) + '</td>' +
+              '<td style="white-space:nowrap;">' + esc(formatDuration(e)) + '</td>' +
+              '<td>' + (Number(e.rate) || 0).toLocaleString('en-IN') + '</td>' +
+              '<td style="font-weight:700; white-space:nowrap;">₹ ' + amt.toLocaleString('en-IN') + '</td>' +
+              '<td style="white-space:nowrap;">₹ ' + rec.toLocaleString('en-IN') + '</td>' +
+              '<td style="font-weight:700; white-space:nowrap;">₹ ' + due.toLocaleString('en-IN') + '</td>' +
+              '<td class="' + stClass + '" style="white-space:nowrap;">' + esc(stLabel) + '</td>' +
+              '<td class="tk-no-print" style="text-align:right; white-space:nowrap;">' +
+                (due > 0 ? '<button type="button" class="btn btn-sm btn-secondary tk-act-pay" data-id="' + esc(e.id) + '" title="Receive Payment" style="padding:0.15rem 0.4rem; font-size:0.75rem;">💰</button> ' : '') +
+                '<button type="button" class="btn btn-sm btn-secondary tk-act-edit" data-id="' + esc(e.id) + '" title="Edit" style="padding:0.15rem 0.4rem; font-size:0.75rem;">✏️</button> ' +
+                '<button type="button" class="btn btn-sm btn-secondary tk-act-del" data-id="' + esc(e.id) + '" title="Delete" style="padding:0.15rem 0.4rem; font-size:0.75rem; color:#dc2626;">🗑️</button>' +
+              '</td>' +
+            '</tr>';
+
+            if (e.note && e.note.trim()) {
+              rowsHtml += '<tr class="tk-note-row">' +
+                '<td colspan="9">📝 ' + esc(e.note.trim()) + '</td>' +
+                '<td class="tk-no-print"></td>' +
+              '</tr>';
+            }
+          });
+          tbody.innerHTML = rowsHtml;
+
+          tfoot.innerHTML = '<tr class="tk-total-row">' +
+            '<td colspan="5">' + esc(t.total) + ' (' + list.length + ')</td>' +
+            '<td style="white-space:nowrap;">₹ ' + totalAmt.toLocaleString('en-IN') + '</td>' +
+            '<td style="white-space:nowrap;">₹ ' + totalRec.toLocaleString('en-IN') + '</td>' +
+            '<td style="white-space:nowrap;">₹ ' + totalDue.toLocaleString('en-IN') + '</td>' +
+            '<td></td>' +
+            '<td class="tk-no-print"></td>' +
+          '</tr>';
+
+          tbody.querySelectorAll('.tk-act-pay').forEach(function(btn) {
+            btn.addEventListener('click', function() { openPayModal(btn.dataset.id); });
+          });
+          tbody.querySelectorAll('.tk-act-edit').forEach(function(btn) {
+            btn.addEventListener('click', function() { startEditEntry(btn.dataset.id); });
+          });
+          tbody.querySelectorAll('.tk-act-del').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              userData.entries = userData.entries.filter(function(r) { return r.id !== btn.dataset.id; });
+              saveUserData();
+              refreshDropdowns();
+              renderSheet();
+              toast('Entry deleted', 'success');
+            });
+          });
+        }
+
+        function autoComputeEntryAmount() {
+          if (amountManuallyEdited) return;
+          var rate = Math.max(0, parseFloat(document.getElementById('tk-rate').value) || 0);
+          var amt = 0;
+          if (currentUnitMode === 'time') {
+            var h = Math.max(0, parseFloat(document.getElementById('tk-hrs').value) || 0);
+            var m = Math.max(0, parseFloat(document.getElementById('tk-mins').value) || 0);
+            amt = Math.round((h + m / 60) * rate);
+          } else if (currentUnitMode === 'day') {
+            var d = Math.max(0, parseFloat(document.getElementById('tk-days').value) || 0);
+            amt = Math.round(d * rate);
+          } else {
+            var a = Math.max(0, parseFloat(document.getElementById('tk-area-val').value) || 0);
+            amt = Math.round(a * rate);
+          }
+          document.getElementById('tk-amount').value = amt;
+        }
+
+        function setUnitMode(mode) {
+          currentUnitMode = mode;
+          document.querySelectorAll('[data-unit-mode]').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.unitMode === mode);
+          });
+          document.getElementById('tk-inputs-time').style.display = mode === 'time' ? 'grid' : 'none';
+          document.getElementById('tk-inputs-day').style.display = mode === 'day' ? 'block' : 'none';
+          document.getElementById('tk-inputs-area').style.display = mode === 'area' ? 'grid' : 'none';
+          autoComputeEntryAmount();
+        }
+
+        function resetEntryForm() {
+          var t = I18N[currentLang];
+          editingEntryId = null;
+          amountManuallyEdited = false;
+          var today = new Date().toISOString().split('T')[0];
+          document.getElementById('tk-date').value = today;
+          document.getElementById('tk-year').value = deriveCropYear(today);
+          document.getElementById('tk-hrs').value = 1;
+          document.getElementById('tk-mins').value = 0;
+          document.getElementById('tk-days').value = 1;
+          document.getElementById('tk-area-val').value = 2;
+          document.getElementById('tk-rate').value = 800;
+          document.getElementById('tk-received').value = 0;
+          document.getElementById('tk-note').value = '';
+          document.getElementById('tk-work-custom').style.display = 'none';
+          document.getElementById('tk-work-custom').value = '';
+          document.getElementById('tk-edit-badge').style.display = 'none';
+          document.getElementById('tk-btn-cancel-edit').style.display = 'none';
+          document.getElementById('tk-form-title').textContent = t.formAdd;
+          document.getElementById('tk-btn-save-entry').textContent = t.saveBtn;
+          setUnitMode('time');
+        }
+
+        function startEditEntry(id) {
+          var entry = userData.entries.find(function(e) { return e.id === id; });
+          if (!entry) return;
+          var t = I18N[currentLang];
+          editingEntryId = id;
+          amountManuallyEdited = true;
+          document.getElementById('tk-date').value = entry.date || '';
+          document.getElementById('tk-year').value = entry.year || '2026-27';
+          document.getElementById('tk-farmer-select').value = entry.farmer || '';
+
+          var workSel = document.getElementById('tk-work-select');
+          var hasOpt = Array.prototype.some.call(workSel.options, function(o) { return o.value === entry.work; });
+          if (hasOpt) {
+            workSel.value = entry.work;
+            document.getElementById('tk-work-custom').style.display = 'none';
+          } else {
+            workSel.value = '__custom__';
+            document.getElementById('tk-work-custom').style.display = 'block';
+            document.getElementById('tk-work-custom').value = entry.work || '';
+          }
+
+          setUnitMode(entry.unitMode || 'time');
+          document.getElementById('tk-hrs').value = entry.hrs || 0;
+          document.getElementById('tk-mins').value = entry.mins || 0;
+          document.getElementById('tk-days').value = entry.days || 1;
+          document.getElementById('tk-area-val').value = entry.area || 1;
+          if (entry.areaUnit) document.getElementById('tk-area-unit').value = entry.areaUnit;
+          document.getElementById('tk-rate').value = entry.rate || 0;
+          document.getElementById('tk-amount').value = entry.amount || 0;
+          document.getElementById('tk-received').value = entry.received || 0;
+          document.getElementById('tk-note').value = entry.note || '';
+
+          document.getElementById('tk-edit-badge').style.display = 'inline-block';
+          document.getElementById('tk-btn-cancel-edit').style.display = 'inline-block';
+          document.getElementById('tk-form-title').textContent = t.formEdit;
+          document.getElementById('tk-btn-save-entry').textContent = t.updateBtn;
+          document.getElementById('tk-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function openPayModal(id) {
+          var entry = userData.entries.find(function(e) { return e.id === id; });
+          if (!entry) return;
+          payingEntryId = id;
+          var amt = Number(entry.amount) || 0;
+          var rec = Number(entry.received) || 0;
+          var due = Math.max(0, amt - rec);
+          document.getElementById('tk-pay-summary').textContent =
+            entry.farmer + ' (' + formatDisplayDate(entry.date) + ') — Total: ₹' + amt + ' | Received: ₹' + rec + ' | Balance Due: ₹' + due;
+          document.getElementById('tk-pay-add-input').value = due;
+          document.getElementById('tk-pay-modal').classList.add('open');
+        }
+
+        function createDemoAccount() {
+          var demoId = 'acc_demo_rajesh';
+          var existing = accounts.find(function(a) { return a.id === demoId; });
+          if (!existing) {
+            existing = {
+              id: demoId,
+              ownerName: 'Rajeshbhai mohanbhai Thakor',
+              brandName: 'VADI',
+              mobile: '9876543210',
+              pinHash: hashPin('9876543210', '1234'),
+              avatarDataUrl: '',
+              createdAt: Date.now()
+            };
+            accounts.push(existing);
+            saveAccounts();
+          }
+          loadUserData(demoId);
+          if (!userData.entries.length) {
+            userData = {
+              farmers: [{ name: 'Hachi', phone: '' }, { name: 'Maheshbhai', phone: '' }],
+              entries: [
+                { id: 'd1', date: '2026-11-17', year: '2026-27', farmer: 'Hachi', work: 'અન્ય ઉપકરણ', unitMode: 'time', hrs: 0, mins: 35, rate: 800, amount: 467, received: 0, note: 'Dhoriya', createdAt: 10 },
+                { id: 'd2', date: '2026-11-17', year: '2026-27', farmer: 'Hachi', work: 'અન્ય ઉપકરણ', unitMode: 'time', hrs: 1, mins: 20, rate: 1000, amount: 1333, received: 0, note: 'Vavetar oto', createdAt: 9 },
+                { id: 'd3', date: '2026-11-17', year: '2026-27', farmer: 'Hachi', work: 'રોટાવેટર', unitMode: 'time', hrs: 1, mins: 0, rate: 1000, amount: 1000, received: 0, note: 'Sailesh', createdAt: 8 },
+                { id: 'd4', date: '2026-11-12', year: '2026-27', farmer: 'Hachi', work: 'રાપ', unitMode: 'time', hrs: 1, mins: 0, rate: 800, amount: 800, received: 0, note: 'Baju maa', createdAt: 7 },
+                { id: 'd5', date: '2026-10-25', year: '2026-27', farmer: 'Hachi', work: 'અન્ય ઉપકરણ', unitMode: 'time', hrs: 1, mins: 0, rate: 800, amount: 800, received: 0, note: 'Rap ghar naa maa', createdAt: 6 },
+                { id: 'd6', date: '2026-10-23', year: '2026-27', farmer: 'Hachi', work: 'અન્ય ઉપકરણ', unitMode: 'time', hrs: 1, mins: 0, rate: 800, amount: 800, received: 800, note: 'Khed basedu ghar', createdAt: 5 },
+                { id: 'd7', date: '2026-10-11', year: '2026-27', farmer: 'Hachi', work: 'અન્ય ઉપકરણ', unitMode: 'time', hrs: 1, mins: 20, rate: 800, amount: 1064, received: 1064, note: 'Khed baju sailesh', createdAt: 4 }
+              ]
+            };
+            saveUserData();
+          }
+          activeAcc = existing;
+          saveSession(existing.id);
+          updateAuthView();
+          resetEntryForm();
+          toast('Signed in as ' + existing.ownerName, 'success');
+        }
+
+        // Event Bindings
+        document.querySelectorAll('.tk-lang-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            currentLang = btn.dataset.lang;
+            try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+            applyLanguageUI();
+          });
+        });
+
+        document.getElementById('tk-tab-signin').addEventListener('click', function() {
+          this.classList.add('active');
+          document.getElementById('tk-tab-signup').classList.remove('active');
+          document.getElementById('tk-signin-box').style.display = 'block';
+          document.getElementById('tk-signup-box').style.display = 'none';
+        });
+        document.getElementById('tk-tab-signup').addEventListener('click', function() {
+          this.classList.add('active');
+          document.getElementById('tk-tab-signin').classList.remove('active');
+          document.getElementById('tk-signup-box').style.display = 'block';
+          document.getElementById('tk-signin-box').style.display = 'none';
+        });
+
+        document.getElementById('tk-su-photo').addEventListener('change', function(ev) {
+          var f = ev.target.files && ev.target.files[0];
+          resizeImageToAvatar(f, function(dataUrl) {
+            pendingSignupPhoto = dataUrl;
+            if (dataUrl) {
+              document.getElementById('tk-su-photo-preview').style.display = 'flex';
+              document.getElementById('tk-su-avatar-box').innerHTML = '<img src="' + dataUrl + '" alt="">';
+            }
+          });
+        });
+
+        document.getElementById('tk-btn-signup').addEventListener('click', function() {
+          var name = document.getElementById('tk-su-name').value.trim();
+          var brand = document.getElementById('tk-su-brand').value.trim() || 'VADI';
+          var mobile = document.getElementById('tk-su-mobile').value.trim();
+          var pin = document.getElementById('tk-su-pin').value.trim();
+          if (name.length < 2) { toast('Please enter Owner Name', 'error'); return; }
+          if (mobile.length < 4) { toast('Please enter valid Mobile / ID', 'error'); return; }
+          if (pin.length < 4) { toast('PIN must be at least 4 digits', 'error'); return; }
+          if (accounts.some(function(a) { return a.mobile === mobile; })) {
+            toast('Account with this mobile already exists. Please Sign In.', 'error');
+            return;
+          }
+          var newAcc = {
+            id: 'acc_' + Date.now(),
+            ownerName: name,
+            brandName: brand,
+            mobile: mobile,
+            pinHash: hashPin(mobile, pin),
+            avatarDataUrl: pendingSignupPhoto || '',
+            createdAt: Date.now()
+          };
+          accounts.push(newAcc);
+          saveAccounts();
+          activeAcc = newAcc;
+          userData = { farmers: [], entries: [] };
+          saveUserData();
+          saveSession(newAcc.id);
+          updateAuthView();
+          resetEntryForm();
+          toast('Account created & signed in!', 'success');
+        });
+
+        document.getElementById('tk-btn-signin').addEventListener('click', function() {
+          var mobile = document.getElementById('tk-si-mobile').value.trim();
+          var pin = document.getElementById('tk-si-pin').value.trim();
+          var found = accounts.find(function(a) { return a.mobile === mobile; });
+          if (!found) { toast('Account not found. Create a New Account first.', 'error'); return; }
+          if (found.pinHash !== hashPin(mobile, pin)) { toast('Incorrect PIN!', 'error'); return; }
+          activeAcc = found;
+          loadUserData(found.id);
+          saveSession(found.id);
+          updateAuthView();
+          resetEntryForm();
+          toast('Welcome back, ' + found.ownerName + '!', 'success');
+        });
+
+        document.getElementById('tk-btn-demo').addEventListener('click', createDemoAccount);
+
+        document.getElementById('tk-btn-signout').addEventListener('click', function() {
+          activeAcc = null;
+          userData = { farmers: [], entries: [] };
+          saveSession(null);
+          updateAuthView();
+          toast('Signed out safely', 'success');
+        });
+
+        document.getElementById('tk-btn-toggle-add-farmer').addEventListener('click', function() {
+          var box = document.getElementById('tk-quick-add-farmer');
+          box.style.display = box.style.display === 'none' ? 'block' : 'none';
+          if (box.style.display === 'block') document.getElementById('tk-new-farmer-name').focus();
+        });
+        document.getElementById('tk-btn-cancel-farmer').addEventListener('click', function() {
+          document.getElementById('tk-quick-add-farmer').style.display = 'none';
+        });
+        document.getElementById('tk-btn-save-farmer').addEventListener('click', function() {
+          var name = document.getElementById('tk-new-farmer-name').value.trim();
+          var phone = document.getElementById('tk-new-farmer-phone').value.trim();
+          if (!name) { toast('Enter farmer name', 'error'); return; }
+          if (!userData.farmers.some(function(f) { return f.name.toLowerCase() === name.toLowerCase(); })) {
+            userData.farmers.push({ name: name, phone: phone });
+            saveUserData();
+          }
+          refreshDropdowns();
+          document.getElementById('tk-farmer-select').value = name;
+          document.getElementById('tk-new-farmer-name').value = '';
+          document.getElementById('tk-new-farmer-phone').value = '';
+          document.getElementById('tk-quick-add-farmer').style.display = 'none';
+          toast('Farmer "' + name + '" added!', 'success');
+        });
+
+        document.getElementById('tk-work-select').addEventListener('change', function() {
+          document.getElementById('tk-work-custom').style.display = this.value === '__custom__' ? 'block' : 'none';
+        });
+
+        document.querySelectorAll('[data-unit-mode]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            amountManuallyEdited = false;
+            setUnitMode(btn.dataset.unitMode);
+          });
+        });
+
+        ['tk-hrs', 'tk-mins', 'tk-days', 'tk-area-val', 'tk-rate'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', function() {
+              amountManuallyEdited = false;
+              autoComputeEntryAmount();
+            });
+          }
+        });
+        document.getElementById('tk-amount').addEventListener('input', function() {
+          amountManuallyEdited = true;
+        });
+
+        document.getElementById('tk-date').addEventListener('change', function() {
+          if (this.value) document.getElementById('tk-year').value = deriveCropYear(this.value);
+        });
+
+        document.getElementById('tk-btn-full-paid').addEventListener('click', function() {
+          document.getElementById('tk-received').value = document.getElementById('tk-amount').value || 0;
+        });
+
+        document.getElementById('tk-btn-save-entry').addEventListener('click', function() {
+          var farmer = document.getElementById('tk-farmer-select').value.trim();
+          if (!farmer) {
+            toast('Please add/select a Farmer first!', 'error');
+            document.getElementById('tk-quick-add-farmer').style.display = 'block';
+            return;
+          }
+          var workVal = document.getElementById('tk-work-select').value;
+          var work = workVal === '__custom__' ? (document.getElementById('tk-work-custom').value.trim() || 'Other') : workVal;
+          var date = document.getElementById('tk-date').value || new Date().toISOString().split('T')[0];
+          var year = document.getElementById('tk-year').value.trim() || deriveCropYear(date);
+          var amount = Math.max(0, Math.round(parseFloat(document.getElementById('tk-amount').value) || 0));
+          var received = Math.max(0, Math.min(amount, Math.round(parseFloat(document.getElementById('tk-received').value) || 0)));
+          var rate = Math.max(0, parseFloat(document.getElementById('tk-rate').value) || 0);
+          var note = document.getElementById('tk-note').value.trim();
+
+          var obj = {
+            id: editingEntryId || ('e_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6)),
+            date: date,
+            year: year,
+            farmer: farmer,
+            work: work,
+            unitMode: currentUnitMode,
+            hrs: Math.max(0, parseInt(document.getElementById('tk-hrs').value, 10) || 0),
+            mins: Math.max(0, parseInt(document.getElementById('tk-mins').value, 10) || 0),
+            days: Math.max(0, parseFloat(document.getElementById('tk-days').value) || 0),
+            area: Math.max(0, parseFloat(document.getElementById('tk-area-val').value) || 0),
+            areaUnit: document.getElementById('tk-area-unit').value,
+            rate: rate,
+            amount: amount,
+            received: received,
+            note: note,
+            createdAt: Date.now()
+          };
+
+          if (editingEntryId) {
+            var idx = userData.entries.findIndex(function(r) { return r.id === editingEntryId; });
+            if (idx >= 0) {
+              obj.createdAt = userData.entries[idx].createdAt || obj.createdAt;
+              userData.entries[idx] = obj;
+            }
+            toast('Entry updated!', 'success');
+          } else {
+            userData.entries.unshift(obj);
+            toast('Entry saved to ' + farmer + ' khata!', 'success');
+          }
+
+          saveUserData();
+          refreshDropdowns();
+          renderSheet();
+          resetEntryForm();
+        });
+
+        document.getElementById('tk-btn-cancel-edit').addEventListener('click', resetEntryForm);
+
+        ['tk-filter-year', 'tk-filter-farmer', 'tk-filter-status'].forEach(function(id) {
+          document.getElementById(id).addEventListener('change', renderSheet);
+        });
+        document.getElementById('tk-filter-search').addEventListener('input', renderSheet);
+
+        // Quick Pay Modal
+        document.getElementById('tk-btn-pay-full').addEventListener('click', function() {
+          var entry = userData.entries.find(function(e) { return e.id === payingEntryId; });
+          if (!entry) return;
+          document.getElementById('tk-pay-add-input').value = Math.max(0, (Number(entry.amount) || 0) - (Number(entry.received) || 0));
+        });
+        document.getElementById('tk-btn-pay-close').addEventListener('click', function() {
+          document.getElementById('tk-pay-modal').classList.remove('open');
+        });
+        document.getElementById('tk-btn-pay-save').addEventListener('click', function() {
+          var entry = userData.entries.find(function(e) { return e.id === payingEntryId; });
+          if (!entry) return;
+          var addPay = Math.max(0, Math.round(parseFloat(document.getElementById('tk-pay-add-input').value) || 0));
+          var amt = Number(entry.amount) || 0;
+          entry.received = Math.min(amt, (Number(entry.received) || 0) + addPay);
+          saveUserData();
+          renderSheet();
+          document.getElementById('tk-pay-modal').classList.remove('open');
+          toast('Payment updated!', 'success');
+        });
+
+        // Edit Profile Modal
+        document.getElementById('tk-btn-edit-profile').addEventListener('click', function() {
+          if (!activeAcc) return;
+          pendingEditPhoto = null;
+          document.getElementById('tk-ep-name').value = activeAcc.ownerName || '';
+          document.getElementById('tk-ep-brand').value = activeAcc.brandName || '';
+          document.getElementById('tk-ep-mobile').value = activeAcc.mobile || '';
+          document.getElementById('tk-ep-pin').value = '';
+          document.getElementById('tk-ep-photo').value = '';
+          document.getElementById('tk-profile-modal').classList.add('open');
+        });
+        document.getElementById('tk-ep-photo').addEventListener('change', function(ev) {
+          var f = ev.target.files && ev.target.files[0];
+          resizeImageToAvatar(f, function(dataUrl) { pendingEditPhoto = dataUrl; });
+        });
+        document.getElementById('tk-btn-ep-close').addEventListener('click', function() {
+          document.getElementById('tk-profile-modal').classList.remove('open');
+        });
+        document.getElementById('tk-btn-ep-save').addEventListener('click', function() {
+          if (!activeAcc) return;
+          var name = document.getElementById('tk-ep-name').value.trim();
+          var brand = document.getElementById('tk-ep-brand').value.trim() || 'VADI';
+          var mobile = document.getElementById('tk-ep-mobile').value.trim();
+          var newPin = document.getElementById('tk-ep-pin').value.trim();
+          if (name.length < 2 || mobile.length < 4) { toast('Name and Mobile required', 'error'); return; }
+          activeAcc.ownerName = name;
+          activeAcc.brandName = brand;
+          activeAcc.mobile = mobile;
+          if (newPin.length >= 4) activeAcc.pinHash = hashPin(mobile, newPin);
+          if (pendingEditPhoto !== null) activeAcc.avatarDataUrl = pendingEditPhoto;
+          var idx = accounts.findIndex(function(a) { return a.id === activeAcc.id; });
+          if (idx >= 0) accounts[idx] = activeAcc;
+          saveAccounts();
+          updateAuthView();
+          document.getElementById('tk-profile-modal').classList.remove('open');
+          toast('Profile updated!', 'success');
+        });
+
+        // Print / PDF / CSV / WhatsApp / Backup
+        document.getElementById('tk-btn-print-pdf').addEventListener('click', function() {
+          window.print();
+        });
+
+        document.getElementById('tk-btn-export-csv').addEventListener('click', function() {
+          var t = I18N[currentLang];
+          var list = getFilteredEntries();
+          var rows = [
+            [t.sheetTitle + ' - ' + (activeAcc ? activeAcc.ownerName : '')],
+            ['Date', 'Year', 'Farmer', 'Work', 'Duration', 'Rate', 'Amount (INR)', 'Received (INR)', 'Balance (INR)', 'Status', 'Note']
+          ];
+          list.forEach(function(e) {
+            var amt = Number(e.amount) || 0;
+            var rec = Math.min(amt, Number(e.received) || 0);
+            var due = Math.max(0, amt - rec);
+            var st = due === 0 ? t.statusPaid : (rec > 0 ? t.statusPartial : t.statusDue);
+            rows.push([e.date, e.year, e.farmer, e.work, formatDuration(e), e.rate, amt, rec, due, st, e.note || '']);
+          });
+          if (typeof downloadCSV === 'function') {
+            downloadCSV('Tractor_Hisab_' + (new Date().toISOString().split('T')[0]) + '.csv', rows);
+          }
+        });
+
+        document.getElementById('tk-btn-whatsapp').addEventListener('click', function() {
+          var t = I18N[currentLang];
+          var list = getFilteredEntries();
+          var ff = document.getElementById('tk-filter-farmer').value;
+          var fy = document.getElementById('tk-filter-year').value;
+          var totAmt = 0, totRec = 0, totDue = 0;
+          list.forEach(function(e) {
+            var amt = Number(e.amount) || 0;
+            var rec = Math.min(amt, Number(e.received) || 0);
+            totAmt += amt;
+            totRec += rec;
+            totDue += Math.max(0, amt - rec);
+          });
+          var txt = '*' + t.sheetTitle + '* (' + (activeAcc ? activeAcc.ownerName : '') + ')\\n' +
+            t.year + ': ' + (fy === 'all' ? 'All' : fy) + '\\n' +
+            t.selectFarmer + ': ' + (ff === 'all' ? t.allFarmers : ff) + '\\n' +
+            'Entries: ' + list.length + '\\n' +
+            '--------------------------------\\n' +
+            t.total + ': ₹ ' + totAmt.toLocaleString('en-IN') + '\\n' +
+            t.received + ': ₹ ' + totRec.toLocaleString('en-IN') + '\\n' +
+            '*' + t.due + ': ₹ ' + totDue.toLocaleString('en-IN') + '*\\n' +
+            '--------------------------------\\nSmartHub Tractor Hisab Khata';
+          window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(txt), '_blank');
+        });
+
+        document.getElementById('tk-btn-backup-json').addEventListener('click', function() {
+          if (!activeAcc) return;
+          var payload = {
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            account: activeAcc,
+            data: userData
+          };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'Tractor_Hisab_Backup_' + (activeAcc.mobile || 'owner') + '_' + new Date().toISOString().split('T')[0] + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast('JSON backup downloaded!', 'success');
+        });
+
+        document.getElementById('tk-input-restore-json').addEventListener('change', function(ev) {
+          var file = ev.target.files && ev.target.files[0];
+          if (!file || !activeAcc) return;
+          var reader = new FileReader();
+          reader.onload = function(e) {
+            try {
+              var parsed = JSON.parse(e.target.result);
+              var d = parsed && parsed.data ? parsed.data : parsed;
+              if (!d || !Array.isArray(d.entries)) {
+                toast('Invalid backup JSON file!', 'error');
+                return;
+              }
+              userData = {
+                farmers: Array.isArray(d.farmers) ? d.farmers : [],
+                entries: d.entries
+              };
+              saveUserData();
+              refreshDropdowns();
+              renderSheet();
+              toast('Backup restored (' + userData.entries.length + ' entries)!', 'success');
+            } catch (err) {
+              toast('Could not parse JSON backup', 'error');
+            }
+          };
+          reader.readAsText(file);
+          ev.target.value = '';
+        });
+
+        // Init
+        loadAccounts();
+        try {
+          var sess = JSON.parse(localStorage.getItem(SESS_KEY));
+          if (sess && sess.activeAccountId) {
+            var acc = accounts.find(function(a) { return a.id === sess.activeAccountId; });
+            if (acc) {
+              activeAcc = acc;
+              loadUserData(acc.id);
+            }
+          }
+        } catch (e) {}
+
+        applyLanguageUI();
+        updateAuthView();
+        resetEntryForm();
       })();
     `
   }
