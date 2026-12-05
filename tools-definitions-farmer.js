@@ -2483,6 +2483,7 @@ module.exports = {
   // 9. Tractor Hisab Khata & Ledger (Complete Owner Sign-In + Multi-Farmer Ledger + PDF Statement)
   "tractor-hisab-khata": {
     extraHead: `
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
       <style>
         #tk-app { font-family: 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Plus Jakarta Sans', 'Inter', sans-serif; }
@@ -2816,7 +2817,10 @@ module.exports = {
                   <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; margin-top:0.75rem;">
                     <input type="text" class="form-control" id="tk-filter-search" placeholder="Search note / work / farmer..." style="flex:1 1 220px;">
                     <button type="button" class="btn btn-primary" id="tk-btn-print-pdf" style="background:#15803d; border:none;">
-                      🖨️ Print / Save PDF Report
+                      📥 Download PDF Ledger
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="tk-btn-browser-print">
+                      🖨️ Print
                     </button>
                     <button type="button" class="btn btn-success" id="tk-btn-whatsapp" style="background:#25D366; color:#fff; border:none;">
                       💬 WhatsApp
@@ -3458,6 +3462,7 @@ module.exports = {
               '<td class="' + stClass + '" style="white-space:nowrap;">' + esc(stLabel) + '</td>' +
               '<td class="tk-no-print" style="text-align:right; white-space:nowrap;">' +
                 '<button type="button" class="btn btn-sm tk-act-wa" data-id="' + esc(e.id) + '" title="Send on WhatsApp" style="padding:0.15rem 0.42rem; font-size:0.75rem; background:#25D366; color:#fff; border:none;">💬</button> ' +
+                '<button type="button" class="btn btn-sm btn-secondary tk-act-dl" data-farmer="' + esc(e.farmer) + '" title="Download Farmer Ledger PDF" style="padding:0.15rem 0.42rem; font-size:0.75rem;">📥</button> ' +
                 (due > 0 ? '<button type="button" class="btn btn-sm btn-secondary tk-act-pay" data-id="' + esc(e.id) + '" title="Receive Payment" style="padding:0.15rem 0.4rem; font-size:0.75rem;">💰</button> ' : '') +
                 '<button type="button" class="btn btn-sm btn-secondary tk-act-edit" data-id="' + esc(e.id) + '" title="Edit" style="padding:0.15rem 0.4rem; font-size:0.75rem;">✏️</button> ' +
                 '<button type="button" class="btn btn-sm btn-secondary tk-act-del" data-id="' + esc(e.id) + '" title="Delete" style="padding:0.15rem 0.4rem; font-size:0.75rem; color:#dc2626;">🗑️</button>' +
@@ -3484,6 +3489,9 @@ module.exports = {
 
           tbody.querySelectorAll('.tk-act-wa').forEach(function(btn) {
             btn.addEventListener('click', function() { sendRowWhatsApp(btn.dataset.id); });
+          });
+          tbody.querySelectorAll('.tk-act-dl').forEach(function(btn) {
+            btn.addEventListener('click', function() { downloadLedgerPdf(btn.dataset.farmer); });
           });
           tbody.querySelectorAll('.tk-act-pay').forEach(function(btn) {
             btn.addEventListener('click', function() { openPayModal(btn.dataset.id); });
@@ -3896,8 +3904,72 @@ module.exports = {
           toast('Profile updated!', 'success');
         });
 
+        function downloadLedgerPdf(farmerOverride) {
+          var filterFarmerEl = document.getElementById('tk-filter-farmer');
+          var prevFarmer = filterFarmerEl ? filterFarmerEl.value : 'all';
+          if (farmerOverride && filterFarmerEl) {
+            filterFarmerEl.value = farmerOverride;
+            renderSheet();
+          }
+
+          var targetFarmer = farmerOverride || (filterFarmerEl && filterFarmerEl.value !== 'all' ? filterFarmerEl.value : 'All_Farmers');
+          var safeFarmer = String(targetFarmer).replace(/[^a-zA-Z0-9_-]+/g, '_');
+          var filename = 'Tractor_Hisab_' + safeFarmer + '_' + new Date().toISOString().split('T')[0] + '.pdf';
+          var element = document.getElementById('tk-print-sheet');
+
+          function restoreFilter() {
+            if (farmerOverride && filterFarmerEl) {
+              filterFarmerEl.value = prevFarmer;
+              renderSheet();
+            }
+          }
+
+          toast('Generating PDF ledger...', 'info');
+          if (typeof html2pdf !== 'undefined' && element) {
+            var opt = {
+              margin: [8, 8, 8, 8],
+              filename: filename,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                letterRendering: true,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: '#ffffff',
+                onclone: function(clonedDoc) {
+                  clonedDoc.querySelectorAll('.tk-no-print').forEach(function(el) {
+                    el.style.display = 'none';
+                  });
+                  var cp = clonedDoc.getElementById('tk-print-sheet');
+                  if (cp) {
+                    cp.style.boxShadow = 'none';
+                    cp.style.margin = '0';
+                    cp.style.width = '100%';
+                    cp.style.maxWidth = 'none';
+                  }
+                }
+              },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save().then(function() {
+              restoreFilter();
+              toast('Ledger PDF downloaded!', 'success');
+            }).catch(function() {
+              restoreFilter();
+              window.print();
+            });
+          } else {
+            window.print();
+            setTimeout(restoreFilter, 500);
+          }
+        }
+
         // Print / PDF / CSV / WhatsApp / Backup
         document.getElementById('tk-btn-print-pdf').addEventListener('click', function() {
+          downloadLedgerPdf(null);
+        });
+        document.getElementById('tk-btn-browser-print').addEventListener('click', function() {
           window.print();
         });
 
