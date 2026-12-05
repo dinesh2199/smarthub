@@ -188,8 +188,15 @@
         .tk-saved-acc:hover { border-color:#15803d; }
         .tk-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid #16a34a; background:#dcfce7; display:flex; align-items:center; justify-content:center; font-weight:800; color:#15803d; flex-shrink:0; overflow:hidden; }
         .tk-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
-        .tk-layout { display:grid; grid-template-columns:minmax(310px, 410px) 1fr; gap:1.25rem; align-items:start; }
-        @media (max-width: 980px) { .tk-layout { grid-template-columns:1fr; } }
+        .tk-layout { display:flex; flex-direction:column; gap:1rem; }
+        .tk-entry-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0.75rem; }
+        .tk-span-2 { grid-column:span 2; }
+        @media (max-width: 820px) { .tk-entry-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 540px) { .tk-entry-grid { grid-template-columns:1fr; } .tk-span-2 { grid-column:span 1; } }
+        .tk-filter-toggle { width:100%; background:transparent; border:none; padding:0; margin:0; display:flex; align-items:center; justify-content:space-between; gap:0.65rem; cursor:pointer; text-align:left; font:inherit; color:var(--text-main); }
+        .tk-filter-pill { font-size:0.75rem; font-weight:700; color:#15803d; background:#dcfce7; padding:0.2rem 0.6rem; border-radius:9999px; white-space:nowrap; }
+        .tk-filter-arrow { font-size:0.85rem; font-weight:800; color:var(--text-muted); transition:transform .2s; }
+        .tk-filter-toggle[aria-expanded="true"] .tk-filter-arrow { transform:rotate(180deg); }
         .tk-card { background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; margin-bottom:1rem; }
         .tk-card-title { font-size:0.95rem; font-weight:800; color:var(--text-main); margin:0 0 0.75rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; }
         .tk-mode-pills { display:flex; gap:0.35rem; background:var(--bg-surface-alt); padding:0.3rem; border-radius:var(--radius-sm); border:1px solid var(--border-color); margin-bottom:0.85rem; }
@@ -554,7 +561,7 @@
           </div>
 
           <div class="tk-layout">
-            <!-- LEFT COLUMN: ENTRY FORM & FILTERS -->
+            <!-- TOP SECTION: ADD ENTRY & COLLAPSIBLE FILTERS/EXPORT -->
             <div class="tk-no-print">
               <div class="tk-card">
                 <div class="tk-card-title">
@@ -562,166 +569,172 @@
                   <span class="badge badge-primary" id="tk-edit-badge" style="display:none; background:#f59e0b; color:#fff;">Editing</span>
                 </div>
 
-                <div class="form-row">
-                  <div class="form-group" style="margin-bottom:0.7rem;">
+                <div class="tk-entry-grid">
+                  <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label" id="tk-lbl-date">તારીખ (Date)</label>
                     <input type="date" class="form-control" id="tk-date">
                   </div>
-                  <div class="form-group" style="margin-bottom:0.7rem;">
+                  <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label" id="tk-lbl-year">વર્ષ (Year / Season)</label>
                     <input type="text" class="form-control" id="tk-year" value="2026-27" placeholder="2026-27">
                   </div>
-                </div>
-
-                <div class="form-group" style="margin-bottom:0.7rem;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-                    <label class="form-label" style="margin:0;" id="tk-lbl-farmer">ખેડૂત (Farmer) *</label>
-                    <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-toggle-add-farmer" style="padding:0.15rem 0.55rem; font-size:0.75rem;">+ નવો ખેડૂત</button>
-                  </div>
-                  <select class="form-control" id="tk-farmer-select"></select>
-                  <div id="tk-quick-add-farmer" style="display:none; margin-top:0.5rem; padding:0.6rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-sm);">
-                    <div class="form-row" style="margin-bottom:0.45rem;">
-                      <input type="text" class="form-control" id="tk-new-farmer-name" placeholder="Farmer Name (e.g. Hachi)">
-                      <input type="text" class="form-control" id="tk-new-farmer-phone" placeholder="Mobile (Optional)">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                      <label class="form-label" style="margin:0;" id="tk-lbl-farmer">ખેડૂત (Farmer) *</label>
+                      <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-toggle-add-farmer" style="padding:0.12rem 0.5rem; font-size:0.74rem;">+ નવો ખેડૂત</button>
                     </div>
-                    <div style="display:flex; gap:0.4rem;">
-                      <button type="button" class="btn btn-sm btn-primary" id="tk-btn-save-farmer" style="background:#15803d; border:none;">Save Farmer</button>
-                      <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-cancel-farmer">Cancel</button>
-                    </div>
+                    <select class="form-control" id="tk-farmer-select"></select>
                   </div>
                 </div>
 
-                <div class="form-group" style="margin-bottom:0.7rem;">
-                  <label class="form-label" id="tk-lbl-work">કામ / ઉપકરણ (Work / Implement)</label>
-                  <select class="form-control" id="tk-work-select">
-                    <option value="અન્ય ઉપકરણ">અન્ય ઉપકરણ (Other Implement)</option>
-                    <option value="રોટાવેટર">રોટાવેટર (Rotavator)</option>
-                    <option value="રાપ">રાપ (Raap / Blade Harrow)</option>
-                    <option value="હળ / ખેડ">હળ / ખેડ (Plough / Hal)</option>
-                    <option value="કલ્ટીવેટર">કલ્ટીવેટર (Cultivator)</option>
-                    <option value="વાવેતર / ઓરણી">વાવેતર / ઓરણી (Seed Drill)</option>
-                    <option value="હેરો">હેરો (Disc Harrow)</option>
-                    <option value="ટ્રોલી ભાડું">ટ્રોલી ભાડું (Trolley)</option>
-                    <option value="થ્રેશર">થ્રેશર (Thresher)</option>
-                    <option value="__custom__">✏️ Custom Work Name...</option>
-                  </select>
-                  <input type="text" class="form-control" id="tk-work-custom" style="display:none; margin-top:0.45rem;" placeholder="Enter custom work name">
-                </div>
-
-                <div class="tk-mode-pills">
-                  <button type="button" class="tk-mode-pill active" data-unit-mode="time" id="tk-umode-time">⏱️ કલાક/મિનિટ</button>
-                  <button type="button" class="tk-mode-pill" data-unit-mode="day" id="tk-umode-day">📅 દિવસ</button>
-                  <button type="button" class="tk-mode-pill" data-unit-mode="area" id="tk-umode-area">🌾 વીઘા/એકર</button>
-                </div>
-
-                <div id="tk-inputs-time" class="form-row">
-                  <div class="form-group" style="margin-bottom:0.7rem;">
-                    <label class="form-label" id="tk-lbl-hrs">કલાક (Hours)</label>
-                    <input type="number" class="form-control" id="tk-hrs" min="0" value="1" step="1">
+                <div id="tk-quick-add-farmer" style="display:none; margin-top:0.65rem; padding:0.6rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+                  <div class="form-row" style="margin-bottom:0.45rem;">
+                    <input type="text" class="form-control" id="tk-new-farmer-name" placeholder="Farmer Name (e.g. Hachi)">
+                    <input type="text" class="form-control" id="tk-new-farmer-phone" placeholder="Mobile (Optional)">
                   </div>
-                  <div class="form-group" style="margin-bottom:0.7rem;">
-                    <label class="form-label" id="tk-lbl-mins">મિનિટ (Minutes)</label>
-                    <input type="number" class="form-control" id="tk-mins" min="0" max="59" value="0" step="1">
+                  <div style="display:flex; gap:0.4rem;">
+                    <button type="button" class="btn btn-sm btn-primary" id="tk-btn-save-farmer" style="background:#15803d; border:none;">Save Farmer</button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-cancel-farmer">Cancel</button>
                   </div>
                 </div>
 
-                <div id="tk-inputs-day" style="display:none;">
-                  <div class="form-group" style="margin-bottom:0.7rem;">
-                    <label class="form-label" id="tk-lbl-days">કુલ દિવસ (Days)</label>
-                    <input type="number" class="form-control" id="tk-days" min="0" value="1" step="0.5">
-                  </div>
-                </div>
-
-                <div id="tk-inputs-area" class="form-row" style="display:none;">
-                  <div class="form-group" style="margin-bottom:0.7rem;">
-                    <label class="form-label" id="tk-lbl-area">જમીન (Area)</label>
-                    <input type="number" class="form-control" id="tk-area-val" min="0" value="2" step="0.25">
-                  </div>
-                  <div class="form-group" style="margin-bottom:0.7rem;">
-                    <label class="form-label" id="tk-lbl-area-unit">એકમ (Unit)</label>
-                    <select class="form-control" id="tk-area-unit">
-                      <option value="વીઘા">વીઘા (Bigha)</option>
-                      <option value="એકર">એકર (Acre)</option>
+                <div class="tk-entry-grid" style="margin-top:0.75rem;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" id="tk-lbl-work">કામ / ઉપકરણ (Work / Implement)</label>
+                    <select class="form-control" id="tk-work-select">
+                      <option value="અન્ય ઉપકરણ">અન્ય ઉપકરણ (Other Implement)</option>
+                      <option value="રોટાવેટર">રોટાવેટર (Rotavator)</option>
+                      <option value="રાપ">રાપ (Raap / Blade Harrow)</option>
+                      <option value="હળ / ખેડ">હળ / ખેડ (Plough / Hal)</option>
+                      <option value="કલ્ટીવેટર">કલ્ટીવેટર (Cultivator)</option>
+                      <option value="વાવેતર / ઓરણી">વાવેતર / ઓરણી (Seed Drill)</option>
+                      <option value="હેરો">હેરો (Disc Harrow)</option>
+                      <option value="ટ્રોલી ભાડું">ટ્રોલી ભાડું (Trolley)</option>
+                      <option value="થ્રેશર">થ્રેશર (Thresher)</option>
+                      <option value="__custom__">✏️ Custom Work Name...</option>
                     </select>
+                    <input type="text" class="form-control" id="tk-work-custom" style="display:none; margin-top:0.45rem;" placeholder="Enter custom work name">
+                  </div>
+
+                  <div class="tk-span-2">
+                    <label class="form-label">હિસાબનો પ્રકાર અને સમય / રકબા</label>
+                    <div class="tk-mode-pills" style="margin-bottom:0.5rem;">
+                      <button type="button" class="tk-mode-pill active" data-unit-mode="time" id="tk-umode-time">⏱️ કલાક/મિનિટ</button>
+                      <button type="button" class="tk-mode-pill" data-unit-mode="day" id="tk-umode-day">📅 દિવસ</button>
+                      <button type="button" class="tk-mode-pill" data-unit-mode="area" id="tk-umode-area">🌾 વીઘા/એકર</button>
+                    </div>
+                    <div id="tk-inputs-time" class="form-row">
+                      <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" id="tk-lbl-hrs">કલાક (Hours)</label>
+                        <input type="number" class="form-control" id="tk-hrs" min="0" value="1" step="1">
+                      </div>
+                      <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" id="tk-lbl-mins">મિનિટ (Minutes)</label>
+                        <input type="number" class="form-control" id="tk-mins" min="0" max="59" value="0" step="1">
+                      </div>
+                    </div>
+                    <div id="tk-inputs-day" style="display:none;">
+                      <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" id="tk-lbl-days">કુલ દિવસ (Days)</label>
+                        <input type="number" class="form-control" id="tk-days" min="0" value="1" step="0.5">
+                      </div>
+                    </div>
+                    <div id="tk-inputs-area" class="form-row" style="display:none;">
+                      <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" id="tk-lbl-area">જમીન (Area)</label>
+                        <input type="number" class="form-control" id="tk-area-val" min="0" value="2" step="0.25">
+                      </div>
+                      <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" id="tk-lbl-area-unit">એકમ (Unit)</label>
+                        <select class="form-control" id="tk-area-unit">
+                          <option value="વીઘા">વીઘા (Bigha)</option>
+                          <option value="એકર">એકર (Acre)</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="form-row">
-                  <div class="form-group" style="margin-bottom:0.7rem;">
+                <div class="tk-entry-grid" style="margin-top:0.75rem;">
+                  <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label" id="tk-lbl-rate">દર (Rate ₹)</label>
                     <input type="number" class="form-control" id="tk-rate" min="0" value="800" step="50">
                   </div>
-                  <div class="form-group" style="margin-bottom:0.7rem;">
+                  <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label" id="tk-lbl-amount">કુલ રકમ (Amount ₹)</label>
                     <input type="number" class="form-control" id="tk-amount" min="0" value="800" step="1">
                   </div>
-                </div>
-
-                <div class="form-group" style="margin-bottom:0.7rem;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-                    <label class="form-label" style="margin:0;" id="tk-lbl-received">મળેલી રકમ (Received ₹)</label>
-                    <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-full-paid" style="padding:0.15rem 0.55rem; font-size:0.74rem;">✓ Full Paid</button>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                      <label class="form-label" style="margin:0;" id="tk-lbl-received">મળેલી રકમ (Received ₹)</label>
+                      <button type="button" class="btn btn-sm btn-secondary" id="tk-btn-full-paid" style="padding:0.12rem 0.5rem; font-size:0.72rem;">✓ Full Paid</button>
+                    </div>
+                    <input type="number" class="form-control" id="tk-received" min="0" value="0" step="10">
                   </div>
-                  <input type="number" class="form-control" id="tk-received" min="0" value="0" step="10">
                 </div>
 
-                <div class="form-group" style="margin-bottom:0.85rem;">
-                  <label class="form-label" id="tk-lbl-note">નોંધ / ખેતરનું નામ (Note)</label>
-                  <input type="text" class="form-control" id="tk-note" placeholder="उदा. Dhoriya, Vavetar oto, Baju maa">
-                </div>
-
-                <div style="display:flex; gap:0.5rem;">
-                  <button type="button" class="btn btn-primary" id="tk-btn-save-entry" style="flex:1; background:#15803d; border:none;">
-                    💾 Save Entry (સેવ કરો)
-                  </button>
-                  <button type="button" class="btn btn-secondary" id="tk-btn-cancel-edit" style="display:none;">
-                    Cancel
-                  </button>
+                <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:0.75rem; margin-top:0.75rem;">
+                  <div class="form-group" style="flex:1 1 240px; margin-bottom:0;">
+                    <label class="form-label" id="tk-lbl-note">નોંધ / ખેતરનું નામ (Note)</label>
+                    <input type="text" class="form-control" id="tk-note" placeholder="उदा. Dhoriya, Vavetar oto, Baju maa">
+                  </div>
+                  <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn btn-primary" id="tk-btn-save-entry" style="background:#15803d; border:none; white-space:nowrap;">
+                      💾 Save Entry (સેવ કરો)
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="tk-btn-cancel-edit" style="display:none;">
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <!-- Filter & Export Card -->
-              <div class="tk-card">
-                <div class="tk-card-title">
-                  <span id="tk-filter-title">🔍 ફિલ્ટર અને રિપોર્ટ (Filters &amp; Export)</span>
-                </div>
-                <div class="form-row">
-                  <div class="form-group" style="margin-bottom:0.65rem;">
-                    <label class="form-label" id="tk-lbl-f-year">વર્ષ (Year)</label>
-                    <select class="form-control" id="tk-filter-year"></select>
-                  </div>
-                  <div class="form-group" style="margin-bottom:0.65rem;">
-                    <label class="form-label" id="tk-lbl-f-status">સ્ટેટસ (Status)</label>
-                    <select class="form-control" id="tk-filter-status">
-                      <option value="all">બધી એન્ટ્રી (All)</option>
-                      <option value="pending">બાકી (Pending / Partial)</option>
-                      <option value="paid">પૂર્ણ ચૂકવેલ (Paid)</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="form-group" style="margin-bottom:0.65rem;">
-                  <label class="form-label" id="tk-lbl-f-farmer">ખેડૂત પસંદ કરો (Select Farmer)</label>
-                  <select class="form-control" id="tk-filter-farmer"></select>
-                </div>
-                <div class="form-group" style="margin-bottom:0.85rem;">
-                  <input type="text" class="form-control" id="tk-filter-search" placeholder="Search note / work / farmer...">
-                </div>
+              <!-- Collapsible Filter & Export Card (Click to Show/Hide) -->
+              <div class="tk-card" style="margin-bottom:0;">
+                <button type="button" class="tk-filter-toggle" id="tk-filter-toggle-btn" aria-expanded="false" aria-controls="tk-filter-body">
+                  <span style="font-size:0.95rem; font-weight:800; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                    <span id="tk-filter-title">🔍 ફિલ્ટર અને રિપોર્ટ (Filters &amp; Export)</span>
+                    <span class="tk-filter-pill" id="tk-filter-summary-pill">2026-27 • બધા ખેડૂત</span>
+                  </span>
+                  <span class="tk-filter-arrow" id="tk-filter-arrow">▼</span>
+                </button>
 
-                <div style="display:flex; flex-direction:column; gap:0.5rem;">
-                  <button type="button" class="btn btn-primary" id="tk-btn-print-pdf" style="background:#15803d; border:none;">
-                    🖨️ Print / Save PDF Report (PDF ડાઉનલોડ)
-                  </button>
-                  <button type="button" class="btn btn-success" id="tk-btn-whatsapp" style="background:#25D366; color:#fff; border:none;">
-                    💬 Share Statement on WhatsApp
-                  </button>
-                  <button type="button" class="btn btn-secondary" id="tk-btn-export-csv">
-                    📊 Export Excel (CSV)
-                  </button>
+                <div id="tk-filter-body" style="display:none; margin-top:0.9rem; padding-top:0.85rem; border-top:1px solid var(--border-color);">
+                  <div class="tk-entry-grid">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" id="tk-lbl-f-year">વર્ષ (Year)</label>
+                      <select class="form-control" id="tk-filter-year"></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" id="tk-lbl-f-farmer">ખેડૂત પસંદ કરો (Select Farmer)</label>
+                      <select class="form-control" id="tk-filter-farmer"></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" id="tk-lbl-f-status">સ્ટેટસ (Status)</label>
+                      <select class="form-control" id="tk-filter-status">
+                        <option value="all">બધી એન્ટ્રી (All)</option>
+                        <option value="pending">બાકી (Pending / Partial)</option>
+                        <option value="paid">પૂર્ણ ચૂકવેલ (Paid)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; margin-top:0.75rem;">
+                    <input type="text" class="form-control" id="tk-filter-search" placeholder="Search note / work / farmer..." style="flex:1 1 220px;">
+                    <button type="button" class="btn btn-primary" id="tk-btn-print-pdf" style="background:#15803d; border:none;">
+                      🖨️ Print / Save PDF Report
+                    </button>
+                    <button type="button" class="btn btn-success" id="tk-btn-whatsapp" style="background:#25D366; color:#fff; border:none;">
+                      💬 WhatsApp
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="tk-btn-export-csv">
+                      📊 Excel (CSV)
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- RIGHT COLUMN: LIVE PDF-STYLE STATEMENT SHEET -->
+            <!-- BELOW FILTERS: FULL-WIDTH LIVE PDF-STYLE STATEMENT SHEET (ALL DATA) -->
             <div class="tk-sheet-col">
               <div class="tk-sheet" id="tk-print-sheet">
                 <div class="tk-sheet-top">
@@ -1612,6 +1625,11 @@
             '<div><strong>' + esc(t.status) + ':</strong> ' + esc(statusText) + '</div>' +
             '<div><strong>' + esc(t.createdAt) + ':</strong> ' + esc(formatNowStamp()) + '</div>';
 
+          var pillEl = document.getElementById('tk-filter-summary-pill');
+          if (pillEl) {
+            pillEl.textContent = yearText + ' • ' + farmerText + ' (' + list.length + ')';
+          }
+
           var totalAmt = 0;
           var totalRec = 0;
           var totalDue = 0;
@@ -2046,6 +2064,13 @@
         });
 
         document.getElementById('tk-btn-cancel-edit').addEventListener('click', resetEntryForm);
+
+        document.getElementById('tk-filter-toggle-btn').addEventListener('click', function() {
+          var body = document.getElementById('tk-filter-body');
+          var isOpen = body.style.display !== 'none';
+          body.style.display = isOpen ? 'none' : 'block';
+          this.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        });
 
         ['tk-filter-year', 'tk-filter-farmer', 'tk-filter-status'].forEach(function(id) {
           document.getElementById(id).addEventListener('change', renderSheet);
