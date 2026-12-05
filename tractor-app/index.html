@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Tractor Hisab Khata – Mobile App | SmartHub</title>
+  <meta name="description" content="Standalone Tractor Hisab Khata Mobile App with Owner Sign-In, multi-farmer ledger, direct WhatsApp bills, and PDF ledger download.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tractor Hisab">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #dcfce7;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    body.signed-in { padding-bottom: 78px; }
+
+    /* Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      padding: 0.65rem 0.9rem;
+      box-shadow: 0 2px 10px rgba(21, 128, 61, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+    .app-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .app-brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-brand-sub {
+      font-size: 0.7rem;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+    .app-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .lang-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      border-radius: 9999px;
+      padding: 0.26rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-pill.active { background: #ffffff; color: #15803d; }
+    .install-chip {
+      background: #facc15;
+      color: #14532d;
+      border: none;
+      border-radius: 9999px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.85rem;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin: 0 0 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .form-group { margin-bottom: 0.75rem; }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); background: #fff; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    @media (max-width: 720px) {
+      .form-grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .form-row, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.58rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-sm { padding: 0.32rem 0.62rem; font-size: 0.78rem; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn-wa { background: #25D366; color: #ffffff; border-color: #25D366; }
+    .btn-danger { color: var(--danger); }
+
+    .mode-pills {
+      display: flex;
+      gap: 0.3rem;
+      background: var(--surface-alt);
+      padding: 0.28rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+    .mode-pill {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.45rem 0.3rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mode-pill.active { background: var(--primary); color: #ffffff; }
+
+    /* Avatars & Saved Accounts */
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #16a34a;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .saved-acc {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      margin-bottom: 0.45rem;
+    }
+    .saved-acc:hover { border-color: var(--primary); }
+
+    /* Collapsible Filter Toggle */
+    .filter-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      cursor: pointer;
+      font: inherit;
+      color: var(--text);
+      text-align: left;
+    }
+    .filter-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.18rem 0.55rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    .filter-arrow { font-size: 0.82rem; font-weight: 800; color: var(--muted); transition: transform .2s; }
+    .filter-toggle[aria-expanded="true"] .filter-arrow { transform: rotate(180deg); }
+
+    /* Statement PDF Sheet */
+    .sheet {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+    }
+    .sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid #86efac;
+    }
+    .sheet-heading { font-size: 1.12rem; font-weight: 800; color: #15803d; margin-bottom: 0.3rem; text-align: right; }
+    .sheet-owner-row { display: inline-flex; align-items: center; gap: 0.5rem; justify-content: flex-end; }
+    .sheet-owner-name { font-size: 0.92rem; font-weight: 800; color: #166534; }
+    .meta-box {
+      margin-top: 0.75rem;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.8rem; }
+    .kpi-card {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      text-align: center;
+    }
+    .kpi-label { font-size: 0.75rem; color: #4b5563; font-weight: 600; margin-bottom: 0.15rem; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; }
+
+    .table-wrap { overflow-x: auto; margin-top: 0.85rem; }
+    .khata-table { width: 100%; border-collapse: collapse; font-size: 0.79rem; color: #111827; }
+    .khata-table th {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 800;
+      text-align: left;
+      padding: 0.48rem 0.4rem;
+      border-bottom: 1.5px solid #86efac;
+      white-space: nowrap;
+    }
+    .khata-table td { padding: 0.45rem 0.4rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+    .khata-table tr.note-row td {
+      padding: 0.2rem 0.4rem 0.45rem;
+      font-size: 0.74rem;
+      color: #475569;
+      border-bottom: 1px solid #cbd5e1;
+      background: #fafafa;
+    }
+    .khata-table tr.total-row td {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 800;
+      border-top: 1.5px solid #86efac;
+      border-bottom: 1.5px solid #86efac;
+      padding: 0.5rem 0.4rem;
+    }
+    .badge-paid { color: #15803d; font-weight: 700; }
+    .badge-due { color: #b91c1c; font-weight: 700; }
+    .badge-partial { color: #b45309; font-weight: 700; }
+
+    /* Farmers Directory */
+    .farmer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav.show { display: grid; }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 0.48rem 0.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-tab .tab-ico { font-size: 1.15rem; line-height: 1; }
+    .nav-tab.active { color: var(--primary); }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 1.15rem;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.22);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .toast-box {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-box.show { display: block; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 9mm; }
+      html, body { background: #fff !important; color: #000 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print, .app-header, .bottom-nav, .modal-backdrop, .toast-box { display: none !important; }
+      .app-container { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+      .sheet { border: 1px solid #d1d5db !important; box-shadow: none !important; padding: 10px !important; }
+      .khata-table { font-size: 10.5px !important; }
+      .khata-table th, .khata-table td { padding: 4px 4px !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="app-brand">
+      <img src="icon-192.png" alt="Tractor Hisab">
+      <div style="min-width:0;">
+        <div class="app-brand-title" id="app-title">ટ્રેક્ટર હિસાબ ખાતા</div>
+        <div class="app-brand-sub" id="app-sub">SmartHub Mobile App</div>
+      </div>
+    </div>
+    <div class="app-header-right">
+      <button type="button" class="lang-pill active" data-lang="gu">ગુજ</button>
+      <button type="button" class="lang-pill" data-lang="hi">हिं</button>
+      <button type="button" class="lang-pill" data-lang="en">EN</button>
+      <button type="button" class="install-chip" id="btn-install-app">📲 Install</button>
+    </div>
+  </header>
+
+  <div class="toast-box no-print" id="app-toast"></div>
+
+  <main class="app-container">
+    <!-- AUTH PANEL -->
+    <section id="auth-panel" class="card no-print" style="max-width:520px; margin:0.6rem auto;">
+      <div style="text-align:center; margin-bottom:1rem;">
+        <img src="icon-192.png" alt="" style="width:62px; height:62px; border-radius:16px; box-shadow:0 4px 12px rgba(21,128,61,0.22);">
+        <h1 style="font-size:1.22rem; font-weight:800; margin:0.5rem 0 0.2rem;" id="lbl-auth-title">ટ્રેક્ટર હિસાબ - Owner Sign In</h1>
+        <p style="font-size:0.82rem; color:var(--muted); margin:0;" id="lbl-auth-sub">દરેક ટ્રેક્ટર માલિકનું અલગ ખાતું અને બધો ડેટા સુરક્ષિત સેવ થાય છે.</p>
+      </div>
+
+      <div class="mode-pills">
+        <button type="button" class="mode-pill active" id="tab-signin">🔑 Sign In (લોગિન)</button>
+        <button type="button" class="mode-pill" id="tab-signup">✨ New Account (નવું ખાતું)</button>
+      </div>
+
+      <div id="signin-box">
+        <div id="saved-accounts-wrap" style="display:none; margin-bottom:0.8rem;">
+          <div class="form-label" id="lbl-saved-acc" style="color:var(--muted);">સેવ થયેલા એકાઉન્ટ (ક્લિક કરીને પસંદ કરો):</div>
+          <div id="saved-accounts-list"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-si-mob">Mobile Number / User ID (મોબાઇલ નંબર)</label>
+          <input type="text" class="form-control" id="si-mobile" placeholder="Enter your mobile number">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-si-pin">4-Digit PIN (પિન)</label>
+          <input type="password" class="form-control" id="si-pin" maxlength="8" inputmode="numeric" placeholder="****">
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-signin" style="width:100%;">🔓 Sign In &amp; Open App</button>
+      </div>
+
+      <div id="signup-box" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Owner Full Name (માલિકનું પૂરું નામ) *</label>
+          <input type="text" class="form-control" id="su-name" placeholder="Enter owner full name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Mobile Number (મોબાઇલ) *</label>
+            <input type="text" class="form-control" id="su-mobile" placeholder="10-digit mobile number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Create 4+ Digit PIN *</label>
+            <input type="password" class="form-control" id="su-pin" maxlength="8" inputmode="numeric" placeholder="4-digit PIN">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profile Photo (ફોટો - Optional)</label>
+          <input type="file" class="form-control" id="su-photo" accept="image/*" style="padding:0.38rem;">
+        </div>
+        <div id="su-photo-preview" style="display:none; align-items:center; gap:0.6rem; margin-bottom:0.8rem;">
+          <div class="avatar" id="su-avatar-box"></div>
+          <span style="font-size:0.8rem; color:var(--primary); font-weight:700;">Photo Ready ✓</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-signup" style="width:100%;">✅ Create Account &amp; Start</button>
+      </div>
+    </section>
+
+    <!-- MAIN SIGNED-IN APP -->
+    <section id="main-app" style="display:none;">
+      <!-- TAB 1: LEDGER -->
+      <div id="view-ledger" class="app-view">
+        <!-- Collapsible Filters & Export -->
+        <div class="card no-print">
+          <button type="button" class="filter-toggle" id="btn-filter-toggle" aria-expanded="false">
+            <span style="font-size:0.93rem; font-weight:800; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <span id="lbl-filter-title">🔍 ફિલ્ટર અને રિપોર્ટ (Filters &amp; Export)</span>
+              <span class="filter-pill" id="filter-summary-pill">2026-27 • બધા ખેડૂત</span>
+            </span>
+            <span class="filter-arrow">▼</span>
+          </button>
+          <div id="filter-body" style="display:none; margin-top:0.85rem; padding-top:0.8rem; border-top:1px solid var(--border);">
+            <div class="form-grid-3">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">વર્ષ (Year)</label>
+                <select class="form-control" id="f-year"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">ખેડૂત પસંદ કરો (Farmer)</label>
+                <select class="form-control" id="f-farmer"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">સ્ટેટસ (Status)</label>
+                <select class="form-control" id="f-status">
+                  <option value="all">બધી એન્ટ્રી (All)</option>
+                  <option value="pending">બાકી (Pending / Partial)</option>
+                  <option value="paid">પૂર્ણ ચૂકવેલ (Paid)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem;">
+              <input type="text" class="form-control" id="f-search" placeholder="Search note / work / farmer..." style="flex:1 1 190px;">
+              <button type="button" class="btn btn-primary" id="btn-dl-pdf">📥 Download PDF Ledger</button>
+              <button type="button" class="btn" id="btn-print-pdf">🖨️ Print</button>
+              <button type="button" class="btn btn-wa" id="btn-wa-ledger">💬 WhatsApp</button>
+              <button type="button" class="btn" id="btn-csv">📊 CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Width Statement Sheet -->
+        <div class="sheet" id="print-sheet">
+          <div class="sheet-top">
+            <div style="display:inline-flex; align-items:center; gap:0.4rem;">
+              <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <rect x="0" y="0" width="40" height="40" rx="11" fill="#15803d"/>
+                <circle cx="20" cy="20" r="5" fill="#ffffff"/>
+                <circle cx="20" cy="9" r="2.5" fill="#bbf7d0"/>
+                <circle cx="10" cy="18" r="2.5" fill="#bbf7d0"/>
+                <circle cx="30" cy="18" r="2.5" fill="#bbf7d0"/>
+                <circle cx="14" cy="30" r="2.5" fill="#bbf7d0"/>
+                <circle cx="26" cy="30" r="2.5" fill="#bbf7d0"/>
+              </svg>
+              <span style="font-weight:800; font-size:1.1rem; color:#0f172a;">Smart<span style="color:#15803d;">Hub</span></span>
+            </div>
+            <div>
+              <div class="sheet-heading" id="sheet-title">🚜 ટ્રેક્ટર હિસાબ</div>
+              <div class="sheet-owner-row">
+                <div class="avatar" id="sheet-avatar" style="width:34px; height:34px;"></div>
+                <span class="sheet-owner-name" id="sheet-owner-name">Owner</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta-box" id="sheet-meta"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" id="lbl-kpi-due">બાકી</div>
+              <div class="kpi-val" id="kpi-due" style="color:#b91c1c;">₹ 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" id="lbl-kpi-rec">મળેલી રકમ</div>
+              <div class="kpi-val" id="kpi-rec" style="color:#15803d;">₹ 0</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="khata-table">
+              <thead id="tbl-head"></thead>
+              <tbody id="tbl-body"></tbody>
+              <tfoot id="tbl-foot"></tfoot>
+            </table>
+          </div>
+
+          <div id="empty-msg" style="display:none; text-align:center; padding:1.6rem 0.75rem; color:var(--muted); font-size:0.86rem;">
+            No entries yet. Tap <strong>➕ નવી એન્ટ્રી</strong> below to add your first entry!
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ADD / EDIT ENTRY -->
+      <div id="view-add" class="app-view no-print" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span id="form-title">➕ નવી કામ એન્ટ્રી ઉમેરો</span>
+            <span id="edit-badge" style="display:none; font-size:0.75rem; background:#f59e0b; color:#fff; padding:0.15rem 0.5rem; border-radius:9999px;">Editing</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">તારીખ (Date)</label>
+              <input type="date" class="form-control" id="e-date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">વર્ષ (Year)</label>
+              <input type="text" class="form-control" id="e-year" value="2026-27">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem; gap:0.35rem;">
+              <label class="form-label" style="margin:0;">ખેડૂત (Farmer) *</label>
+              <div style="display:flex; gap:0.25rem;">
+                <button type="button" class="btn btn-sm" id="btn-edit-f-phone">📞</button>
+                <button type="button" class="btn btn-sm" id="btn-toggle-add-f">+ નવો ખેડૂત</button>
+              </div>
+            </div>
+            <select class="form-control" id="e-farmer"></select>
+            <div id="quick-add-f" style="display:none; margin-top:0.5rem; padding:0.65rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:9px;">
+              <div class="form-row" style="margin-bottom:0.45rem;">
+                <input type="text" class="form-control" id="new-f-name" placeholder="Farmer Name">
+                <input type="text" class="form-control" id="new-f-phone" placeholder="Mobile (WhatsApp)">
+              </div>
+              <div style="display:flex; gap:0.4rem;">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-save-f">Save Farmer</button>
+                <button type="button" class="btn btn-sm" id="btn-cancel-f">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">કામ / ઉપકરણ (Work / Implement)</label>
+            <select class="form-control" id="e-work">
+              <option value="અન્ય ઉપકરણ">અન્ય ઉપકરણ (Other Implement)</option>
+              <option value="રોટાવેટર">રોટાવેટર (Rotavator)</option>
+              <option value="રાપ">રાપ (Raap / Blade Harrow)</option>
+              <option value="હળ / ખેડ">હળ / ખેડ (Plough / Hal)</option>
+              <option value="કલ્ટીવેટર">કલ્ટીવેટર (Cultivator)</option>
+              <option value="વાવેતર / ઓરણી">વાવેતર / ઓરણી (Seed Drill)</option>
+              <option value="હેરો">હેરો (Disc Harrow)</option>
+              <option value="ટ્રોલી ભાડું">ટ્રોલી ભાડું (Trolley)</option>
+              <option value="થ્રેશર">થ્રેશર (Thresher)</option>
+              <option value="__custom__">✏️ Custom Work Name...</option>
+            </select>
+            <input type="text" class="form-control" id="e-work-custom" style="display:none; margin-top:0.45rem;" placeholder="Enter custom work name">
+          </div>
+
+          <label class="form-label">હિસાબનો પ્રકાર (Billing Unit)</label>
+          <div class="mode-pills">
+            <button type="button" class="mode-pill active" data-umode="time">⏱️ કલાક/મિનિટ</button>
+            <button type="button" class="mode-pill" data-umode="day">📅 દિવસ</button>
+            <button type="button" class="mode-pill" data-umode="area">🌾 વીઘા/એકર</button>
+          </div>
+
+          <div id="in-time" class="form-row">
+            <div class="form-group">
+              <label class="form-label">કલાક (Hours)</label>
+              <input type="number" class="form-control" id="e-hrs" min="0" value="1" step="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">મિનિટ (Minutes)</label>
+              <input type="number" class="form-control" id="e-mins" min="0" max="59" value="0" step="1">
+            </div>
+          </div>
+
+          <div id="in-day" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">કુલ દિવસ (Days)</label>
+              <input type="number" class="form-control" id="e-days" min="0" value="1" step="0.5">
+            </div>
+          </div>
+
+          <div id="in-area" class="form-row" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">જમીન (Area)</label>
+              <input type="number" class="form-control" id="e-area" min="0" value="2" step="0.25">
+            </div>
+            <div class="form-group">
+              <label class="form-label">એકમ (Unit)</label>
+              <select class="form-control" id="e-area-unit">
+                <option value="વીઘા">વીઘા (Bigha)</option>
+                <option value="એકર">એકર (Acre)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">દર (Rate ₹)</label>
+              <input type="number" class="form-control" id="e-rate" min="0" value="800" step="50">
+            </div>
+            <div class="form-group">
+              <label class="form-label">કુલ રકમ (Amount ₹)</label>
+              <input type="number" class="form-control" id="e-amount" min="0" value="800" step="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+              <label class="form-label" style="margin:0;">મળેલી રકમ (Received ₹)</label>
+              <button type="button" class="btn btn-sm" id="btn-full-paid">✓ Full Paid</button>
+            </div>
+            <input type="number" class="form-control" id="e-received" min="0" value="0" step="10">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">નોંધ / ખેતરનું નામ (Note)</label>
+            <input type="text" class="form-control" id="e-note" placeholder="e.g. Dhoriya, Vavetar oto">
+          </div>
+
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn btn-primary" id="btn-save-entry" style="flex:1;">💾 Save Entry (સેવ કરો)</button>
+            <button type="button" class="btn" id="btn-cancel-edit" style="display:none;">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: FARMERS DIRECTORY -->
+      <div id="view-farmers" class="app-view no-print" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span id="lbl-farmers-dir">👨‍🌾 ખેડૂતો (Farmers Directory)</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-dir-add-f">+ Add Farmer</button>
+          </div>
+          <div id="dir-add-box" style="display:none; margin-bottom:0.85rem; padding:0.7rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:9px;">
+            <div class="form-row" style="margin-bottom:0.45rem;">
+              <input type="text" class="form-control" id="dir-f-name" placeholder="Farmer Name">
+              <input type="text" class="form-control" id="dir-f-phone" placeholder="Mobile (WhatsApp)">
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-dir-save-f">Save Farmer</button>
+          </div>
+          <div id="farmers-dir-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: OWNER ACCOUNT & BACKUP -->
+      <div id="view-account" class="app-view no-print" style="display:none;">
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:0.85rem; margin-bottom:1rem;">
+            <div class="avatar" id="acc-avatar" style="width:58px; height:58px; font-size:1.15rem;"></div>
+            <div>
+              <div style="font-weight:800; font-size:1.05rem;" id="acc-name">Owner</div>
+              <div style="font-size:0.82rem; color:var(--muted);" id="acc-sub">Mobile</div>
+            </div>
+          </div>
+          <div style="display:grid; gap:0.55rem;">
+            <button type="button" class="btn" id="btn-edit-profile">✏️ Edit Profile / Photo / PIN</button>
+            <button type="button" class="btn btn-primary" id="btn-install-app-card">📲 Install Mobile App on Phone</button>
+            <button type="button" class="btn" id="btn-backup-json">💾 Backup All Data (JSON)</button>
+            <label class="btn" style="cursor:pointer;">
+              📥 Restore Backup (JSON)
+              <input type="file" id="input-restore-json" accept=".json,application/json" style="display:none;">
+            </label>
+            <a href="../tractor-hisab-khata.html" class="btn">🌐 Open Web Version (SmartHub)</a>
+            <button type="button" class="btn btn-danger" id="btn-signout">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav no-print" id="bottom-nav" aria-label="App Navigation">
+    <button type="button" class="nav-tab active" data-tab="ledger"><span class="tab-ico">📒</span><span id="nav-lbl-ledger">ખાતા</span></button>
+    <button type="button" class="nav-tab" data-tab="add"><span class="tab-ico">➕</span><span id="nav-lbl-add">એન્ટ્રી</span></button>
+    <button type="button" class="nav-tab" data-tab="farmers"><span class="tab-ico">👨‍🌾</span><span id="nav-lbl-farmers">ખેડૂતો</span></button>
+    <button type="button" class="nav-tab" data-tab="account"><span class="tab-ico">👤</span><span id="nav-lbl-account">એકાઉન્ટ</span></button>
+  </nav>
+
+  <!-- QUICK PAYMENT MODAL -->
+  <div class="modal-backdrop no-print" id="pay-modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 0.65rem; font-size:1.02rem; font-weight:800;">💰 જમા રકમ ઉમેરો (Record Payment)</h3>
+      <div id="pay-summary" style="font-size:0.83rem; color:var(--muted); margin-bottom:0.75rem;"></div>
+      <div class="form-group">
+        <label class="form-label">નવી મળેલી રકમ (Cash Received ₹)</label>
+        <input type="number" class="form-control" id="pay-input" min="0" step="10">
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btn-pay-save" style="flex:1;">Save Payment</button>
+        <button type="button" class="btn" id="btn-pay-full">Full Balance</button>
+        <button type="button" class="btn" id="btn-pay-close">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-backdrop no-print" id="profile-modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 0.75rem; font-size:1.02rem; font-weight:800;">✏️ Edit Owner Profile</h3>
+      <div class="form-group">
+        <label class="form-label">Owner Full Name *</label>
+        <input type="text" class="form-control" id="ep-name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mobile Number *</label>
+        <input type="text" class="form-control" id="ep-mobile">
+      </div>
+      <div class="form-group">
+        <label class="form-label">New PIN (Leave blank to keep same)</label>
+        <input type="password" class="form-control" id="ep-pin" maxlength="8" inputmode="numeric" placeholder="Optional new PIN">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Change Photo</label>
+        <input type="file" class="form-control" id="ep-photo" accept="image/*" style="padding:0.35rem;">
+      </div>
+      <div style="display:flex; gap:0.45rem;">
+        <button type="button" class="btn btn-primary" id="btn-ep-save" style="flex:1;">Save Profile</button>
+        <button type="button" class="btn" id="btn-ep-close">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL HELP MODAL -->
+  <div class="modal-backdrop no-print" id="install-modal">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+        <img src="icon-192.png" alt="" style="width:46px; height:46px; border-radius:11px;">
+        <div>
+          <h3 style="margin:0; font-size:1.02rem; font-weight:800;">📲 Install Tractor Hisab App</h3>
+          <div style="font-size:0.78rem; color:var(--muted);">Phone Home Screen par App jaisa chalayein</div>
+        </div>
+      </div>
+      <div style="font-size:0.84rem; line-height:1.55; background:var(--surface-alt); border:1px solid var(--border); border-radius:9px; padding:0.75rem; margin-bottom:0.85rem;">
+        <div><strong>Android (Chrome):</strong> Top-right <strong>⋮ Menu</strong> par tap karein → <strong>"Install app"</strong> ya <strong>"Add to Home screen"</strong> chunein.</div>
+        <div style="margin-top:0.45rem;"><strong>iPhone (Safari):</strong> Bottom <strong>Share (□↑)</strong> icon par tap karein → <strong>"Add to Home Screen"</strong> chunein.</div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-install-close" style="width:100%;">OK, Samajh Gaya</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var ACC_KEY = 'smarthub_tractor_khata_accounts_v1';
+      var SESS_KEY = 'smarthub_tractor_khata_session_v1';
+      var DATA_PREFIX = 'smarthub_tractor_khata_data_v1_';
+      var LANG_KEY = 'smarthub_tractor_khata_lang_v1';
+
+      var I18N = {
+        gu: {
+          appTitle: 'ટ્રેક્ટર હિસાબ ખાતા',
+          authTitle: 'ટ્રેક્ટર હિસાબ - Owner Sign In',
+          authSub: 'દરેક ટ્રેક્ટર માલિકનું અલગ ખાતું અને બધો ડેટા સુરક્ષિત સેવ થાય છે.',
+          savedAcc: 'સેવ થયેલા એકાઉન્ટ (ક્લિક કરીને પસંદ કરો):',
+          sheetTitle: '🚜 ટ્રેક્ટર હિસાબ',
+          year: 'વર્ષ',
+          selectFarmer: 'ખેડૂત પસંદ કરો',
+          allFarmers: 'બધા ખેડૂત',
+          status: 'સ્ટેટસ',
+          allEntries: 'બધી એન્ટ્રી',
+          pendingOnly: 'બાકી એન્ટ્રી',
+          paidOnly: 'પૂર્ણ ચૂકવેલ',
+          createdAt: 'બનાવવાનો સમય',
+          due: 'બાકી',
+          received: 'મળેલી રકમ',
+          total: 'કુલ',
+          statusPaid: 'પૂર્ણ ચૂકવેલ',
+          statusDue: 'બાકી',
+          statusPartial: 'અંશતઃ બાકી',
+          cols: ['તારીખ', 'ખેડૂત', 'કામ', 'કલાક/દિવસ', 'દર', 'રકમ', 'મળેલી રકમ', 'બાકી', 'ચુકવણી'],
+          actionsCol: 'ફેરફાર',
+          hrShort: 'ક',
+          minShort: 'મિ',
+          dayShort: 'દિવસ',
+          formAdd: '➕ નવી કામ એન્ટ્રી ઉમેરો',
+          formEdit: '✏️ એન્ટ્રી સુધારો',
+          saveBtn: '💾 Save Entry (સેવ કરો)',
+          updateBtn: '✅ Update Entry (અપડેટ કરો)',
+          nav: ['ખાતા', 'એન્ટ્રી', 'ખેડૂતો', 'એકાઉન્ટ'],
+          months: ['જાન્યુ', 'ફેબ્રુ', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટે', 'ઓક્ટો', 'નવે', 'ડિસે']
+        },
+        hi: {
+          appTitle: 'ट्रैक्टर हिसाब खाता',
+          authTitle: 'ट्रैक्टर हिसाब - Owner Sign In',
+          authSub: 'हर ट्रैक्टर मालिक का अलग अकाउंट और सारा डेटा सुरक्षित सेव रहता है।',
+          savedAcc: 'सेव किए गए अकाउंट (क्लिक करके चुनें):',
+          sheetTitle: '🚜 ट्रैक्टर हिसाब',
+          year: 'वर्ष',
+          selectFarmer: 'किसान चुनें',
+          allFarmers: 'सभी किसान',
+          status: 'स्टेटस',
+          allEntries: 'सभी एंट्री',
+          pendingOnly: 'बाकी एंट्री',
+          paidOnly: 'पूर्ण भुगतान',
+          createdAt: 'बनाने का समय',
+          due: 'बाकी',
+          received: 'मिली रकम',
+          total: 'कुल',
+          statusPaid: 'पूर्ण भुगतान',
+          statusDue: 'बाकी',
+          statusPartial: 'आंशिक बाकी',
+          cols: ['तारीख', 'किसान', 'काम', 'घंटे/दिन', 'दर', 'रकम', 'मिली रकम', 'बाकी', 'भुगतान'],
+          actionsCol: 'बदलें',
+          hrShort: 'घं',
+          minShort: 'मि',
+          dayShort: 'दिन',
+          formAdd: '➕ नई काम एंट्री जोड़ें',
+          formEdit: '✏️ एंट्री सुधारें',
+          saveBtn: '💾 Save Entry (सेव करें)',
+          updateBtn: '✅ Update Entry (अपडेट करें)',
+          nav: ['खाता', 'एंट्री', 'किसान', 'अकाउंट'],
+          months: ['जन', 'फर', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग', 'सित', 'अक्टू', 'नव', 'दिस']
+        },
+        en: {
+          appTitle: 'Tractor Hisab Khata',
+          authTitle: 'Tractor Hisab - Owner Sign In',
+          authSub: 'Each tractor owner gets a separate account with auto-saved farmer ledger.',
+          savedAcc: 'Saved Accounts (Click to select):',
+          sheetTitle: '🚜 Tractor Hisab',
+          year: 'Year',
+          selectFarmer: 'Select Farmer',
+          allFarmers: 'All Farmers',
+          status: 'Status',
+          allEntries: 'All Entries',
+          pendingOnly: 'Pending Only',
+          paidOnly: 'Fully Paid',
+          createdAt: 'Generated At',
+          due: 'Balance Due',
+          received: 'Received Amount',
+          total: 'Total',
+          statusPaid: 'Paid',
+          statusDue: 'Pending',
+          statusPartial: 'Partial',
+          cols: ['Date', 'Farmer', 'Work', 'Hrs/Days', 'Rate', 'Amount', 'Received', 'Balance', 'Status'],
+          actionsCol: 'Action',
+          hrShort: 'h',
+          minShort: 'm',
+          dayShort: 'd',
+          formAdd: '➕ Add New Work Entry',
+          formEdit: '✏️ Edit Entry',
+          saveBtn: '💾 Save Entry',
+          updateBtn: '✅ Update Entry',
+          nav: ['Ledger', 'Add', 'Farmers', 'Account'],
+          months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        }
+      };
+
+      var currentLang = 'gu';
+      try {
+        var sl = localStorage.getItem(LANG_KEY);
+        if (sl && I18N[sl]) currentLang = sl;
+      } catch (e) {}
+
+      var accounts = [];
+      var activeAcc = null;
+      var userData = { farmers: [], entries: [] };
+      var unitMode = 'time';
+      var editingId = null;
+      var payingId = null;
+      var signupPhoto = '';
+      var editPhoto = null;
+      var amountManual = false;
+      var deferredInstallPrompt = null;
+
+      function toast(msg) {
+        var el = document.getElementById('app-toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function() { el.classList.remove('show'); }, 2600);
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function downloadCSV(filename, rows) {
+        var csv = rows.map(function(row) {
+          return row.map(function(cell) {
+            return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\r\n');
+        var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function hashPin(mobile, pin) {
+        var str = String(mobile).trim() + ':' + String(pin).trim();
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = (h * 16777619) >>> 0;
+        }
+        return 'p_' + h.toString(16);
+      }
+
+      function loadAccounts() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(ACC_KEY));
+          if (Array.isArray(raw)) {
+            accounts = raw.filter(function(a) { return a && a.id !== 'acc_demo_rajesh'; });
+            if (accounts.length !== raw.length) saveAccounts();
+          }
+        } catch (e) { accounts = []; }
+      }
+      function saveAccounts() {
+        try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (e) {}
+      }
+      function saveSession(id) {
+        try {
+          if (id) localStorage.setItem(SESS_KEY, JSON.stringify({ activeAccountId: id }));
+          else localStorage.removeItem(SESS_KEY);
+        } catch (e) {}
+      }
+      function loadUserData(id) {
+        try {
+          var raw = JSON.parse(localStorage.getItem(DATA_PREFIX + id));
+          if (raw && typeof raw === 'object') {
+            userData = {
+              farmers: Array.isArray(raw.farmers) ? raw.farmers : [],
+              entries: Array.isArray(raw.entries) ? raw.entries : []
+            };
+            return;
+          }
+        } catch (e) {}
+        userData = { farmers: [], entries: [] };
+      }
+      function saveUserData() {
+        if (!activeAcc) return;
+        try { localStorage.setItem(DATA_PREFIX + activeAcc.id, JSON.stringify(userData)); } catch (e) {}
+      }
+
+      function resizePhoto(file, cb) {
+        if (!file) { cb(''); return; }
+        var r = new FileReader();
+        r.onload = function(ev) {
+          var img = new Image();
+          img.onload = function() {
+            var c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            var ctx = c.getContext('2d');
+            var m = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+            cb(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(file);
+      }
+
+      function renderAvatar(el, acc) {
+        if (!el) return;
+        if (acc && acc.avatarDataUrl) {
+          el.innerHTML = '<img src="' + acc.avatarDataUrl + '" alt="">';
+        } else {
+          el.textContent = acc && acc.ownerName ? acc.ownerName.trim().slice(0, 2).toUpperCase() : 'TR';
+        }
+      }
+
+      function deriveYear(iso) {
+        if (!iso || iso.length < 7) return '2026-27';
+        var y = parseInt(iso.slice(0, 4), 10);
+        var m = parseInt(iso.slice(5, 7), 10);
+        var sy = m >= 4 ? y : y - 1;
+        return sy + '-' + String((sy + 1) % 100).padStart(2, '0');
+      }
+
+      function fmtDate(iso) {
+        if (!iso || iso.indexOf('-') < 0) return iso || '';
+        var p = iso.split('-');
+        var t = I18N[currentLang];
+        var mn = t.months[parseInt(p[1], 10) - 1] || p[1];
+        return parseInt(p[2], 10) + ' ' + mn + ', ' + p[0];
+      }
+
+      function fmtNow() {
+        var n = new Date();
+        var ms = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var hh = n.getHours(), ap = hh >= 12 ? 'pm' : 'am';
+        hh = hh % 12 || 12;
+        return String(n.getDate()).padStart(2, '0') + '-' + ms[n.getMonth()] + '-' + n.getFullYear() + ', ' + String(hh).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ' ' + ap;
+      }
+
+      function fmtDur(e) {
+        var t = I18N[currentLang];
+        if (e.unitMode === 'day') return e.days + ' ' + t.dayShort;
+        if (e.unitMode === 'area') return e.area + ' ' + (e.areaUnit || '');
+        var h = Number(e.hrs) || 0, m = Number(e.mins) || 0;
+        if (h > 0 && m > 0) return h + ' ' + t.hrShort + ' ' + m + ' ' + t.minShort;
+        if (h > 0) return h + ' ' + t.hrShort;
+        return m + ' ' + t.minShort;
+      }
+
+      function getFarmerPhone(name) {
+        if (!name) return '';
+        var f = userData.farmers.find(function(x) {
+          return x && x.name && x.name.toLowerCase() === String(name).trim().toLowerCase();
+        });
+        if (!f || !f.phone) return '';
+        var d = String(f.phone).replace(/[^0-9]/g, '');
+        if (d.length === 10) return '91' + d;
+        if (d.length === 11 && d.charAt(0) === '0') return '91' + d.slice(1);
+        return d;
+      }
+
+      function openWA(phone, txt) {
+        var url = 'https://api.whatsapp.com/send?';
+        if (phone) url += 'phone=' + encodeURIComponent(phone) + '&';
+        url += 'text=' + encodeURIComponent(txt);
+        window.open(url, '_blank');
+      }
+
+      function applyLang() {
+        var t = I18N[currentLang];
+        document.querySelectorAll('.lang-pill').forEach(function(b) {
+          b.classList.toggle('active', b.dataset.lang === currentLang);
+        });
+        document.getElementById('app-title').textContent = t.appTitle;
+        document.getElementById('lbl-auth-title').textContent = t.authTitle;
+        document.getElementById('lbl-auth-sub').textContent = t.authSub;
+        document.getElementById('lbl-saved-acc').textContent = t.savedAcc;
+        document.getElementById('sheet-title').textContent = t.sheetTitle;
+        document.getElementById('lbl-kpi-due').textContent = t.due;
+        document.getElementById('lbl-kpi-rec').textContent = t.received;
+        document.getElementById('form-title').textContent = editingId ? t.formEdit : t.formAdd;
+        document.getElementById('btn-save-entry').textContent = editingId ? t.updateBtn : t.saveBtn;
+        document.getElementById('nav-lbl-ledger').textContent = t.nav[0];
+        document.getElementById('nav-lbl-add').textContent = t.nav[1];
+        document.getElementById('nav-lbl-farmers').textContent = t.nav[2];
+        document.getElementById('nav-lbl-account').textContent = t.nav[3];
+        if (activeAcc) {
+          renderSheet();
+          renderFarmersDir();
+        }
+      }
+
+      function switchTab(tab) {
+        ['ledger', 'add', 'farmers', 'account'].forEach(function(k) {
+          document.getElementById('view-' + k).style.display = k === tab ? 'block' : 'none';
+        });
+        document.querySelectorAll('.nav-tab').forEach(function(b) {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderSavedAccounts() {
+        var wrap = document.getElementById('saved-accounts-wrap');
+        var list = document.getElementById('saved-accounts-list');
+        if (!accounts.length) {
+          wrap.style.display = 'none';
+          list.innerHTML = '';
+          return;
+        }
+        wrap.style.display = 'block';
+        list.innerHTML = accounts.map(function(a) {
+          var av = a.avatarDataUrl ? '<img src="' + a.avatarDataUrl + '" alt="">' : esc((a.ownerName || 'TR').slice(0, 2).toUpperCase());
+          var mob = String(a.mobile || '');
+          var masked = mob.length > 4 ? ('••••••' + mob.slice(-4)) : mob;
+          return '<div class="saved-acc" data-id="' + esc(a.id) + '">' +
+            '<div style="display:flex; align-items:center; gap:0.55rem;">' +
+              '<div class="avatar" style="width:36px; height:36px;">' + av + '</div>' +
+              '<div>' +
+                '<div style="font-weight:700; font-size:0.86rem;">' + esc(a.ownerName) + '</div>' +
+                '<div style="font-size:0.74rem; color:var(--muted);">' + esc(masked) + ' • SmartHub</div>' +
+              '</div>' +
+            '</div>' +
+            '<span style="font-size:0.76rem; font-weight:700; color:var(--primary);">Select →</span>' +
+          '</div>';
+        }).join('');
+        list.querySelectorAll('.saved-acc').forEach(function(el) {
+          el.addEventListener('click', function() {
+            var a = accounts.find(function(x) { return x.id === el.dataset.id; });
+            if (a) {
+              document.getElementById('si-mobile').value = a.mobile;
+              document.getElementById('si-pin').focus();
+            }
+          });
+        });
+      }
+
+      function updateAuthView() {
+        var authP = document.getElementById('auth-panel');
+        var mainA = document.getElementById('main-app');
+        var bNav = document.getElementById('bottom-nav');
+        if (!activeAcc) {
+          document.body.classList.remove('signed-in');
+          authP.style.display = 'block';
+          mainA.style.display = 'none';
+          bNav.classList.remove('show');
+          renderSavedAccounts();
+        } else {
+          document.body.classList.add('signed-in');
+          authP.style.display = 'none';
+          mainA.style.display = 'block';
+          bNav.classList.add('show');
+          renderAvatar(document.getElementById('sheet-avatar'), activeAcc);
+          renderAvatar(document.getElementById('acc-avatar'), activeAcc);
+          document.getElementById('sheet-owner-name').textContent = activeAcc.ownerName;
+          document.getElementById('acc-name').textContent = activeAcc.ownerName;
+          document.getElementById('acc-sub').textContent = activeAcc.mobile + ' • SmartHub';
+          refreshDropdowns();
+          renderSheet();
+          renderFarmersDir();
+        }
+      }
+
+      function refreshDropdowns() {
+        var t = I18N[currentLang];
+        var eF = document.getElementById('e-farmer');
+        var fF = document.getElementById('f-farmer');
+        var fY = document.getElementById('f-year');
+
+        var prevEF = eF.value;
+        var prevFF = fF.value || 'all';
+        var prevFY = fY.value || 'all';
+
+        var fSet = {};
+        userData.farmers.forEach(function(f) { if (f && f.name) fSet[f.name] = true; });
+        userData.entries.forEach(function(e) { if (e && e.farmer) fSet[e.farmer] = true; });
+        var names = Object.keys(fSet).sort();
+
+        if (!names.length) {
+          eF.innerHTML = '<option value="">-- Add Farmer First --</option>';
+        } else {
+          eF.innerHTML = names.map(function(n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+          if (prevEF && fSet[prevEF]) eF.value = prevEF;
+        }
+
+        fF.innerHTML = '<option value="all">' + esc(t.allFarmers) + '</option>' +
+          names.map(function(n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+        fF.value = (prevFF === 'all' || fSet[prevFF]) ? prevFF : 'all';
+
+        var ySet = {};
+        ySet[document.getElementById('e-year').value || '2026-27'] = true;
+        userData.entries.forEach(function(e) { if (e.year) ySet[e.year] = true; });
+        var years = Object.keys(ySet).sort().reverse();
+        fY.innerHTML = '<option value="all">All Years</option>' +
+          years.map(function(y) { return '<option value="' + esc(y) + '">' + esc(y) + '</option>'; }).join('');
+        fY.value = (prevFY === 'all' || ySet[prevFY]) ? prevFY : years[0];
+      }
+
+      function getFilteredEntries() {
+        var fy = document.getElementById('f-year').value;
+        var ff = document.getElementById('f-farmer').value;
+        var fs = document.getElementById('f-status').value;
+        var q = (document.getElementById('f-search').value || '').trim().toLowerCase();
+        return userData.entries.filter(function(e) {
+          if (fy && fy !== 'all' && e.year !== fy) return false;
+          if (ff && ff !== 'all' && e.farmer !== ff) return false;
+          var bal = Math.max(0, (Number(e.amount) || 0) - (Number(e.received) || 0));
+          if (fs === 'pending' && bal <= 0) return false;
+          if (fs === 'paid' && bal > 0) return false;
+          if (q) {
+            var blob = ((e.farmer || '') + ' ' + (e.work || '') + ' ' + (e.note || '') + ' ' + (e.date || '')).toLowerCase();
+            if (blob.indexOf(q) < 0) return false;
+          }
+          return true;
+        }).sort(function(a, b) {
+          return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      }
+
+      function sendRowWA(id) {
+        var e = userData.entries.find(function(r) { return r.id === id; });
+        if (!e) return;
+        var t = I18N[currentLang];
+        var amt = Number(e.amount) || 0;
+        var rec = Math.min(amt, Number(e.received) || 0);
+        var due = Math.max(0, amt - rec);
+        var st = due === 0 ? t.statusPaid : (rec > 0 ? t.statusPartial : t.statusDue);
+
+        var fAmt = 0, fRec = 0, fDue = 0, fCnt = 0;
+        userData.entries.forEach(function(r) {
+          if (r.farmer === e.farmer) {
+            var a = Number(r.amount) || 0;
+            var rc = Math.min(a, Number(r.received) || 0);
+            fAmt += a; fRec += rc; fDue += Math.max(0, a - rc); fCnt++;
+          }
+        });
+
+        var txt = '*' + t.sheetTitle + '* (' + (activeAcc ? activeAcc.ownerName : '') + ')\n' +
+          '👤 ' + e.farmer + '\n' +
+          '📅 ' + fmtDate(e.date) + '\n' +
+          '⚙️ ' + e.work + ' (' + fmtDur(e) + ' @ ₹' + (Number(e.rate) || 0).toLocaleString('en-IN') + ')\n' +
+          (e.note && e.note.trim() ? ('📝 ' + e.note.trim() + '\n') : '') +
+          '--------------------------------\n' +
+          '💰 ' + t.cols[5] + ': ₹ ' + amt.toLocaleString('en-IN') + '\n' +
+          '✅ ' + t.received + ': ₹ ' + rec.toLocaleString('en-IN') + '\n' +
+          '🔴 ' + t.due + ': ₹ ' + due.toLocaleString('en-IN') + ' (' + st + ')\n' +
+          (fCnt > 1 ? ('--------------------------------\n📊 ' + t.total + ' (' + fCnt + '): ₹ ' + fAmt.toLocaleString('en-IN') + ' | ' + t.received + ': ₹ ' + fRec.toLocaleString('en-IN') + ' | *' + t.due + ': ₹ ' + fDue.toLocaleString('en-IN') + '*\n') : '') +
+          '--------------------------------\nSmartHub Tractor Hisab';
+        openWA(getFarmerPhone(e.farmer), txt);
+      }
+
+      function sendFarmerLedgerWA(farmerName) {
+        var t = I18N[currentLang];
+        var fy = document.getElementById('f-year').value;
+        var list = userData.entries.filter(function(e) {
+          if (farmerName !== 'all' && e.farmer !== farmerName) return false;
+          if (fy && fy !== 'all' && e.year !== fy) return false;
+          return true;
+        });
+        var totAmt = 0, totRec = 0, totDue = 0, lines = [];
+        list.forEach(function(e, idx) {
+          var amt = Number(e.amount) || 0;
+          var rec = Math.min(amt, Number(e.received) || 0);
+          var due = Math.max(0, amt - rec);
+          totAmt += amt; totRec += rec; totDue += due;
+          if (idx < 15) {
+            lines.push('• ' + fmtDate(e.date) + (farmerName === 'all' ? (' [' + e.farmer + ']') : '') + ': ' + e.work + ' (' + fmtDur(e) + ') = ₹' + amt.toLocaleString('en-IN') + (due > 0 ? (' [' + t.due + ' ₹' + due.toLocaleString('en-IN') + ']') : ' [✓]'));
+          }
+        });
+        if (list.length > 15) lines.push('... +' + (list.length - 15) + ' more');
+        var txt = '*' + t.sheetTitle + '* (' + (activeAcc ? activeAcc.ownerName : '') + ')\n' +
+          t.year + ': ' + (fy === 'all' ? 'All' : fy) + '\n' +
+          t.selectFarmer + ': ' + (farmerName === 'all' ? t.allFarmers : farmerName) + '\n' +
+          'Entries: ' + list.length + '\n' +
+          (lines.length ? ('--------------------------------\n' + lines.join('\n') + '\n') : '') +
+          '--------------------------------\n' +
+          t.total + ': ₹ ' + totAmt.toLocaleString('en-IN') + '\n' +
+          t.received + ': ₹ ' + totRec.toLocaleString('en-IN') + '\n' +
+          '*' + t.due + ': ₹ ' + totDue.toLocaleString('en-IN') + '*\n' +
+          '--------------------------------\nSmartHub Tractor Hisab';
+        openWA(farmerName !== 'all' ? getFarmerPhone(farmerName) : '', txt);
+      }
+
+      function downloadLedgerPdf(farmerOverride) {
+        var fEl = document.getElementById('f-farmer');
+        var prevF = fEl ? fEl.value : 'all';
+        if (farmerOverride && fEl) {
+          fEl.value = farmerOverride;
+          renderSheet();
+        }
+        var target = farmerOverride || (fEl && fEl.value !== 'all' ? fEl.value : 'All_Farmers');
+        var fname = 'Tractor_Hisab_' + String(target).replace(/[^a-zA-Z0-9_-]+/g, '_') + '_' + new Date().toISOString().split('T')[0] + '.pdf';
+        var el = document.getElementById('print-sheet');
+        function restore() {
+          if (farmerOverride && fEl) {
+            fEl.value = prevF;
+            renderSheet();
+          }
+        }
+        toast('Generating PDF ledger...');
+        if (typeof html2pdf !== 'undefined' && el) {
+          html2pdf().set({
+            margin: [8, 8, 8, 8],
+            filename: fname,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              letterRendering: true,
+              scrollX: 0,
+              scrollY: 0,
+              backgroundColor: '#ffffff',
+              onclone: function(cd) {
+                cd.querySelectorAll('.no-print').forEach(function(x) { x.style.display = 'none'; });
+                var cp = cd.getElementById('print-sheet');
+                if (cp) { cp.style.boxShadow = 'none'; cp.style.margin = '0'; cp.style.width = '100%'; }
+              }
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(el).save().then(function() {
+            restore();
+            toast('PDF downloaded!');
+          }).catch(function() {
+            restore();
+            window.print();
+          });
+        } else {
+          window.print();
+          setTimeout(restore, 500);
+        }
+      }
+
+      function renderSheet() {
+        var t = I18N[currentLang];
+        var list = getFilteredEntries();
+        var fy = document.getElementById('f-year').value;
+        var ff = document.getElementById('f-farmer').value;
+        var fs = document.getElementById('f-status').value;
+
+        var stTxt = fs === 'pending' ? t.pendingOnly : (fs === 'paid' ? t.paidOnly : t.allEntries);
+        var fTxt = ff === 'all' ? t.allFarmers : ff;
+        var yTxt = fy === 'all' ? 'All' : fy;
+
+        document.getElementById('sheet-meta').innerHTML =
+          '<div><strong>' + esc(t.year) + ':</strong> ' + esc(yTxt) + '</div>' +
+          '<div><strong>' + esc(t.selectFarmer) + ':</strong> ' + esc(fTxt) + '</div>' +
+          '<div><strong>' + esc(t.status) + ':</strong> ' + esc(stTxt) + '</div>' +
+          '<div><strong>' + esc(t.createdAt) + ':</strong> ' + esc(fmtNow()) + '</div>';
+        document.getElementById('filter-summary-pill').textContent = yTxt + ' • ' + fTxt + ' (' + list.length + ')';
+
+        var totAmt = 0, totRec = 0, totDue = 0;
+        list.forEach(function(e) {
+          var amt = Number(e.amount) || 0;
+          var rec = Math.min(amt, Number(e.received) || 0);
+          totAmt += amt; totRec += rec; totDue += Math.max(0, amt - rec);
+        });
+        document.getElementById('kpi-due').textContent = '₹ ' + totDue.toLocaleString('en-IN');
+        document.getElementById('kpi-rec').textContent = '₹ ' + totRec.toLocaleString('en-IN');
+
+        var thead = document.getElementById('tbl-head');
+        var tbody = document.getElementById('tbl-body');
+        var tfoot = document.getElementById('tbl-foot');
+        var empty = document.getElementById('empty-msg');
+
+        thead.innerHTML = '<tr>' + t.cols.map(function(c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+          '<th class="no-print" style="text-align:right;">' + esc(t.actionsCol) + '</th></tr>';
+
+        if (!list.length) {
+          tbody.innerHTML = ''; tfoot.innerHTML = ''; empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+
+        var html = '';
+        list.forEach(function(e) {
+          var amt = Number(e.amount) || 0;
+          var rec = Math.min(amt, Number(e.received) || 0);
+          var due = Math.max(0, amt - rec);
+          var sc = due === 0 ? 'badge-paid' : (rec > 0 ? 'badge-partial' : 'badge-due');
+          var sl = due === 0 ? t.statusPaid : (rec > 0 ? t.statusPartial : t.statusDue);
+
+          html += '<tr>' +
+            '<td style="white-space:nowrap;">' + esc(fmtDate(e.date)) + '</td>' +
+            '<td style="font-weight:700;">' + esc(e.farmer) + '</td>' +
+            '<td>' + esc(e.work) + '</td>' +
+            '<td style="white-space:nowrap;">' + esc(fmtDur(e)) + '</td>' +
+            '<td>' + (Number(e.rate) || 0).toLocaleString('en-IN') + '</td>' +
+            '<td style="font-weight:700; white-space:nowrap;">₹ ' + amt.toLocaleString('en-IN') + '</td>' +
+            '<td style="white-space:nowrap;">₹ ' + rec.toLocaleString('en-IN') + '</td>' +
+            '<td style="font-weight:700; white-space:nowrap;">₹ ' + due.toLocaleString('en-IN') + '</td>' +
+            '<td class="' + sc + '" style="white-space:nowrap;">' + esc(sl) + '</td>' +
+            '<td class="no-print" style="text-align:right; white-space:nowrap;">' +
+              '<button type="button" class="btn btn-sm btn-wa act-wa" data-id="' + esc(e.id) + '" title="WhatsApp">💬</button> ' +
+              '<button type="button" class="btn btn-sm act-dl" data-farmer="' + esc(e.farmer) + '" title="Download PDF">📥</button> ' +
+              (due > 0 ? '<button type="button" class="btn btn-sm act-pay" data-id="' + esc(e.id) + '" title="Payment">💰</button> ' : '') +
+              '<button type="button" class="btn btn-sm act-edit" data-id="' + esc(e.id) + '" title="Edit">✏️</button> ' +
+              '<button type="button" class="btn btn-sm btn-danger act-del" data-id="' + esc(e.id) + '" title="Delete">🗑️</button>' +
+            '</td>' +
+          '</tr>';
+          if (e.note && e.note.trim()) {
+            html += '<tr class="note-row"><td colspan="9">📝 ' + esc(e.note.trim()) + '</td><td class="no-print"></td></tr>';
+          }
+        });
+        tbody.innerHTML = html;
+
+        tfoot.innerHTML = '<tr class="total-row">' +
+          '<td colspan="5">' + esc(t.total) + ' (' + list.length + ')</td>' +
+          '<td style="white-space:nowrap;">₹ ' + totAmt.toLocaleString('en-IN') + '</td>' +
+          '<td style="white-space:nowrap;">₹ ' + totRec.toLocaleString('en-IN') + '</td>' +
+          '<td style="white-space:nowrap;">₹ ' + totDue.toLocaleString('en-IN') + '</td>' +
+          '<td></td><td class="no-print"></td></tr>';
+
+        tbody.querySelectorAll('.act-wa').forEach(function(b) { b.addEventListener('click', function() { sendRowWA(b.dataset.id); }); });
+        tbody.querySelectorAll('.act-dl').forEach(function(b) { b.addEventListener('click', function() { downloadLedgerPdf(b.dataset.farmer); }); });
+        tbody.querySelectorAll('.act-pay').forEach(function(b) { b.addEventListener('click', function() { openPayModal(b.dataset.id); }); });
+        tbody.querySelectorAll('.act-edit').forEach(function(b) { b.addEventListener('click', function() { startEdit(b.dataset.id); }); });
+        tbody.querySelectorAll('.act-del').forEach(function(b) {
+          b.addEventListener('click', function() {
+            userData.entries = userData.entries.filter(function(r) { return r.id !== b.dataset.id; });
+            saveUserData();
+            refreshDropdowns();
+            renderSheet();
+            renderFarmersDir();
+            toast('Entry deleted');
+          });
+        });
+      }
+
+      function renderFarmersDir() {
+        var box = document.getElementById('farmers-dir-list');
+        if (!box) return;
+        var t = I18N[currentLang];
+        var map = {};
+        userData.farmers.forEach(function(f) {
+          if (f && f.name) map[f.name] = { name: f.name, phone: f.phone || '', cnt: 0, amt: 0, rec: 0, due: 0 };
+        });
+        userData.entries.forEach(function(e) {
+          if (!e || !e.farmer) return;
+          if (!map[e.farmer]) map[e.farmer] = { name: e.farmer, phone: '', cnt: 0, amt: 0, rec: 0, due: 0 };
+          var a = Number(e.amount) || 0, rc = Math.min(a, Number(e.received) || 0);
+          map[e.farmer].cnt++;
+          map[e.farmer].amt += a;
+          map[e.farmer].rec += rc;
+          map[e.farmer].due += Math.max(0, a - rc);
+        });
+        var arr = Object.keys(map).sort().map(function(k) { return map[k]; });
+        if (!arr.length) {
+          box.innerHTML = '<div style="text-align:center; padding:1.25rem; color:var(--muted);">No farmers saved yet. Tap <strong>+ Add Farmer</strong> above.</div>';
+          return;
+        }
+        box.innerHTML = arr.map(function(f) {
+          return '<div class="farmer-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">' +
+              '<div>' +
+                '<div style="font-weight:800; font-size:0.96rem;">' + esc(f.name) + '</div>' +
+                '<div style="font-size:0.78rem; color:var(--muted);">' + (f.phone ? ('📞 ' + esc(f.phone)) : 'No mobile saved') + ' • ' + f.cnt + ' entries</div>' +
+              '</div>' +
+              '<div style="text-align:right;">' +
+                '<div style="font-size:0.74rem; color:var(--muted);">' + esc(t.due) + '</div>' +
+                '<div style="font-weight:800; font-size:1rem; color:' + (f.due > 0 ? '#b91c1c' : '#15803d') + ';">₹ ' + f.due.toLocaleString('en-IN') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:0.4rem;">' +
+              '<button type="button" class="btn btn-sm btn-primary dir-view" data-name="' + esc(f.name) + '">📒 Ledger</button>' +
+              '<button type="button" class="btn btn-sm btn-wa dir-wa" data-name="' + esc(f.name) + '">💬 WhatsApp</button>' +
+              '<button type="button" class="btn btn-sm dir-dl" data-name="' + esc(f.name) + '">📥 PDF</button>' +
+              '<button type="button" class="btn btn-sm dir-phone" data-name="' + esc(f.name) + '" data-phone="' + esc(f.phone) + '">📞 Mobile</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        box.querySelectorAll('.dir-view').forEach(function(b) {
+          b.addEventListener('click', function() {
+            document.getElementById('f-farmer').value = b.dataset.name;
+            renderSheet();
+            switchTab('ledger');
+          });
+        });
+        box.querySelectorAll('.dir-wa').forEach(function(b) {
+          b.addEventListener('click', function() { sendFarmerLedgerWA(b.dataset.name); });
+        });
+        box.querySelectorAll('.dir-dl').forEach(function(b) {
+          b.addEventListener('click', function() {
+            switchTab('ledger');
+            downloadLedgerPdf(b.dataset.name);
+          });
+        });
+        box.querySelectorAll('.dir-phone').forEach(function(b) {
+          b.addEventListener('click', function() {
+            document.getElementById('dir-add-box').style.display = 'block';
+            document.getElementById('dir-f-name').value = b.dataset.name;
+            document.getElementById('dir-f-phone').value = b.dataset.phone || '';
+            document.getElementById('dir-f-phone').focus();
+          });
+        });
+      }
+
+      function autoAmount() {
+        if (amountManual) return;
+        var rate = Math.max(0, parseFloat(document.getElementById('e-rate').value) || 0);
+        var amt = 0;
+        if (unitMode === 'time') {
+          amt = Math.round(((parseFloat(document.getElementById('e-hrs').value) || 0) + (parseFloat(document.getElementById('e-mins').value) || 0) / 60) * rate);
+        } else if (unitMode === 'day') {
+          amt = Math.round((parseFloat(document.getElementById('e-days').value) || 0) * rate);
+        } else {
+          amt = Math.round((parseFloat(document.getElementById('e-area').value) || 0) * rate);
+        }
+        document.getElementById('e-amount').value = amt;
+      }
+
+      function setUnitMode(m) {
+        unitMode = m;
+        document.querySelectorAll('[data-umode]').forEach(function(b) { b.classList.toggle('active', b.dataset.umode === m); });
+        document.getElementById('in-time').style.display = m === 'time' ? 'grid' : 'none';
+        document.getElementById('in-day').style.display = m === 'day' ? 'block' : 'none';
+        document.getElementById('in-area').style.display = m === 'area' ? 'grid' : 'none';
+        autoAmount();
+      }
+
+      function resetForm() {
+        var t = I18N[currentLang];
+        editingId = null;
+        amountManual = false;
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById('e-date').value = today;
+        document.getElementById('e-year').value = deriveYear(today);
+        document.getElementById('e-hrs').value = 1;
+        document.getElementById('e-mins').value = 0;
+        document.getElementById('e-days').value = 1;
+        document.getElementById('e-area').value = 2;
+        document.getElementById('e-rate').value = 800;
+        document.getElementById('e-received').value = 0;
+        document.getElementById('e-note').value = '';
+        document.getElementById('e-work-custom').style.display = 'none';
+        document.getElementById('e-work-custom').value = '';
+        document.getElementById('edit-badge').style.display = 'none';
+        document.getElementById('btn-cancel-edit').style.display = 'none';
+        document.getElementById('form-title').textContent = t.formAdd;
+        document.getElementById('btn-save-entry').textContent = t.saveBtn;
+        setUnitMode('time');
+      }
+
+      function startEdit(id) {
+        var e = userData.entries.find(function(r) { return r.id === id; });
+        if (!e) return;
+        var t = I18N[currentLang];
+        editingId = id;
+        amountManual = true;
+        document.getElementById('e-date').value = e.date || '';
+        document.getElementById('e-year').value = e.year || '2026-27';
+        document.getElementById('e-farmer').value = e.farmer || '';
+        var wSel = document.getElementById('e-work');
+        var has = Array.prototype.some.call(wSel.options, function(o) { return o.value === e.work; });
+        if (has) { wSel.value = e.work; document.getElementById('e-work-custom').style.display = 'none'; }
+        else { wSel.value = '__custom__'; document.getElementById('e-work-custom').style.display = 'block'; document.getElementById('e-work-custom').value = e.work || ''; }
+        setUnitMode(e.unitMode || 'time');
+        document.getElementById('e-hrs').value = e.hrs || 0;
+        document.getElementById('e-mins').value = e.mins || 0;
+        document.getElementById('e-days').value = e.days || 1;
+        document.getElementById('e-area').value = e.area || 1;
+        if (e.areaUnit) document.getElementById('e-area-unit').value = e.areaUnit;
+        document.getElementById('e-rate').value = e.rate || 0;
+        document.getElementById('e-amount').value = e.amount || 0;
+        document.getElementById('e-received').value = e.received || 0;
+        document.getElementById('e-note').value = e.note || '';
+        document.getElementById('edit-badge').style.display = 'inline-block';
+        document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+        document.getElementById('form-title').textContent = t.formEdit;
+        document.getElementById('btn-save-entry').textContent = t.updateBtn;
+        switchTab('add');
+      }
+
+      function openPayModal(id) {
+        var e = userData.entries.find(function(r) { return r.id === id; });
+        if (!e) return;
+        payingId = id;
+        var amt = Number(e.amount) || 0, rec = Number(e.received) || 0, due = Math.max(0, amt - rec);
+        document.getElementById('pay-summary').textContent = e.farmer + ' (' + fmtDate(e.date) + ') — Total: ₹' + amt + ' | Received: ₹' + rec + ' | Due: ₹' + due;
+        document.getElementById('pay-input').value = due;
+        document.getElementById('pay-modal').classList.add('open');
+      }
+
+      function triggerInstall() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function() { deferredInstallPrompt = null; });
+        } else {
+          document.getElementById('install-modal').classList.add('open');
+        }
+      }
+
+      // Events
+      document.querySelectorAll('.lang-pill').forEach(function(b) {
+        b.addEventListener('click', function() {
+          currentLang = b.dataset.lang;
+          try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+          applyLang();
+        });
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(function(b) {
+        b.addEventListener('click', function() { switchTab(b.dataset.tab); });
+      });
+
+      document.getElementById('tab-signin').addEventListener('click', function() {
+        this.classList.add('active');
+        document.getElementById('tab-signup').classList.remove('active');
+        document.getElementById('signin-box').style.display = 'block';
+        document.getElementById('signup-box').style.display = 'none';
+      });
+      document.getElementById('tab-signup').addEventListener('click', function() {
+        this.classList.add('active');
+        document.getElementById('tab-signin').classList.remove('active');
+        document.getElementById('signup-box').style.display = 'block';
+        document.getElementById('signin-box').style.display = 'none';
+      });
+
+      document.getElementById('su-photo').addEventListener('change', function(ev) {
+        resizePhoto(ev.target.files && ev.target.files[0], function(url) {
+          signupPhoto = url;
+          if (url) {
+            document.getElementById('su-photo-preview').style.display = 'flex';
+            document.getElementById('su-avatar-box').innerHTML = '<img src="' + url + '" alt="">';
+          }
+        });
+      });
+
+      document.getElementById('btn-signup').addEventListener('click', function() {
+        var name = document.getElementById('su-name').value.trim();
+        var mobile = document.getElementById('su-mobile').value.trim();
+        var pin = document.getElementById('su-pin').value.trim();
+        if (name.length < 2) { toast('Enter Owner Name'); return; }
+        if (mobile.length < 4) { toast('Enter valid Mobile'); return; }
+        if (pin.length < 4) { toast('PIN must be 4+ digits'); return; }
+        if (accounts.some(function(a) { return a.mobile === mobile; })) { toast('Account exists. Please Sign In.'); return; }
+        var acc = { id: 'acc_' + Date.now(), ownerName: name, brandName: 'SmartHub', mobile: mobile, pinHash: hashPin(mobile, pin), avatarDataUrl: signupPhoto || '', createdAt: Date.now() };
+        accounts.push(acc);
+        saveAccounts();
+        activeAcc = acc;
+        userData = { farmers: [], entries: [] };
+        saveUserData();
+        saveSession(acc.id);
+        updateAuthView();
+        resetForm();
+        switchTab('ledger');
+        toast('Account created!');
+      });
+
+      document.getElementById('btn-signin').addEventListener('click', function() {
+        var mob = document.getElementById('si-mobile').value.trim();
+        var pin = document.getElementById('si-pin').value.trim();
+        var f = accounts.find(function(a) { return a.mobile === mob; });
+        if (!f) { toast('Account not found'); return; }
+        if (f.pinHash !== hashPin(mob, pin)) { toast('Incorrect PIN'); return; }
+        activeAcc = f;
+        loadUserData(f.id);
+        saveSession(f.id);
+        updateAuthView();
+        resetForm();
+        switchTab('ledger');
+        toast('Welcome, ' + f.ownerName);
+      });
+
+      document.getElementById('btn-signout').addEventListener('click', function() {
+        activeAcc = null; userData = { farmers: [], entries: [] };
+        saveSession(null); updateAuthView();
+        toast('Signed out');
+      });
+
+      document.getElementById('btn-filter-toggle').addEventListener('click', function() {
+        var b = document.getElementById('filter-body');
+        var open = b.style.display !== 'none';
+        b.style.display = open ? 'none' : 'block';
+        this.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+
+      ['f-year', 'f-farmer', 'f-status'].forEach(function(id) { document.getElementById(id).addEventListener('change', renderSheet); });
+      document.getElementById('f-search').addEventListener('input', renderSheet);
+
+      document.getElementById('btn-toggle-add-f').addEventListener('click', function() {
+        var box = document.getElementById('quick-add-f');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        if (box.style.display === 'block') { document.getElementById('new-f-name').value = ''; document.getElementById('new-f-phone').value = ''; document.getElementById('new-f-name').focus(); }
+      });
+      document.getElementById('btn-edit-f-phone').addEventListener('click', function() {
+        var sel = document.getElementById('e-farmer').value;
+        if (!sel) { document.getElementById('btn-toggle-add-f').click(); return; }
+        var ex = userData.farmers.find(function(f) { return f && f.name && f.name.toLowerCase() === sel.toLowerCase(); });
+        document.getElementById('quick-add-f').style.display = 'block';
+        document.getElementById('new-f-name').value = sel;
+        document.getElementById('new-f-phone').value = ex && ex.phone ? ex.phone : '';
+        document.getElementById('new-f-phone').focus();
+      });
+      document.getElementById('btn-cancel-f').addEventListener('click', function() { document.getElementById('quick-add-f').style.display = 'none'; });
+      document.getElementById('btn-save-f').addEventListener('click', function() {
+        var n = document.getElementById('new-f-name').value.trim();
+        var p = document.getElementById('new-f-phone').value.trim();
+        if (!n) { toast('Enter farmer name'); return; }
+        var ex = userData.farmers.find(function(f) { return f && f.name && f.name.toLowerCase() === n.toLowerCase(); });
+        if (ex) ex.phone = p; else userData.farmers.push({ name: n, phone: p });
+        saveUserData(); refreshDropdowns(); renderFarmersDir();
+        document.getElementById('e-farmer').value = ex ? ex.name : n;
+        document.getElementById('quick-add-f').style.display = 'none';
+        toast('Farmer saved!');
+      });
+
+      document.getElementById('btn-dir-add-f').addEventListener('click', function() {
+        var b = document.getElementById('dir-add-box');
+        b.style.display = b.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('btn-dir-save-f').addEventListener('click', function() {
+        var n = document.getElementById('dir-f-name').value.trim();
+        var p = document.getElementById('dir-f-phone').value.trim();
+        if (!n) { toast('Enter farmer name'); return; }
+        var ex = userData.farmers.find(function(f) { return f && f.name && f.name.toLowerCase() === n.toLowerCase(); });
+        if (ex) ex.phone = p; else userData.farmers.push({ name: n, phone: p });
+        saveUserData(); refreshDropdowns(); renderFarmersDir();
+        document.getElementById('dir-f-name').value = ''; document.getElementById('dir-f-phone').value = '';
+        document.getElementById('dir-add-box').style.display = 'none';
+        toast('Farmer saved!');
+      });
+
+      document.getElementById('e-work').addEventListener('change', function() {
+        document.getElementById('e-work-custom').style.display = this.value === '__custom__' ? 'block' : 'none';
+      });
+      document.querySelectorAll('[data-umode]').forEach(function(b) {
+        b.addEventListener('click', function() { amountManual = false; setUnitMode(b.dataset.umode); });
+      });
+      ['e-hrs', 'e-mins', 'e-days', 'e-area', 'e-rate'].forEach(function(id) {
+        document.getElementById(id).addEventListener('input', function() { amountManual = false; autoAmount(); });
+      });
+      document.getElementById('e-amount').addEventListener('input', function() { amountManual = true; });
+      document.getElementById('e-date').addEventListener('change', function() { if (this.value) document.getElementById('e-year').value = deriveYear(this.value); });
+      document.getElementById('btn-full-paid').addEventListener('click', function() { document.getElementById('e-received').value = document.getElementById('e-amount').value || 0; });
+
+      document.getElementById('btn-save-entry').addEventListener('click', function() {
+        var farmer = document.getElementById('e-farmer').value.trim();
+        if (!farmer) { toast('Add or select a Farmer first'); document.getElementById('quick-add-f').style.display = 'block'; return; }
+        var wv = document.getElementById('e-work').value;
+        var work = wv === '__custom__' ? (document.getElementById('e-work-custom').value.trim() || 'Other') : wv;
+        var date = document.getElementById('e-date').value || new Date().toISOString().split('T')[0];
+        var year = document.getElementById('e-year').value.trim() || deriveYear(date);
+        var amount = Math.max(0, Math.round(parseFloat(document.getElementById('e-amount').value) || 0));
+        var received = Math.max(0, Math.min(amount, Math.round(parseFloat(document.getElementById('e-received').value) || 0)));
+        var obj = {
+          id: editingId || ('e_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6)),
+          date: date, year: year, farmer: farmer, work: work, unitMode: unitMode,
+          hrs: Math.max(0, parseInt(document.getElementById('e-hrs').value, 10) || 0),
+          mins: Math.max(0, parseInt(document.getElementById('e-mins').value, 10) || 0),
+          days: Math.max(0, parseFloat(document.getElementById('e-days').value) || 0),
+          area: Math.max(0, parseFloat(document.getElementById('e-area').value) || 0),
+          areaUnit: document.getElementById('e-area-unit').value,
+          rate: Math.max(0, parseFloat(document.getElementById('e-rate').value) || 0),
+          amount: amount, received: received,
+          note: document.getElementById('e-note').value.trim(),
+          createdAt: Date.now()
+        };
+        if (editingId) {
+          var idx = userData.entries.findIndex(function(r) { return r.id === editingId; });
+          if (idx >= 0) { obj.createdAt = userData.entries[idx].createdAt || obj.createdAt; userData.entries[idx] = obj; }
+          toast('Entry updated!');
+        } else {
+          userData.entries.unshift(obj);
+          toast('Saved to ' + farmer + ' khata!');
+        }
+        saveUserData(); refreshDropdowns(); renderSheet(); renderFarmersDir(); resetForm(); switchTab('ledger');
+      });
+      document.getElementById('btn-cancel-edit').addEventListener('click', function() { resetForm(); switchTab('ledger'); });
+
+      document.getElementById('btn-pay-full').addEventListener('click', function() {
+        var e = userData.entries.find(function(r) { return r.id === payingId; });
+        if (e) document.getElementById('pay-input').value = Math.max(0, (Number(e.amount) || 0) - (Number(e.received) || 0));
+      });
+      document.getElementById('btn-pay-close').addEventListener('click', function() { document.getElementById('pay-modal').classList.remove('open'); });
+      document.getElementById('btn-pay-save').addEventListener('click', function() {
+        var e = userData.entries.find(function(r) { return r.id === payingId; });
+        if (!e) return;
+        var add = Math.max(0, Math.round(parseFloat(document.getElementById('pay-input').value) || 0));
+        e.received = Math.min(Number(e.amount) || 0, (Number(e.received) || 0) + add);
+        saveUserData(); renderSheet(); renderFarmersDir();
+        document.getElementById('pay-modal').classList.remove('open');
+        toast('Payment updated!');
+      });
+
+      document.getElementById('btn-edit-profile').addEventListener('click', function() {
+        if (!activeAcc) return;
+        editPhoto = null;
+        document.getElementById('ep-name').value = activeAcc.ownerName || '';
+        document.getElementById('ep-mobile').value = activeAcc.mobile || '';
+        document.getElementById('ep-pin').value = '';
+        document.getElementById('ep-photo').value = '';
+        document.getElementById('profile-modal').classList.add('open');
+      });
+      document.getElementById('ep-photo').addEventListener('change', function(ev) {
+        resizePhoto(ev.target.files && ev.target.files[0], function(u) { editPhoto = u; });
+      });
+      document.getElementById('btn-ep-close').addEventListener('click', function() { document.getElementById('profile-modal').classList.remove('open'); });
+      document.getElementById('btn-ep-save').addEventListener('click', function() {
+        if (!activeAcc) return;
+        var n = document.getElementById('ep-name').value.trim();
+        var m = document.getElementById('ep-mobile').value.trim();
+        var p = document.getElementById('ep-pin').value.trim();
+        if (n.length < 2 || m.length < 4) { toast('Name and Mobile required'); return; }
+        activeAcc.ownerName = n; activeAcc.mobile = m;
+        if (p.length >= 4) activeAcc.pinHash = hashPin(m, p);
+        if (editPhoto !== null) activeAcc.avatarDataUrl = editPhoto;
+        var idx = accounts.findIndex(function(a) { return a.id === activeAcc.id; });
+        if (idx >= 0) accounts[idx] = activeAcc;
+        saveAccounts(); updateAuthView();
+        document.getElementById('profile-modal').classList.remove('open');
+        toast('Profile updated!');
+      });
+
+      document.getElementById('btn-dl-pdf').addEventListener('click', function() { downloadLedgerPdf(null); });
+      document.getElementById('btn-print-pdf').addEventListener('click', function() { window.print(); });
+      document.getElementById('btn-wa-ledger').addEventListener('click', function() {
+        sendFarmerLedgerWA(document.getElementById('f-farmer').value || 'all');
+      });
+      document.getElementById('btn-csv').addEventListener('click', function() {
+        var t = I18N[currentLang];
+        var rows = [[t.sheetTitle + ' - ' + (activeAcc ? activeAcc.ownerName : '')], ['Date','Year','Farmer','Work','Duration','Rate','Amount','Received','Balance','Status','Note']];
+        getFilteredEntries().forEach(function(e) {
+          var a = Number(e.amount) || 0, rc = Math.min(a, Number(e.received) || 0), d = Math.max(0, a - rc);
+          var st = d === 0 ? t.statusPaid : (rc > 0 ? t.statusPartial : t.statusDue);
+          rows.push([e.date, e.year, e.farmer, e.work, fmtDur(e), e.rate, a, rc, d, st, e.note || '']);
+        });
+        downloadCSV('Tractor_Hisab_' + new Date().toISOString().split('T')[0] + '.csv', rows);
+      });
+
+      document.getElementById('btn-backup-json').addEventListener('click', function() {
+        if (!activeAcc) return;
+        var blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), account: activeAcc, data: userData }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Tractor_Hisab_Backup_' + (activeAcc.mobile || 'owner') + '_' + new Date().toISOString().split('T')[0] + '.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('JSON backup downloaded!');
+      });
+      document.getElementById('input-restore-json').addEventListener('change', function(ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f || !activeAcc) return;
+        var r = new FileReader();
+        r.onload = function(e) {
+          try {
+            var p = JSON.parse(e.target.result);
+            var d = p && p.data ? p.data : p;
+            if (!d || !Array.isArray(d.entries)) { toast('Invalid JSON backup'); return; }
+            userData = { farmers: Array.isArray(d.farmers) ? d.farmers : [], entries: d.entries };
+            saveUserData(); refreshDropdowns(); renderSheet(); renderFarmersDir();
+            toast('Backup restored (' + userData.entries.length + ' entries)!');
+          } catch (err) { toast('Invalid JSON file'); }
+        };
+        r.readAsText(f);
+        ev.target.value = '';
+      });
+
+      // PWA Install + Service Worker
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      document.getElementById('btn-install-app').addEventListener('click', triggerInstall);
+      document.getElementById('btn-install-app-card').addEventListener('click', triggerInstall);
+      document.getElementById('btn-install-close').addEventListener('click', function() {
+        document.getElementById('install-modal').classList.remove('open');
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      }
+
+      // Init
+      loadAccounts();
+      try {
+        var s = JSON.parse(localStorage.getItem(SESS_KEY));
+        if (s && s.activeAccountId) {
+          var found = accounts.find(function(a) { return a.id === s.activeAccountId; });
+          if (found) { activeAcc = found; loadUserData(found.id); }
+        }
+      } catch (e) {}
+      applyLang();
+      updateAuthView();
+      resetForm();
+    })();
+  </script>
+</body>
+</html>
