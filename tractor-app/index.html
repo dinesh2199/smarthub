@@ -771,7 +771,7 @@
           </div>
           <div style="display:grid; gap:0.55rem;">
             <button type="button" class="btn" id="btn-edit-profile">✏️ Edit Profile / Photo / PIN</button>
-            <button type="button" class="btn btn-primary" id="btn-install-app-card">📲 Install Mobile App on Phone</button>
+            <button type="button" class="btn btn-primary" id="btn-install-app-card">📥 Download Android App (.APK)</button>
             <button type="button" class="btn" id="btn-backup-json">💾 Backup All Data (JSON)</button>
             <label class="btn" style="cursor:pointer;">
               📥 Restore Backup (JSON)
@@ -978,6 +978,13 @@
       var amountManual = false;
       var deferredInstallPrompt = null;
 
+      var APK_DOWNLOAD_URL = 'https://github.com/dinesh2199/smarthub/releases/download/tractor-app-apk/Tractor-Hisab-Khata.apk';
+      var isAndroidApp = typeof window.AndroidBridge !== 'undefined';
+
+      function toBase64Utf8(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
       function toast(msg) {
         var el = document.getElementById('app-toast');
         el.textContent = msg;
@@ -996,6 +1003,10 @@
             return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
           }).join(',');
         }).join('\r\n');
+        if (isAndroidApp && window.AndroidBridge && window.AndroidBridge.saveFile) {
+          window.AndroidBridge.saveFile(toBase64Utf8('\ufeff' + csv), filename, 'text/csv');
+          return;
+        }
         var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -1366,7 +1377,7 @@
         }
         toast('Generating PDF ledger...');
         if (typeof html2pdf !== 'undefined' && el) {
-          html2pdf().set({
+          var worker = html2pdf().set({
             margin: [8, 8, 8, 8],
             filename: fname,
             image: { type: 'jpeg', quality: 0.98 },
@@ -1384,15 +1395,30 @@
               }
             },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-          }).from(el).save().then(function() {
-            restore();
-            toast('PDF downloaded!');
-          }).catch(function() {
-            restore();
-            window.print();
-          });
+          }).from(el);
+          if (isAndroidApp && window.AndroidBridge && window.AndroidBridge.saveFile) {
+            worker.outputPdf('datauristring').then(function(dataUri) {
+              window.AndroidBridge.saveFile(dataUri, fname, 'application/pdf');
+              restore();
+            }).catch(function() {
+              restore();
+              if (window.AndroidBridge.printPage) window.AndroidBridge.printPage();
+            });
+          } else {
+            worker.save().then(function() {
+              restore();
+              toast('PDF downloaded!');
+            }).catch(function() {
+              restore();
+              window.print();
+            });
+          }
         } else {
-          window.print();
+          if (isAndroidApp && window.AndroidBridge && window.AndroidBridge.printPage) {
+            window.AndroidBridge.printPage();
+          } else {
+            window.print();
+          }
           setTimeout(restore, 500);
         }
       }
@@ -1648,12 +1674,24 @@
         document.getElementById('pay-modal').classList.add('open');
       }
 
+      function downloadApkFile() {
+        toast('📥 Downloading Tractor-Hisab-Khata.apk...');
+        var a = document.createElement('a');
+        a.href = APK_DOWNLOAD_URL;
+        a.download = 'Tractor-Hisab-Khata.apk';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
       function triggerInstall() {
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
           deferredInstallPrompt.userChoice.then(function() { deferredInstallPrompt = null; });
-        } else {
+        } else if (/iPad|iPhone|iPod/.test(navigator.userAgent || '')) {
           document.getElementById('install-modal').classList.add('open');
+        } else {
+          downloadApkFile();
         }
       }
 
@@ -1880,7 +1918,13 @@
       });
 
       document.getElementById('btn-dl-pdf').addEventListener('click', function() { downloadLedgerPdf(null); });
-      document.getElementById('btn-print-pdf').addEventListener('click', function() { window.print(); });
+      document.getElementById('btn-print-pdf').addEventListener('click', function() {
+        if (isAndroidApp && window.AndroidBridge && window.AndroidBridge.printPage) {
+          window.AndroidBridge.printPage();
+        } else {
+          window.print();
+        }
+      });
       document.getElementById('btn-wa-ledger').addEventListener('click', function() {
         sendFarmerLedgerWA(document.getElementById('f-farmer').value || 'all');
       });
@@ -1897,11 +1941,17 @@
 
       document.getElementById('btn-backup-json').addEventListener('click', function() {
         if (!activeAcc) return;
-        var blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), account: activeAcc, data: userData }, null, 2)], { type: 'application/json' });
+        var jsonStr = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), account: activeAcc, data: userData }, null, 2);
+        var bName = 'Tractor_Hisab_Backup_' + (activeAcc.mobile || 'owner') + '_' + new Date().toISOString().split('T')[0] + '.json';
+        if (isAndroidApp && window.AndroidBridge && window.AndroidBridge.saveFile) {
+          window.AndroidBridge.saveFile(toBase64Utf8(jsonStr), bName, 'application/json');
+          return;
+        }
+        var blob = new Blob([jsonStr], { type: 'application/json' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'Tractor_Hisab_Backup_' + (activeAcc.mobile || 'owner') + '_' + new Date().toISOString().split('T')[0] + '.json';
+        a.download = bName;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
         toast('JSON backup downloaded!');
@@ -1930,12 +1980,17 @@
         deferredInstallPrompt = e;
       });
       document.getElementById('btn-install-app').addEventListener('click', triggerInstall);
-      document.getElementById('btn-install-app-card').addEventListener('click', triggerInstall);
+      document.getElementById('btn-install-app-card').addEventListener('click', downloadApkFile);
       document.getElementById('btn-install-close').addEventListener('click', function() {
         document.getElementById('install-modal').classList.remove('open');
       });
 
-      if ('serviceWorker' in navigator) {
+      if (isAndroidApp) {
+        document.getElementById('btn-install-app').style.display = 'none';
+        document.getElementById('btn-install-app-card').style.display = 'none';
+      }
+
+      if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
       }
 

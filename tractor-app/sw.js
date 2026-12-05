@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tractor-hisab-app-v1';
+const CACHE_NAME = 'tractor-hisab-app-v2';
 const APP_ASSETS = [
   './',
   './index.html',
