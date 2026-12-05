@@ -784,11 +784,11 @@ function getFlagshipTutorialHtml(tool) {
       'Tractor Ploughing (Hal) Rate & Time Calculation Examples',
       ['Billing Mode', 'Example Work', 'Rate Applied', 'Final Bill (₹)'],
       [
-        ['Start–End Clock', '08:00 AM – 11:30 AM (3.5 hrs)', '₹900 / hour', '₹3,150'],
-        ['Overnight Clock', '10:00 PM – 01:30 AM (3.5 hrs)', '₹800 / hour', '₹2,800'],
+        ['Hourly Mode', '3 Hours 30 Minutes (3.5 hrs)', '₹900 / hour', '₹3,150'],
+        ['Hourly Mode', '2 Hours 15 Minutes (2.25 hrs)', '₹800 / hour', '₹1,800'],
         ['Bigha / Area Mode', '5 Bigha × 2 Passings (Chakar)', '₹600 / Bigha', '₹6,000']
       ],
-      'Use the ▶ अभी (Now) buttons on start and stop to avoid disputes over field timing.'
+      'Enter total hours & minutes or land area in Bigha/Acre and share the itemized slip directly on WhatsApp.'
     ),
     'labour-attendance-calculator': () => wrap(
       'Labour Shift, Overtime (1.5×) & Advance Balance Reference',
