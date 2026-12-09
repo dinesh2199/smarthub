@@ -69,8 +69,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
-  <link rel="stylesheet" href="assets/css/tools.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/tools.css?v=37">
   
   <!-- Google AdSense Verification & Auto-Ads -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9002868917288395" crossorigin="anonymous"></script>
@@ -649,10 +649,20 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=21"></script>
-  <script src="assets/js/main.js?v=21"></script>
+  <script src="assets/js/tools-data.js?v=37"></script>
+  <script src="assets/js/main.js?v=37"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
+        const hasInFeed = typeof window.renderInFeedAdHtml === 'function';
+        return tools.map((tool, idx) => {
+          const card = renderToolCard(tool, badgeText, badgeClass);
+          if (hasInFeed && tools.length >= 4 && idx === adAfterIdx) {
+            return card + window.renderInFeedAdHtml();
+          }
+          return card;
+        }).join('');
+      }
       // Helper to render interactive tool card with Favorite button
       function renderToolCard(tool, badgeText = null, badgeClass = 'badge-primary') {
         const isFav = typeof isFavorite === 'function' && isFavorite(tool.id);
@@ -720,14 +730,16 @@
       const trendingGrid = document.getElementById('trending-tools-grid');
       if (trendingGrid && typeof SMARTHUB_TOOLS !== 'undefined') {
         const trending = SMARTHUB_TOOLS.filter(t => t.trending).slice(0, 8);
-        trendingGrid.innerHTML = trending.map(tool => renderToolCard(tool, '🔥 Trending', 'badge-warning')).join('');
+        trendingGrid.innerHTML = renderFeedWithInFeedAd(trending, '🔥 Trending', 'badge-warning', 3);
+        if (typeof window.pushInFeedAds === 'function') window.pushInFeedAds(trendingGrid);
       }
 
       // Render Popular Tools
       const popularGrid = document.getElementById('popular-tools-grid');
       if (popularGrid && typeof SMARTHUB_TOOLS !== 'undefined') {
         const popular = SMARTHUB_TOOLS.filter(t => t.popular).slice(0, 8);
-        popularGrid.innerHTML = popular.map(tool => renderToolCard(tool)).join('');
+        popularGrid.innerHTML = renderFeedWithInFeedAd(popular, null, 'badge-primary', 3);
+        if (typeof window.pushInFeedAds === 'function') window.pushInFeedAds(popularGrid);
       }
 
       // Render Categories Grid
@@ -749,7 +761,8 @@
       const recentGrid = document.getElementById('recent-tools-grid');
       if (recentGrid && typeof SMARTHUB_TOOLS !== 'undefined') {
         const recent = SMARTHUB_TOOLS.filter(t => t.recent).slice(0, 6);
-        recentGrid.innerHTML = recent.map(tool => renderToolCard(tool, '✨ New', 'badge-success')).join('');
+        recentGrid.innerHTML = renderFeedWithInFeedAd(recent, '✨ New', 'badge-success', 2);
+        if (typeof window.pushInFeedAds === 'function') window.pushInFeedAds(recentGrid);
       }
     });
   </script>

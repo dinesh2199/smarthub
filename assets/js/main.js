@@ -1133,7 +1133,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=21').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=37').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
@@ -1685,3 +1685,34 @@ window.showAppDownloadModal = showAppDownloadModal;
 window.switchAppTab = switchAppTab;
 window.closeAppDownloadModal = closeAppDownloadModal;
 window.triggerPWAInstall = triggerPWAInstall;
+
+/* ===================================================================
+   Google AdSense In-Feed Ad Helpers
+   =================================================================== */
+function renderInFeedAdHtml() {
+  return `
+    <div class="ad-infeed-item" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-format="fluid"
+           data-ad-layout-key="-fw-23-2-9m+sw"
+           data-ad-client="ca-pub-9002868917288395"
+           data-ad-slot="3690051618"></ins>
+    </div>
+  `;
+}
+
+function pushInFeedAds(container) {
+  const root = container || document;
+  root.querySelectorAll('ins.adsbygoogle[data-ad-slot="3690051618"]').forEach((ins) => {
+    if (ins.dataset.adsPushed === '1' || ins.getAttribute('data-adsbygoogle-status')) return;
+    ins.dataset.adsPushed = '1';
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (e) {}
+  });
+}
+
+window.renderInFeedAdHtml = renderInFeedAdHtml;
+window.pushInFeedAds = pushInFeedAds;

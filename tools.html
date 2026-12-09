@@ -51,8 +51,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
-  <link rel="stylesheet" href="assets/css/tools.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/tools.css?v=37">
   
   <!-- Google AdSense Verification & Auto-Ads -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9002868917288395" crossorigin="anonymous"></script>
@@ -436,8 +436,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=21"></script>
-  <script src="assets/js/main.js?v=21"></script>
+  <script src="assets/js/tools-data.js?v=37"></script>
+  <script src="assets/js/main.js?v=37"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
@@ -456,6 +456,7 @@
       let currentSort = 'default';
       let visibleLimit = 60;
       let searchTrackTimer = null;
+      let inFeedPushTimer = null;
 
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('category');
@@ -521,7 +522,7 @@
         const cleanQuery = val.trim().toLowerCase();
         searchClear.style.display = val.length ? 'block' : 'none';
         visibleLimit = 60;
-        renderFilteredTools();
+        renderFilteredTools(true);
         if (dirDropdown && typeof searchSmartHubTools === 'function' && typeof renderSearchResults === 'function') {
           if (cleanQuery.length > 0) {
             const matched = searchSmartHubTools(cleanQuery);
@@ -595,7 +596,7 @@
         });
       }
 
-      function renderFilteredTools() {
+      function renderFilteredTools(deferAdPush = false) {
         const query = searchInput.value.trim().toLowerCase();
         const words = query.split(/\s+/).filter(Boolean);
         updateDirectoryChips(query);
@@ -698,9 +699,10 @@
           }
         }
 
-        grid.innerHTML = slice.map(tool => {
+        const hasInFeed = typeof window.renderInFeedAdHtml === 'function';
+        grid.innerHTML = slice.map((tool, idx) => {
           const isFav = typeof isFavorite === 'function' && isFavorite(tool.id);
-          return `
+          const cardHtml = `
             <a href="${tool.id}.html" class="tool-card">
               <div class="tool-card-header">
                 <div class="tool-icon-wrapper">${tool.icon}</div>
@@ -721,7 +723,20 @@
               </div>
             </a>
           `;
+          if (!hasInFeed) return cardHtml;
+          const insertMulti = slice.length >= 10 && (idx === 7 || (idx > 7 && (idx - 7) % 16 === 0));
+          const insertSmall = slice.length >= 4 && slice.length < 10 && idx === 3;
+          return (insertMulti || insertSmall) ? cardHtml + window.renderInFeedAdHtml() : cardHtml;
         }).join('');
+
+        if (typeof window.pushInFeedAds === 'function') {
+          clearTimeout(inFeedPushTimer);
+          if (deferAdPush) {
+            inFeedPushTimer = setTimeout(() => window.pushInFeedAds(grid), 400);
+          } else {
+            window.pushInFeedAds(grid);
+          }
+        }
       }
 
       if (loadMoreBtn) {

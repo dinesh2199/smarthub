@@ -52,6 +52,7 @@ const {
   SMARTHUB_CATEGORIES,
   SMARTHUB_TOOLS,
   getAdSlot,
+  getInFeedAdSlot,
   getToolSEOContent,
   getCategoryFAQs,
   getToolSpecificSteps
@@ -291,8 +292,8 @@ function buildStandaloneIndex() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
-  <link rel="stylesheet" href="assets/css/tools.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/tools.css?v=37">
   ${adsenseScript}
 </head>
 <body>
@@ -586,10 +587,20 @@ function buildStandaloneIndex() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=21"></script>
-  <script src="assets/js/main.js?v=21"></script>
+  <script src="assets/js/tools-data.js?v=37"></script>
+  <script src="assets/js/main.js?v=37"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
+        const hasInFeed = typeof window.renderInFeedAdHtml === 'function';
+        return tools.map((tool, idx) => {
+          const card = renderToolCard(tool, badgeText, badgeClass);
+          if (hasInFeed && tools.length >= 4 && idx === adAfterIdx) {
+            return card + window.renderInFeedAdHtml();
+          }
+          return card;
+        }).join('');
+      }
       // Helper to render interactive tool card with Favorite button
       function renderToolCard(tool, badgeText = null, badgeClass = 'badge-primary') {
         const isFav = typeof isFavorite === 'function' && isFavorite(tool.id);
@@ -657,14 +668,16 @@ function buildStandaloneIndex() {
       const trendingGrid = document.getElementById('trending-tools-grid');
       if (trendingGrid && typeof SMARTHUB_TOOLS !== 'undefined') {
         const trending = SMARTHUB_TOOLS.filter(t => t.trending).slice(0, 8);
-        trendingGrid.innerHTML = trending.map(tool => renderToolCard(tool, '🔥 Trending', 'badge-warning')).join('');
+        trendingGrid.innerHTML = renderFeedWithInFeedAd(trending, '🔥 Trending', 'badge-warning', 3);
+        if (typeof window.pushInFeedAds === 'function') window.pushInFeedAds(trendingGrid);
       }
 
       // Render Popular Tools
       const popularGrid = document.getElementById('popular-tools-grid');
       if (popularGrid && typeof SMARTHUB_TOOLS !== 'undefined') {
         const popular = SMARTHUB_TOOLS.filter(t => t.popular).slice(0, 8);
-        popularGrid.innerHTML = popular.map(tool => renderToolCard(tool)).join('');
+        popularGrid.innerHTML = renderFeedWithInFeedAd(popular, null, 'badge-primary', 3);
+        if (typeof window.pushInFeedAds === 'function') window.pushInFeedAds(popularGrid);
       }
 
       // Render Categories Grid
@@ -686,7 +699,8 @@ function buildStandaloneIndex() {
       const recentGrid = document.getElementById('recent-tools-grid');
       if (recentGrid && typeof SMARTHUB_TOOLS !== 'undefined') {
         const recent = SMARTHUB_TOOLS.filter(t => t.recent).slice(0, 6);
-        recentGrid.innerHTML = recent.map(tool => renderToolCard(tool, '✨ New', 'badge-success')).join('');
+        recentGrid.innerHTML = renderFeedWithInFeedAd(recent, '✨ New', 'badge-success', 2);
+        if (typeof window.pushInFeedAds === 'function') window.pushInFeedAds(recentGrid);
       }
     });
   </script>
@@ -885,8 +899,8 @@ ${JSON.stringify(schemaData, null, 2)}
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
-  <link rel="stylesheet" href="assets/css/tools.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/tools.css?v=37">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -964,7 +978,8 @@ ${JSON.stringify(schemaData, null, 2)}
             </div>
           </div>
           <div class="tools-grid">
-            ${relatedList.map(t => `
+            ${relatedList.map((t, idx) => {
+              const cardHtml = `
                 <a href="${t.id}.html" class="tool-card">
                   <div class="tool-card-header">
                     <div class="tool-icon-wrapper">${t.icon}</div>
@@ -977,7 +992,10 @@ ${JSON.stringify(schemaData, null, 2)}
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                   </div>
                 </a>
-              `).join('')}
+              `;
+              const showInFeed = (relatedList.length >= 4 && idx === 2) || (relatedList.length >= 2 && relatedList.length < 4 && idx === relatedList.length - 1);
+              return showInFeed ? cardHtml + getInFeedAdSlot(true) : cardHtml;
+            }).join('')}
           </div>
         </div>
       </section>
@@ -1000,8 +1018,8 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-core.js?v=21"></script>
-  <script src="assets/js/main.js?v=21"></script>
+  <script src="assets/js/tools-core.js?v=37"></script>
+  <script src="assets/js/main.js?v=37"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
@@ -1101,8 +1119,8 @@ function buildStandaloneToolsDirectory() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
-  <link rel="stylesheet" href="assets/css/tools.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/tools.css?v=37">
   ${adsenseScript}
 </head>
 <body>
@@ -1204,8 +1222,8 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=21"></script>
-  <script src="assets/js/main.js?v=21"></script>
+  <script src="assets/js/tools-data.js?v=37"></script>
+  <script src="assets/js/main.js?v=37"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
@@ -1224,6 +1242,7 @@ function buildStandaloneToolsDirectory() {
       let currentSort = 'default';
       let visibleLimit = 60;
       let searchTrackTimer = null;
+      let inFeedPushTimer = null;
 
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('category');
@@ -1289,7 +1308,7 @@ function buildStandaloneToolsDirectory() {
         const cleanQuery = val.trim().toLowerCase();
         searchClear.style.display = val.length ? 'block' : 'none';
         visibleLimit = 60;
-        renderFilteredTools();
+        renderFilteredTools(true);
         if (dirDropdown && typeof searchSmartHubTools === 'function' && typeof renderSearchResults === 'function') {
           if (cleanQuery.length > 0) {
             const matched = searchSmartHubTools(cleanQuery);
@@ -1363,7 +1382,7 @@ function buildStandaloneToolsDirectory() {
         });
       }
 
-      function renderFilteredTools() {
+      function renderFilteredTools(deferAdPush = false) {
         const query = searchInput.value.trim().toLowerCase();
         const words = query.split(/\\s+/).filter(Boolean);
         updateDirectoryChips(query);
@@ -1466,9 +1485,10 @@ function buildStandaloneToolsDirectory() {
           }
         }
 
-        grid.innerHTML = slice.map(tool => {
+        const hasInFeed = typeof window.renderInFeedAdHtml === 'function';
+        grid.innerHTML = slice.map((tool, idx) => {
           const isFav = typeof isFavorite === 'function' && isFavorite(tool.id);
-          return \`
+          const cardHtml = \`
             <a href="\${tool.id}.html" class="tool-card">
               <div class="tool-card-header">
                 <div class="tool-icon-wrapper">\${tool.icon}</div>
@@ -1489,7 +1509,20 @@ function buildStandaloneToolsDirectory() {
               </div>
             </a>
           \`;
+          if (!hasInFeed) return cardHtml;
+          const insertMulti = slice.length >= 10 && (idx === 7 || (idx > 7 && (idx - 7) % 16 === 0));
+          const insertSmall = slice.length >= 4 && slice.length < 10 && idx === 3;
+          return (insertMulti || insertSmall) ? cardHtml + window.renderInFeedAdHtml() : cardHtml;
         }).join('');
+
+        if (typeof window.pushInFeedAds === 'function') {
+          clearTimeout(inFeedPushTimer);
+          if (deferAdPush) {
+            inFeedPushTimer = setTimeout(() => window.pushInFeedAds(grid), 400);
+          } else {
+            window.pushInFeedAds(grid);
+          }
+        }
       }
 
       if (loadMoreBtn) {
@@ -1553,8 +1586,8 @@ function buildStandaloneStaticPages() {
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
-  <link rel="stylesheet" href="assets/css/tools.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/tools.css?v=37">
   ${noAds ? '' : adsenseScript}
 </head>
 <body>
@@ -1573,8 +1606,8 @@ function buildStandaloneStaticPages() {
 
   ${getStandaloneFooter()}
   ${noAds ? '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sticky-bottom-ad");if(s)s.remove();});</script>' : ''}
-  <script src="assets/js/tools-core.js?v=21"></script>
-  <script src="assets/js/main.js?v=21"></script>
+  <script src="assets/js/tools-core.js?v=37"></script>
+  <script src="assets/js/main.js?v=37"></script>
   ${extraScript}
 </body>
 </html>`;
@@ -1937,7 +1970,7 @@ var SMARTHUB_TOOLS = ${JSON.stringify(coreTools)};
     if (loading) return;
     loading = true;
     var base = window.location.pathname.indexOf('/tools/') >= 0 ? '../' : './';
-    fetch(base + 'tools-index.json?v=21').then(function(r){ return r.json(); }).then(function(data){
+    fetch(base + 'tools-index.json?v=37').then(function(r){ return r.json(); }).then(function(data){
       var catMap = {};
       SMARTHUB_CATEGORIES.forEach(function(c){ catMap[c.id] = c; });
       var have = {};

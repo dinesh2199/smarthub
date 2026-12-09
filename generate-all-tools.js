@@ -168,6 +168,24 @@ function getAdSlot(type = 'leaderboard') {
   </div>`;
 }
 
+// Generate In-Feed Ad Slot (Fluid Native Ad inside content feeds)
+function getInFeedAdSlot(withScript = true) {
+  return `
+          <!-- SmartHub_InFeed_Ad -->
+          <div class="ad-infeed-item" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-format="fluid"
+                 data-ad-layout-key="-fw-23-2-9m+sw"
+                 data-ad-client="ca-pub-9002868917288395"
+                 data-ad-slot="3690051618"></ins>${withScript ? `
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>` : ''}
+          </div>`;
+}
+
 // Generate Related Tools Cards
 function getRelatedTools(currentTool) {
   const related = SMARTHUB_TOOLS
@@ -915,6 +933,7 @@ module.exports = {
   getHeader,
   getFooter,
   getAdSlot,
+  getInFeedAdSlot,
   getRelatedTools,
   getToolSEOContent
 };

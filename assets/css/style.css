@@ -983,6 +983,24 @@ ul, ol {
   min-height: 68px;
 }
 
+/* In-Feed Ad Container (Variable height required by AdSense Fluid In-Feed) */
+.ad-infeed-item {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0.25rem 0;
+  padding: 0;
+  text-align: center;
+  clear: both;
+}
+
+.ad-infeed-item ins.adsbygoogle {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
 /* ===================================================================
    Newsletter Section
 =================================================================== */
