@@ -2175,15 +2175,27 @@ module.exports = {
         <div class="workspace-col">
           <div class="result-box" style="height:100%; display:flex; flex-direction:column;">
             <div class="result-header">
-              <span class="result-title">Extracted Spreadsheet Preview</span>
+              <span class="result-title">Extracted Spreadsheet Editor &amp; Preview</span>
               <span class="badge badge-primary" id="p2e-badge">Waiting for PDF</span>
             </div>
 
-            <div id="p2e-sheet-tabs" style="display:none; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;"></div>
+            <div id="p2e-sheet-tabs" style="display:none; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem;"></div>
+
+            <div id="p2e-edit-bar" style="display:none; flex-direction:column; gap:0.5rem; margin-bottom:0.65rem; padding:0.6rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+              <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-add-row">➕ Add Row</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-all-rows">☑ All</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-none-rows">☐ None</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-purge-rows">🗑 Remove Unchecked</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-restore">↺ Restore</button>
+              </div>
+              <div id="p2e-col-bar" style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; font-size:0.76rem;"></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Click any cell to edit • Uncheck or click ✕ to remove rows/columns before downloading Excel/CSV.</div>
+            </div>
 
             <div id="p2e-preview" style="flex:1; min-height:360px; max-height:500px; overflow:auto; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem; color:var(--text-muted); font-size:0.84rem;">
               <div style="text-align:center; padding:3rem 1rem;">
-                Upload a PDF document to automatically detect rows &amp; columns and export to Microsoft Excel (.xlsx) or CSV.
+                Upload a PDF document to automatically detect rows &amp; columns, edit or remove items, and export to Microsoft Excel (.xlsx) or CSV.
               </div>
             </div>
           </div>
@@ -2203,15 +2215,54 @@ module.exports = {
         const btnCopy = document.getElementById('btn-p2e-copy');
         const previewEl = document.getElementById('p2e-preview');
         const tabsEl = document.getElementById('p2e-sheet-tabs');
+        const editBar = document.getElementById('p2e-edit-bar');
+        const colBar = document.getElementById('p2e-col-bar');
         const badgeEl = document.getElementById('p2e-badge');
 
         let currentPdf = null;
         let baseName = 'smarthub-extracted';
-        let extractedSheets = []; // [{ name, rows: [][] }]
+        let extractedSheets = []; // [{ name, rows, origRows, rowKeep, colKeep }]
         let activeSheetIdx = 0;
 
         function escHtml(s) {
           return String(s == null ? '' : s).replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c]));
+        }
+
+        function initSheetState(name, rows) {
+          const cloned = rows.map(r => r.slice());
+          const maxCols = cloned.reduce((m, r) => Math.max(m, r.length), 1);
+          return {
+            name: name,
+            rows: cloned,
+            origRows: rows.map(r => r.slice()),
+            rowKeep: cloned.map(() => true),
+            colKeep: new Array(maxCols).fill(true)
+          };
+        }
+
+        function getKeptSheets() {
+          return extractedSheets.map(s => {
+            const keptColIdxs = [];
+            for (let c = 0; c < s.colKeep.length; c++) {
+              if (s.colKeep[c]) keptColIdxs.push(c);
+            }
+            const keptRows = [];
+            for (let r = 0; r < s.rows.length; r++) {
+              if (!s.rowKeep[r]) continue;
+              keptRows.push(keptColIdxs.map(c => s.rows[r][c] !== undefined ? s.rows[r][c] : ''));
+            }
+            return { name: s.name, rows: keptRows };
+          }).filter(s => s.rows.length > 0 && s.rows[0].length > 0);
+        }
+
+        function updateLiveStats() {
+          const kept = getKeptSheets();
+          const totalRows = kept.reduce((sum, s) => sum + s.rows.length, 0);
+          const maxCols = kept.reduce((m, s) => Math.max(m, s.rows.reduce((rm, r) => Math.max(rm, r.length), 0)), 0);
+          document.getElementById('p2e-stat-rows').textContent = totalRows;
+          document.getElementById('p2e-stat-cols').textContent = maxCols;
+          badgeEl.textContent = totalRows + ' Kept Rows';
+          badgeEl.className = totalRows > 0 ? 'badge badge-success' : 'badge badge-warning';
         }
 
         dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -2260,10 +2311,11 @@ module.exports = {
           document.getElementById('p2e-stats-wrap').style.display = 'none';
           tabsEl.style.display = 'none';
           tabsEl.innerHTML = '';
+          editBar.style.display = 'none';
           btnExtract.disabled = true;
           badgeEl.textContent = 'Waiting for PDF';
           badgeEl.className = 'badge badge-primary';
-          previewEl.innerHTML = '<div style="text-align:center; padding:3rem 1rem;">Upload a PDF document to automatically detect rows &amp; columns and export to Microsoft Excel (.xlsx) or CSV.</div>';
+          previewEl.innerHTML = '<div style="text-align:center; padding:3rem 1rem;">Upload a PDF document to automatically detect rows &amp; columns, edit or remove items, and export to Microsoft Excel (.xlsx) or CSV.</div>';
         });
 
         function parsePageSelection(rangeStr, total) {
@@ -2348,7 +2400,6 @@ module.exports = {
             return tokenizedRows.map(r => r.map(c => c.text));
           }
 
-          // Smart Auto Column Alignment
           const allXs = [];
           tokenizedRows.forEach(r => r.forEach(c => allXs.push(c.x)));
           allXs.sort((a, b) => a - b);
@@ -2382,7 +2433,6 @@ module.exports = {
             return rowArr;
           });
 
-          // Trim completely empty columns
           const maxCols = grid.reduce((m, r) => Math.max(m, r.length), 0);
           const keepCol = [];
           for (let c = 0; c < maxCols; c++) {
@@ -2395,7 +2445,7 @@ module.exports = {
         function formatCellValue(val, autoNum) {
           const s = String(val == null ? '' : val).trim();
           if (!autoNum || !s) return s;
-          if (/^0\\d+$/.test(s)) return s; // preserve IDs / zip codes with leading zeros
+          if (/^0\\d+$/.test(s)) return s;
           const noComma = s.replace(/,/g, '');
           if (/^-?\\d+(\\.\\d+)?$/.test(noComma)) {
             const num = Number(noComma);
@@ -2432,6 +2482,7 @@ module.exports = {
               extractedSheets = [];
               document.getElementById('p2e-stats-wrap').style.display = 'none';
               tabsEl.style.display = 'none';
+              editBar.style.display = 'none';
               badgeEl.textContent = 'No Text Found';
               badgeEl.className = 'badge badge-warning';
               previewEl.innerHTML = '<div style="text-align:center; padding:2.5rem 1rem; color:var(--text-muted);"><strong>No selectable text or table data found.</strong><br>This PDF may be a scanned image. Try our <em>PDF to JPG</em> or <em>Document Scanner</em> tool.</div>';
@@ -2447,24 +2498,19 @@ module.exports = {
                 }
                 pt.rows.forEach(r => allRows.push(r));
               });
-              extractedSheets = [{ name: 'Extracted Data', rows: allRows }];
+              extractedSheets = [initSheetState('Extracted Data', allRows)];
             } else {
-              extractedSheets = pageTables.map(pt => ({ name: 'Page ' + pt.pageNum, rows: pt.rows }));
+              extractedSheets = pageTables.map(pt => initSheetState('Page ' + pt.pageNum, pt.rows));
             }
 
             activeSheetIdx = 0;
-            const totalRows = extractedSheets.reduce((sum, s) => sum + s.rows.length, 0);
-            const maxCols = extractedSheets.reduce((m, s) => Math.max(m, s.rows.reduce((rm, r) => Math.max(rm, r.length), 0)), 0);
-
             document.getElementById('p2e-stat-pages').textContent = pageTables.length;
-            document.getElementById('p2e-stat-rows').textContent = totalRows;
-            document.getElementById('p2e-stat-cols').textContent = maxCols;
             document.getElementById('p2e-stats-wrap').style.display = 'block';
-            badgeEl.textContent = totalRows + ' Rows Ready';
-            badgeEl.className = 'badge badge-success';
+            editBar.style.display = 'flex';
 
             renderTabsAndPreview();
-            showToast('Extracted ' + totalRows + ' rows across ' + extractedSheets.length + ' sheet(s)!', 'success');
+            const keptRowsCount = getKeptSheets().reduce((s, sh) => s + sh.rows.length, 0);
+            showToast('Extracted ' + keptRowsCount + ' rows! Edit or remove any rows/columns before exporting.', 'success');
             if (typeof trackToolEvent === 'function') trackToolEvent('tool_use', 'pdf-to-excel');
           } catch (err) {
             previewEl.innerHTML = '<div style="color:#ef4444; padding:1.5rem;">Extraction failed: ' + escHtml(err.message || 'Unknown error') + '</div>';
@@ -2494,27 +2540,115 @@ module.exports = {
           }
 
           const sheet = extractedSheets[activeSheetIdx];
-          const maxCols = sheet.rows.reduce((m, r) => Math.max(m, r.length), 1);
-          const limit = Math.min(sheet.rows.length, 300);
+          const maxCols = sheet.colKeep.length;
+          colBar.innerHTML = '<span style="font-weight:700; color:var(--text-main); margin-right:0.25rem;">Columns:</span>' +
+            sheet.colKeep.map((keep, c) => {
+              const rawLbl = sheet.rows[0] && sheet.rows[0][c] !== undefined && String(sheet.rows[0][c]).trim() ? String(sheet.rows[0][c]).trim().slice(0, 18) : ('Col ' + (c + 1));
+              return '<label style="display:inline-flex; align-items:center; gap:0.25rem; padding:2px 7px; border-radius:999px; border:1px solid var(--border-color); background:' + (keep ? 'var(--bg-surface)' : 'transparent') + '; opacity:' + (keep ? '1' : '0.5') + '; cursor:pointer;">' +
+                '<input type="checkbox" class="p2e-col-chk" data-col="' + c + '"' + (keep ? ' checked' : '') + '>' +
+                '<span>' + escHtml(rawLbl) + '</span></label>';
+            }).join('');
 
+          colBar.querySelectorAll('.p2e-col-chk').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const c = parseInt(chk.getAttribute('data-col'), 10);
+              sheet.colKeep[c] = chk.checked;
+              renderTabsAndPreview();
+            });
+          });
+
+          const limit = Math.min(sheet.rows.length, 300);
           let html = '<table style="width:100%; border-collapse:collapse; font-size:0.8rem; color:var(--text-main);">';
           for (let r = 0; r < limit; r++) {
             const row = sheet.rows[r];
             const isFirst = r === 0;
-            html += '<tr style="background:' + (isFirst ? 'rgba(37,99,235,0.08)' : (r % 2 === 1 ? 'var(--bg-surface-alt)' : 'transparent')) + ';">';
+            const keepRow = sheet.rowKeep[r];
+            html += '<tr style="background:' + (isFirst ? 'rgba(37,99,235,0.08)' : (r % 2 === 1 ? 'var(--bg-surface-alt)' : 'transparent')) + '; opacity:' + (keepRow ? '1' : '0.4') + '; ' + (keepRow ? '' : 'text-decoration:line-through;') + '">';
+            html += '<td style="border:1px solid var(--border-color); padding:4px 6px; white-space:nowrap; width:1%; text-align:center;">' +
+              '<input type="checkbox" class="p2e-row-chk" data-row="' + r + '"' + (keepRow ? ' checked' : '') + ' title="Keep or exclude row" style="vertical-align:middle; cursor:pointer;"> ' +
+              '<button type="button" class="p2e-row-del" data-row="' + r + '" title="Remove row" style="border:none; background:none; color:#ef4444; font-weight:700; cursor:pointer; padding:0 3px;">✕</button></td>';
             for (let c = 0; c < maxCols; c++) {
+              if (!sheet.colKeep[c]) continue;
               const val = row[c] !== undefined ? row[c] : '';
               const tag = isFirst ? 'th' : 'td';
-              html += '<' + tag + ' style="border:1px solid var(--border-color); padding:5px 8px; text-align:left; white-space:nowrap; max-width:240px; overflow:hidden; text-overflow:ellipsis;">' + escHtml(val) + '</' + tag + '>';
+              html += '<' + tag + ' contenteditable="true" data-r="' + r + '" data-c="' + c + '" class="p2e-cell" style="border:1px solid var(--border-color); padding:5px 8px; text-align:left; min-width:70px; outline:none;">' + escHtml(val) + '</' + tag + '>';
             }
             html += '</tr>';
           }
           html += '</table>';
           if (sheet.rows.length > limit) {
-            html += '<div style="padding:0.65rem; text-align:center; font-size:0.78rem; color:var(--text-muted);">Showing first ' + limit + ' of ' + sheet.rows.length + ' rows. All ' + sheet.rows.length + ' rows will be exported to Excel.</div>';
+            html += '<div style="padding:0.65rem; text-align:center; font-size:0.78rem; color:var(--text-muted);">Showing first ' + limit + ' of ' + sheet.rows.length + ' rows. All kept rows will be exported.</div>';
           }
           previewEl.innerHTML = html;
+
+          previewEl.querySelectorAll('.p2e-cell').forEach(cell => {
+            cell.addEventListener('input', () => {
+              const r = parseInt(cell.getAttribute('data-r'), 10);
+              const c = parseInt(cell.getAttribute('data-c'), 10);
+              const autoNum = document.getElementById('p2e-parse-num').checked;
+              sheet.rows[r][c] = formatCellValue(cell.textContent, autoNum);
+            });
+          });
+          previewEl.querySelectorAll('.p2e-row-chk').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const r = parseInt(chk.getAttribute('data-row'), 10);
+              sheet.rowKeep[r] = chk.checked;
+              renderTabsAndPreview();
+            });
+          });
+          previewEl.querySelectorAll('.p2e-row-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = parseInt(btn.getAttribute('data-row'), 10);
+              sheet.rows.splice(r, 1);
+              sheet.rowKeep.splice(r, 1);
+              renderTabsAndPreview();
+            });
+          });
+
+          updateLiveStats();
         }
+
+        document.getElementById('btn-p2e-add-row').addEventListener('click', () => {
+          const s = extractedSheets[activeSheetIdx];
+          if (!s) return;
+          s.rows.push(new Array(s.colKeep.length).fill(''));
+          s.rowKeep.push(true);
+          renderTabsAndPreview();
+        });
+        document.getElementById('btn-p2e-all-rows').addEventListener('click', () => {
+          const s = extractedSheets[activeSheetIdx];
+          if (!s) return;
+          s.rowKeep = s.rows.map(() => true);
+          renderTabsAndPreview();
+        });
+        document.getElementById('btn-p2e-none-rows').addEventListener('click', () => {
+          const s = extractedSheets[activeSheetIdx];
+          if (!s) return;
+          s.rowKeep = s.rows.map(() => false);
+          renderTabsAndPreview();
+        });
+        document.getElementById('btn-p2e-purge-rows').addEventListener('click', () => {
+          const s = extractedSheets[activeSheetIdx];
+          if (!s) return;
+          const nextRows = [], nextKeep = [];
+          s.rows.forEach((r, idx) => {
+            if (s.rowKeep[idx]) { nextRows.push(r); nextKeep.push(true); }
+          });
+          s.rows = nextRows;
+          s.rowKeep = nextKeep;
+          renderTabsAndPreview();
+          showToast('Removed unchecked rows.', 'info');
+        });
+        document.getElementById('btn-p2e-restore').addEventListener('click', () => {
+          const s = extractedSheets[activeSheetIdx];
+          if (!s) return;
+          s.rows = s.origRows.map(r => r.slice());
+          const maxCols = s.rows.reduce((m, r) => Math.max(m, r.length), 1);
+          s.rowKeep = s.rows.map(() => true);
+          s.colKeep = new Array(maxCols).fill(true);
+          renderTabsAndPreview();
+          showToast('Restored original extracted rows & columns.', 'success');
+        });
 
         btnExtract.addEventListener('click', runExtraction);
         ['p2e-mode', 'p2e-layout', 'p2e-gap', 'p2e-parse-num'].forEach(id => {
@@ -2522,13 +2656,17 @@ module.exports = {
         });
 
         btnXlsx.addEventListener('click', () => {
-          if (!extractedSheets.length) return;
+          const kept = getKeptSheets();
+          if (!kept.length) {
+            showToast('No kept rows or columns selected to export.', 'error');
+            return;
+          }
           if (typeof XLSX === 'undefined') {
             showToast('Excel library is still loading. Try again in a moment.', 'error');
             return;
           }
           const wb = XLSX.utils.book_new();
-          extractedSheets.forEach((s, idx) => {
+          kept.forEach((s, idx) => {
             const ws = XLSX.utils.aoa_to_sheet(s.rows);
             const maxCols = s.rows.reduce((m, r) => Math.max(m, r.length), 0);
             const colWidths = [];
@@ -2549,8 +2687,12 @@ module.exports = {
         });
 
         btnCsv.addEventListener('click', () => {
-          if (!extractedSheets.length) return;
-          const sheet = extractedSheets[activeSheetIdx];
+          const kept = getKeptSheets();
+          if (!kept.length) {
+            showToast('No kept rows or columns selected to export.', 'error');
+            return;
+          }
+          const sheet = kept[Math.min(activeSheetIdx, kept.length - 1)] || kept[0];
           const csv = sheet.rows.map(r => r.map(cell => {
             const str = String(cell == null ? '' : cell);
             return /[",\\n\\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
@@ -2559,15 +2701,19 @@ module.exports = {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = baseName + (extractedSheets.length > 1 ? '-' + sheet.name.toLowerCase().replace(/\\s+/g, '-') : '') + '.csv';
+          a.download = baseName + (kept.length > 1 ? '-' + sheet.name.toLowerCase().replace(/\\s+/g, '-') : '') + '.csv';
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 3000);
           showToast('CSV downloaded!', 'success');
         });
 
         btnCopy.addEventListener('click', () => {
-          if (!extractedSheets.length) return;
-          const sheet = extractedSheets[activeSheetIdx];
+          const kept = getKeptSheets();
+          if (!kept.length) {
+            showToast('No kept rows or columns selected to copy.', 'error');
+            return;
+          }
+          const sheet = kept[Math.min(activeSheetIdx, kept.length - 1)] || kept[0];
           const tsv = sheet.rows.map(r => r.map(c => String(c == null ? '' : c).replace(/\\t|\\n/g, ' ')).join('\\t')).join('\\n');
           copyToClipboard(tsv, btnCopy);
         });
@@ -2697,15 +2843,34 @@ module.exports = {
         <div class="workspace-col">
           <div class="result-box" style="height:100%; display:flex; flex-direction:column;">
             <div class="result-header">
-              <span class="result-title">Spreadsheet PDF Preview</span>
+              <span class="result-title">Edit &amp; Preview Before PDF Download</span>
               <span class="badge badge-primary" id="e2p-badge">Upload Excel / CSV</span>
             </div>
 
-            <div id="e2p-sheet-tabs" style="display:none; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem;"></div>
+            <div id="e2p-sheet-tabs" style="display:none; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem;"></div>
+
+            <div id="e2p-edit-bar" style="display:none; flex-direction:column; gap:0.5rem; margin-bottom:0.65rem; padding:0.6rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;">
+                <input type="text" class="form-control" id="e2p-sheet-title" placeholder="PDF Sheet Title..." style="flex:1 1 160px; padding:0.35rem 0.6rem; font-size:0.82rem;">
+                <label style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.78rem; color:var(--text-main); cursor:pointer;">
+                  <input type="checkbox" id="e2p-sheet-keep" checked>
+                  <span>Include Sheet</span>
+                </label>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-add-row">➕ Add Row</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-all-rows">☑ All</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-none-rows">☐ None</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-purge-rows">🗑 Remove Unchecked</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-restore">↺ Restore</button>
+              </div>
+              <div id="e2p-col-bar" style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; font-size:0.76rem;"></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Click any cell to edit text • Uncheck or click ✕ to remove rows/columns, then download PDF.</div>
+            </div>
 
             <div id="e2p-preview" style="flex:1; background:#ffffff; color:#0f172a; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; min-height:380px; max-height:520px; overflow:auto; font-size:0.82rem;">
               <div style="text-align:center; padding:3rem 1rem; color:#64748b;">
-                Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> spreadsheet (or load sample data) to preview pages and export a crisp PDF.
+                Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> spreadsheet (or load sample data) to edit rows/columns and download a clean PDF.
               </div>
             </div>
           </div>
@@ -2725,9 +2890,13 @@ module.exports = {
         const pasteWrap = document.getElementById('e2p-paste-wrap');
         const previewEl = document.getElementById('e2p-preview');
         const tabsEl = document.getElementById('e2p-sheet-tabs');
+        const editBar = document.getElementById('e2p-edit-bar');
+        const colBar = document.getElementById('e2p-col-bar');
+        const sheetTitleInp = document.getElementById('e2p-sheet-title');
+        const sheetKeepChk = document.getElementById('e2p-sheet-keep');
         const badgeEl = document.getElementById('e2p-badge');
 
-        let sheets = []; // [{ name, rows: [][] }]
+        let sheets = []; // [{ name, origName, keep, rows, origRows, rowKeep, colKeep }]
         let activeIdx = 0;
         let baseName = 'smarthub-spreadsheet';
 
@@ -2748,6 +2917,39 @@ module.exports = {
             for (let i = 0; i < maxCols; i++) out.push(r[i] !== undefined ? r[i] : '');
             return out;
           });
+        }
+
+        function initSheet(name, rows) {
+          const cloned = rows.map(r => r.slice());
+          const maxCols = cloned.reduce((m, r) => Math.max(m, r.length), 1);
+          return {
+            name: name,
+            origName: name,
+            keep: true,
+            rows: cloned,
+            origRows: rows.map(r => r.slice()),
+            rowKeep: cloned.map(() => true),
+            colKeep: new Array(maxCols).fill(true)
+          };
+        }
+
+        function getKeptSheetData(s) {
+          const keptCols = [];
+          for (let c = 0; c < s.colKeep.length; c++) {
+            if (s.colKeep[c]) keptCols.push(c);
+          }
+          const keptRows = [];
+          for (let r = 0; r < s.rows.length; r++) {
+            if (!s.rowKeep[r]) continue;
+            keptRows.push(keptCols.map(c => s.rows[r][c] !== undefined ? s.rows[r][c] : ''));
+          }
+          return { name: s.name, rows: keptRows };
+        }
+
+        function getExportSheets() {
+          const sheetsMode = document.getElementById('e2p-sheets-mode').value;
+          const list = sheetsMode === 'active' ? (sheets[activeIdx] ? [sheets[activeIdx]] : []) : sheets.filter(s => s.keep !== false);
+          return list.map(getKeptSheetData).filter(s => s.rows.length > 0 && s.rows[0].length > 0);
         }
 
         dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -2779,7 +2981,7 @@ module.exports = {
               const ws = wb.Sheets[name];
               const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
               const rows = cleanRows(aoa);
-              if (rows.length) parsed.push({ name, rows });
+              if (rows.length) parsed.push(initSheet(name, rows));
             });
             if (!parsed.length) {
               showToast('This spreadsheet appears to be empty.', 'error');
@@ -2792,10 +2994,11 @@ module.exports = {
             dropzone.style.display = 'none';
             document.getElementById('e2p-file-info').style.display = 'flex';
             pasteWrap.style.display = 'none';
+            editBar.style.display = 'flex';
             btnConvert.disabled = false;
             btnPrint.disabled = false;
             renderPreview();
-            showToast('Loaded ' + sheets.length + ' sheet(s) successfully!', 'success');
+            showToast('Loaded ' + sheets.length + ' sheet(s)! Edit or remove rows/columns before downloading PDF.', 'success');
           } catch (err) {
             showToast('Failed to read file: ' + (err.message || 'Invalid spreadsheet'), 'error');
           }
@@ -2832,9 +3035,10 @@ module.exports = {
             return res;
           });
           const rows = cleanRows(aoa);
-          sheets = [{ name: 'Pasted Sheet', rows }];
+          sheets = [initSheet('Pasted Sheet', rows)];
           activeIdx = 0;
           baseName = 'pasted-spreadsheet';
+          editBar.style.display = 'flex';
           btnConvert.disabled = false;
           btnPrint.disabled = false;
           renderPreview();
@@ -2843,26 +3047,20 @@ module.exports = {
 
         btnSample.addEventListener('click', () => {
           sheets = [
-            {
-              name: 'Monthly Sales Report',
-              rows: [
-                ['Invoice #', 'Date', 'Customer Name', 'Product / Service', 'Qty', 'Unit Price', 'GST (18%)', 'Total'],
-                ['INV-101', '2026-12-01', 'Patel Agro Traders', 'Rotavator Blades Set', '4', '3500', '2520', '16520'],
-                ['INV-102', '2026-12-03', 'Sharma Hardware', 'Hydraulic Pipe Kit', '2', '4800', '1728', '11328'],
-                ['INV-103', '2026-12-05', 'Kisan Seva Kendra', 'NPK Fertilizer 50kg', '25', '1350', '1687.5', '35437.5'],
-                ['INV-104', '2026-12-08', 'Verma Dairy Farm', 'Chaff Cutter Motor', '1', '14500', '2610', '17110'],
-                ['INV-105', '2026-12-12', 'Rana Transport', 'Tractor Service Pack', '3', '2200', '1188', '7788']
-              ]
-            },
-            {
-              name: 'Summary',
-              rows: [
-                ['Category', 'Orders', 'Total Revenue'],
-                ['Agri Machinery', '3', '41418'],
-                ['Farm Inputs', '1', '35437.5'],
-                ['Transport Service', '1', '7788']
-              ]
-            }
+            initSheet('Monthly Sales Report', [
+              ['Invoice #', 'Date', 'Customer Name', 'Product / Service', 'Qty', 'Unit Price', 'GST (18%)', 'Total'],
+              ['INV-101', '2026-12-01', 'Patel Agro Traders', 'Rotavator Blades Set', '4', '3500', '2520', '16520'],
+              ['INV-102', '2026-12-03', 'Sharma Hardware', 'Hydraulic Pipe Kit', '2', '4800', '1728', '11328'],
+              ['INV-103', '2026-12-05', 'Kisan Seva Kendra', 'NPK Fertilizer 50kg', '25', '1350', '1687.5', '35437.5'],
+              ['INV-104', '2026-12-08', 'Verma Dairy Farm', 'Chaff Cutter Motor', '1', '14500', '2610', '17110'],
+              ['INV-105', '2026-12-12', 'Rana Transport', 'Tractor Service Pack', '3', '2200', '1188', '7788']
+            ]),
+            initSheet('Summary', [
+              ['Category', 'Orders', 'Total Revenue'],
+              ['Agri Machinery', '3', '41418'],
+              ['Farm Inputs', '1', '35437.5'],
+              ['Transport Service', '1', '7788']
+            ])
           ];
           activeIdx = 0;
           baseName = 'sample-sales-report';
@@ -2870,6 +3068,7 @@ module.exports = {
           document.getElementById('e2p-meta').textContent = '2 Sheets • Sample Data';
           dropzone.style.display = 'none';
           document.getElementById('e2p-file-info').style.display = 'flex';
+          editBar.style.display = 'flex';
           btnConvert.disabled = false;
           btnPrint.disabled = false;
           renderPreview();
@@ -2884,14 +3083,15 @@ module.exports = {
           document.getElementById('e2p-file-info').style.display = 'none';
           tabsEl.style.display = 'none';
           tabsEl.innerHTML = '';
+          editBar.style.display = 'none';
           btnConvert.disabled = true;
           btnPrint.disabled = true;
           badgeEl.textContent = 'Upload Excel / CSV';
           badgeEl.className = 'badge badge-primary';
-          previewEl.innerHTML = '<div style="text-align:center; padding:3rem 1rem; color:#64748b;">Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> spreadsheet (or load sample data) to preview pages and export a crisp PDF.</div>';
+          previewEl.innerHTML = '<div style="text-align:center; padding:3rem 1rem; color:#64748b;">Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> spreadsheet (or load sample data) to edit rows/columns and download a clean PDF.</div>';
         });
 
-        function buildTableHtml(sheet, theme, useHeader, maxRows) {
+        function buildCleanTableHtml(sheet, theme, useHeader, maxRows) {
           const rows = sheet.rows;
           const cols = rows.reduce((m, r) => Math.max(m, r.length), 1);
           const limit = maxRows ? Math.min(rows.length, maxRows) : rows.length;
@@ -2915,12 +3115,19 @@ module.exports = {
           return html;
         }
 
+        function updateBadge(s) {
+          const kept = getKeptSheetData(s);
+          const kCols = kept.rows.length ? kept.rows[0].length : 0;
+          badgeEl.textContent = kept.rows.length + ' Kept Rows × ' + kCols + ' Cols';
+          badgeEl.className = kept.rows.length && kCols ? 'badge badge-success' : 'badge badge-warning';
+        }
+
         function renderPreview() {
           if (!sheets.length) return;
           if (sheets.length > 1) {
             tabsEl.style.display = 'flex';
             tabsEl.innerHTML = sheets.map((s, idx) =>
-              '<button type="button" class="btn btn-sm ' + (idx === activeIdx ? 'btn-primary' : 'btn-secondary') + '" data-idx="' + idx + '">' + escHtml(s.name) + ' (' + s.rows.length + ')</button>'
+              '<button type="button" class="btn btn-sm ' + (idx === activeIdx ? 'btn-primary' : 'btn-secondary') + '" style="' + (s.keep ? '' : 'opacity:0.5; text-decoration:line-through;') + '" data-idx="' + idx + '">' + escHtml(s.name) + ' (' + s.rows.length + ')</button>'
             ).join('');
             tabsEl.querySelectorAll('button').forEach(b => {
               b.addEventListener('click', () => {
@@ -2934,26 +3141,146 @@ module.exports = {
           }
 
           const s = sheets[activeIdx];
+          sheetTitleInp.value = s.name;
+          sheetKeepChk.checked = s.keep !== false;
+          sheetKeepChk.parentElement.style.display = sheets.length > 1 ? 'inline-flex' : 'none';
+
+          const maxCols = s.colKeep.length;
+          colBar.innerHTML = '<span style="font-weight:700; color:var(--text-main); margin-right:0.25rem;">Columns:</span>' +
+            s.colKeep.map((keep, c) => {
+              const rawLbl = s.rows[0] && s.rows[0][c] !== undefined && String(s.rows[0][c]).trim() ? String(s.rows[0][c]).trim().slice(0, 18) : ('Col ' + (c + 1));
+              return '<label style="display:inline-flex; align-items:center; gap:0.25rem; padding:2px 7px; border-radius:999px; border:1px solid var(--border-color); background:' + (keep ? 'var(--bg-surface)' : 'transparent') + '; opacity:' + (keep ? '1' : '0.5') + '; cursor:pointer;">' +
+                '<input type="checkbox" class="e2p-col-chk" data-col="' + c + '"' + (keep ? ' checked' : '') + '>' +
+                '<span>' + escHtml(rawLbl) + '</span></label>';
+            }).join('');
+
+          colBar.querySelectorAll('.e2p-col-chk').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const c = parseInt(chk.getAttribute('data-col'), 10);
+              s.colKeep[c] = chk.checked;
+              renderPreview();
+            });
+          });
+
           const theme = document.getElementById('e2p-theme').value;
           const useHeader = document.getElementById('e2p-header').checked;
           const showTitle = document.getElementById('e2p-title').checked;
-          const cols = s.rows.reduce((m, r) => Math.max(m, r.length), 0);
+          updateBadge(s);
 
-          badgeEl.textContent = s.rows.length + ' Rows × ' + cols + ' Cols';
-          badgeEl.className = 'badge badge-success';
-
+          const borderCss = theme === 'plain' ? 'border-bottom:1px solid #e2e8f0;' : 'border:1px solid #cbd5e1;';
+          const limit = Math.min(s.rows.length, 250);
           let html = '';
           if (showTitle) {
-            html += '<div style="font-weight:700; font-size:15px; margin-bottom:8px; color:#0f172a;">' + escHtml(s.name) + '</div>';
+            html += '<div id="e2p-live-title" style="font-weight:700; font-size:15px; margin-bottom:8px; color:#0f172a;">' + escHtml(s.name) + '</div>';
           }
-          html += buildTableHtml(s, theme, useHeader, 250);
-          if (s.rows.length > 250) {
-            html += '<div style="padding:8px; text-align:center; color:#64748b; font-size:12px;">Showing first 250 of ' + s.rows.length + ' rows. Full sheet will be exported to PDF.</div>';
+          html += '<table style="width:100%; border-collapse:collapse; font-family:Inter,Arial,sans-serif; font-size:12px; color:#0f172a;">';
+          for (let r = 0; r < limit; r++) {
+            const isHead = useHeader && r === 0;
+            const keepRow = s.rowKeep[r];
+            let rowBg = '#ffffff';
+            if (isHead) rowBg = theme === 'plain' ? '#f8fafc' : '#2563eb';
+            else if (theme === 'striped' && r % 2 === 1) rowBg = '#f1f5f9';
+            const textColor = isHead && theme !== 'plain' ? '#ffffff' : '#0f172a';
+            const tag = isHead ? 'th' : 'td';
+            html += '<tr style="background:' + rowBg + '; color:' + textColor + '; opacity:' + (keepRow ? '1' : '0.35') + '; ' + (keepRow ? '' : 'text-decoration:line-through;') + '">';
+            html += '<td style="border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; padding:4px 6px; white-space:nowrap; width:1%; text-align:center;">' +
+              '<input type="checkbox" class="e2p-row-chk" data-row="' + r + '"' + (keepRow ? ' checked' : '') + ' title="Keep or remove row from PDF" style="vertical-align:middle; cursor:pointer;"> ' +
+              '<button type="button" class="e2p-row-del" data-row="' + r + '" title="Delete row" style="border:none; background:none; color:#ef4444; font-weight:700; cursor:pointer; padding:0 3px;">✕</button></td>';
+            for (let c = 0; c < maxCols; c++) {
+              if (!s.colKeep[c]) continue;
+              const v = s.rows[r][c] !== undefined ? s.rows[r][c] : '';
+              html += '<' + tag + ' contenteditable="true" data-r="' + r + '" data-c="' + c + '" class="e2p-cell" style="' + borderCss + ' padding:6px 8px; text-align:left; vertical-align:top; min-width:65px; word-break:break-word; outline:none;">' + escHtml(v) + '</' + tag + '>';
+            }
+            html += '</tr>';
+          }
+          html += '</table>';
+          if (s.rows.length > limit) {
+            html += '<div style="padding:8px; text-align:center; color:#64748b; font-size:12px;">Showing first ' + limit + ' of ' + s.rows.length + ' rows. All kept rows will be exported to PDF.</div>';
           }
           previewEl.innerHTML = html;
+
+          previewEl.querySelectorAll('.e2p-cell').forEach(cell => {
+            cell.addEventListener('input', () => {
+              const r = parseInt(cell.getAttribute('data-r'), 10);
+              const c = parseInt(cell.getAttribute('data-c'), 10);
+              s.rows[r][c] = cell.textContent;
+            });
+          });
+          previewEl.querySelectorAll('.e2p-row-chk').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const r = parseInt(chk.getAttribute('data-row'), 10);
+              s.rowKeep[r] = chk.checked;
+              renderPreview();
+            });
+          });
+          previewEl.querySelectorAll('.e2p-row-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = parseInt(btn.getAttribute('data-row'), 10);
+              s.rows.splice(r, 1);
+              s.rowKeep.splice(r, 1);
+              renderPreview();
+            });
+          });
         }
 
-        ['e2p-theme', 'e2p-header', 'e2p-title'].forEach(id => {
+        sheetTitleInp.addEventListener('input', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          s.name = sheetTitleInp.value;
+          const liveT = document.getElementById('e2p-live-title');
+          if (liveT) liveT.textContent = s.name;
+        });
+        sheetKeepChk.addEventListener('change', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          s.keep = sheetKeepChk.checked;
+          renderPreview();
+        });
+        document.getElementById('btn-e2p-add-row').addEventListener('click', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          s.rows.push(new Array(s.colKeep.length).fill(''));
+          s.rowKeep.push(true);
+          renderPreview();
+        });
+        document.getElementById('btn-e2p-all-rows').addEventListener('click', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          s.rowKeep = s.rows.map(() => true);
+          renderPreview();
+        });
+        document.getElementById('btn-e2p-none-rows').addEventListener('click', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          s.rowKeep = s.rows.map(() => false);
+          renderPreview();
+        });
+        document.getElementById('btn-e2p-purge-rows').addEventListener('click', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          const nextRows = [], nextKeep = [];
+          s.rows.forEach((r, idx) => {
+            if (s.rowKeep[idx]) { nextRows.push(r); nextKeep.push(true); }
+          });
+          s.rows = nextRows;
+          s.rowKeep = nextKeep;
+          renderPreview();
+          showToast('Removed unchecked rows.', 'info');
+        });
+        document.getElementById('btn-e2p-restore').addEventListener('click', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          s.name = s.origName;
+          s.keep = true;
+          s.rows = s.origRows.map(r => r.slice());
+          const maxCols = s.rows.reduce((m, r) => Math.max(m, r.length), 1);
+          s.rowKeep = s.rows.map(() => true);
+          s.colKeep = new Array(maxCols).fill(true);
+          renderPreview();
+          showToast('Restored original sheet rows & columns.', 'success');
+        });
+
+        ['e2p-theme', 'e2p-header', 'e2p-title', 'e2p-sheets-mode'].forEach(id => {
           document.getElementById(id).addEventListener('change', () => { if (sheets.length) renderPreview(); });
         });
 
@@ -2986,8 +3313,8 @@ module.exports = {
             const host = document.createElement('div');
             host.style.cssText = 'position:fixed; left:-9999px; top:0; width:' + pxWidth + 'px; background:#ffffff; color:#0f172a; padding:16px; font-family:Inter,Arial,sans-serif;';
             let inner = '';
-            if (showTitle) inner += '<h2 style="margin:0 0 10px; font-size:18px; color:#0f172a;">' + escHtml(s.name) + '</h2>';
-            inner += buildTableHtml(s, theme, useHeader, null);
+            if (showTitle && s.name.trim()) inner += '<h2 style="margin:0 0 10px; font-size:18px; color:#0f172a;">' + escHtml(s.name) + '</h2>';
+            inner += buildCleanTableHtml(s, theme, useHeader, null);
             host.innerHTML = inner;
             host.querySelectorAll('th, td').forEach(cell => {
               cell.style.fontSize = Math.max(10, Math.round(fontSize * 1.25)) + 'px';
@@ -3021,13 +3348,15 @@ module.exports = {
         }
 
         btnConvert.addEventListener('click', async () => {
-          if (!sheets.length) return;
+          const targetSheets = getExportSheets();
+          if (!targetSheets.length) {
+            showToast('No kept rows or columns selected for PDF export.', 'error');
+            return;
+          }
           if (!window.jspdf || !window.jspdf.jsPDF) {
             showToast('PDF engine is loading. Please try again in a second.', 'error');
             return;
           }
-          const sheetsMode = document.getElementById('e2p-sheets-mode').value;
-          const targetSheets = sheetsMode === 'active' ? [sheets[activeIdx]] : sheets;
           const pageSize = document.getElementById('e2p-pagesize').value;
           const orientOpt = document.getElementById('e2p-orient').value;
           const maxCols = targetSheets.reduce((m, s) => Math.max(m, s.rows.reduce((rm, r) => Math.max(rm, r.length), 0)), 0);
@@ -3052,7 +3381,7 @@ module.exports = {
               targetSheets.forEach((s, idx) => {
                 if (idx > 0) doc.addPage(pageSize, orient);
                 let startY = 12;
-                if (showTitle) {
+                if (showTitle && s.name.trim()) {
                   doc.setFontSize(13);
                   doc.setTextColor(15, 23, 42);
                   doc.text(s.name, 10, 11);
@@ -3083,7 +3412,7 @@ module.exports = {
               });
               doc.save(baseName + '.pdf');
             }
-            showToast('Excel converted to PDF successfully!', 'success');
+            showToast('Edited PDF downloaded successfully!', 'success');
             if (typeof trackToolEvent === 'function') trackToolEvent('tool_use', 'excel-to-pdf');
           } catch (err) {
             showToast('PDF conversion failed: ' + (err.message || 'Try Visual Mode or Print PDF'), 'error');
@@ -3094,9 +3423,11 @@ module.exports = {
         });
 
         btnPrint.addEventListener('click', () => {
-          if (!sheets.length) return;
-          const sheetsMode = document.getElementById('e2p-sheets-mode').value;
-          const targetSheets = sheetsMode === 'active' ? [sheets[activeIdx]] : sheets;
+          const targetSheets = getExportSheets();
+          if (!targetSheets.length) {
+            showToast('No kept rows or columns selected to print.', 'error');
+            return;
+          }
           const theme = document.getElementById('e2p-theme').value;
           const useHeader = document.getElementById('e2p-header').checked;
           const showTitle = document.getElementById('e2p-title').checked;
@@ -3108,8 +3439,8 @@ module.exports = {
           let body = '';
           targetSheets.forEach((s, idx) => {
             if (idx > 0) body += '<div style="page-break-before:always;"></div>';
-            if (showTitle) body += '<h2 style="font-family:Arial,sans-serif; margin:0 0 10px;">' + escHtml(s.name) + '</h2>';
-            body += buildTableHtml(s, theme, useHeader, null);
+            if (showTitle && s.name.trim()) body += '<h2 style="font-family:Arial,sans-serif; margin:0 0 10px;">' + escHtml(s.name) + '</h2>';
+            body += buildCleanTableHtml(s, theme, useHeader, null);
           });
           w.document.write('<!DOCTYPE html><html><head><title>' + escHtml(baseName) + '</title><style>@page{size:' + orient + ';margin:10mm;}body{margin:0;padding:12px;font-family:Arial,sans-serif;}table{width:100%;border-collapse:collapse;}@media print{body{padding:0;}}</style></head><body>' + body + '</body></html>');
           w.document.close();

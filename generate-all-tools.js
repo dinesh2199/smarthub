@@ -433,13 +433,13 @@ function getToolSpecificSteps(tool) {
     ],
     'pdf-to-excel': [
       { title: "Upload PDF Document", desc: "Drag and drop your PDF invoice, bank statement, report, or table into the browser reader. Files never leave your device." },
-      { title: "Adjust Table Alignment & Sheet Layout", desc: "Choose Smart Table Alignment or Gap-Based Split, pick Combined vs One Sheet per Page, and preview extracted rows & columns live." },
-      { title: "Download Excel (.xlsx) or CSV", desc: "Click Download Excel (.xlsx) for a formatted multi-sheet workbook with auto-sized columns, download CSV, or copy straight to Excel/Google Sheets." }
+      { title: "Edit Cells, Keep or Remove Rows & Columns", desc: "Click any cell to edit values, toggle column checkboxes or row ✕ buttons to remove unwanted rows/columns, or add/restore rows live." },
+      { title: "Download Excel (.xlsx) or CSV", desc: "Click Download Excel (.xlsx) for a formatted multi-sheet workbook of only your kept rows and columns, download CSV, or copy to Excel." }
     ],
     'excel-to-pdf': [
       { title: "Upload Excel (.xlsx / .xls / .csv) or Paste Data", desc: "Select your spreadsheet file from your phone or computer, paste table cells, or load the sample workbook." },
-      { title: "Customize Page Size, Orientation & Theme", desc: "Choose A4/Letter/A3 paper, Auto-Fit Landscape or Portrait orientation, Modern Striped or Classic Grid styling, and Active vs All Sheets." },
-      { title: "Convert & Download Printable PDF", desc: "Preview your formatted spreadsheet tables and click Convert & Download PDF (or Print PDF) for an instant, watermark-free PDF." }
+      { title: "Edit Table, Keep or Remove Rows, Columns & Title", desc: "Click any cell to edit, rename the PDF sheet title, uncheck or delete unwanted rows and columns, add rows, and pick A4/Landscape/Theme." },
+      { title: "Download Final Edited PDF", desc: "Preview your cleaned table and click Convert & Download PDF (or Print PDF) to save a crisp PDF containing only the kept data." }
     ],
     'protect-pdf': [
       { title: "Upload PDF Document", desc: "Select the PDF file you want to protect with a password locally in your browser." },

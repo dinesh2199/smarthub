@@ -12,7 +12,7 @@ var SMARTHUB_TOOLS = [{"id":"photo-editor","name":"Photo Editor Studio","seoTitl
     if (loading) return;
     loading = true;
     var base = window.location.pathname.indexOf('/tools/') >= 0 ? '../' : './';
-    fetch(base + 'tools-index.json?v=38').then(function(r){ return r.json(); }).then(function(data){
+    fetch(base + 'tools-index.json?v=39').then(function(r){ return r.json(); }).then(function(data){
       var catMap = {};
       SMARTHUB_CATEGORIES.forEach(function(c){ catMap[c.id] = c; });
       var have = {};
