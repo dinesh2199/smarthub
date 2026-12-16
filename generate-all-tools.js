@@ -296,6 +296,22 @@ function getCategoryFAQs(tool) {
       { q: `Are my photos stored on any server when using Disposable Camera?`, a: `No. Every pixel is rendered locally on your device using HTML5 Canvas — your photos never leave your phone or computer.` }
     ];
   }
+  if (tool.id === 'pdf-to-excel') {
+    return [
+      { q: `How does SmartHub PDF to Excel extract tables without uploading my file?`, a: `SmartHub uses Mozilla PDF.js and SheetJS right inside your browser to read text coordinates (X and Y positions) on every PDF page, align columns automatically, and generate a genuine Microsoft Excel (.xlsx) or CSV file locally on your device.` },
+      { q: `Can I convert multi-page PDF bank statements or invoices into Excel?`, a: `Yes! You can combine all pages into a single continuous Excel sheet or export each PDF page as a separate Excel worksheet tab, and optionally specify page ranges (like 1-5, 8).` },
+      { q: `Will numbers and currency amounts work in Excel formulas like SUM()?`, a: `Yes! With "Auto-detect numbers & amounts" enabled, numeric values and comma-formatted figures are stored as real Excel numbers instead of plain text, while preserving IDs with leading zeros.` },
+      { q: `What if my PDF is a scanned photo instead of selectable text?`, a: `Scanned image-only PDFs do not contain selectable text coordinates. For scanned documents, use our PDF to JPG or Document Scanner tools first.` }
+    ];
+  }
+  if (tool.id === 'excel-to-pdf') {
+    return [
+      { q: `Which Excel and spreadsheet formats are supported by Excel to PDF?`, a: `You can upload .xlsx (modern Excel), .xls (legacy Excel), .csv, .tsv, and .ods spreadsheets, or even paste table rows directly from Excel or Google Sheets.` },
+      { q: `Does Excel to PDF support multi-sheet workbooks and wide tables?`, a: `Yes! Choose "All Sheets in Workbook" or "Active Sheet Only", switch between Auto-Fit, Landscape, or Portrait orientation, pick A4/Letter/Legal/A3 paper size, and repeat header rows automatically on every page.` },
+      { q: `Does Excel to PDF work with Hindi, Gujarati, and ₹ Rupee symbols?`, a: `Yes! SmartHub's Auto rendering engine detects Unicode characters such as Hindi (हिन्दी), Gujarati (ગુજરાતી), and ₹ symbols and renders them cleanly without broken font boxes.` },
+      { q: `Are my financial spreadsheets or company data uploaded to any server?`, a: `Never. Sheet parsing and PDF generation run 100% client-side in your browser memory—no files leave your phone or computer.` }
+    ];
+  }
   const cat = tool.category || '';
   if (cat === 'ai') {
     return [
@@ -414,6 +430,16 @@ function getToolSpecificSteps(tool) {
       { title: "Upload Word (.docx) or Type Content", desc: "Select a .docx or .txt file from your device, or type and edit your document directly in the editor." },
       { title: "Choose Page Size & Orientation", desc: "Pick A4 or US Letter page format and Portrait or Landscape orientation with live formatted preview." },
       { title: "Convert & Download PDF", desc: "Click Convert & Download PDF to save a crisp, printable PDF locally with zero server uploads." }
+    ],
+    'pdf-to-excel': [
+      { title: "Upload PDF Document", desc: "Drag and drop your PDF invoice, bank statement, report, or table into the browser reader. Files never leave your device." },
+      { title: "Adjust Table Alignment & Sheet Layout", desc: "Choose Smart Table Alignment or Gap-Based Split, pick Combined vs One Sheet per Page, and preview extracted rows & columns live." },
+      { title: "Download Excel (.xlsx) or CSV", desc: "Click Download Excel (.xlsx) for a formatted multi-sheet workbook with auto-sized columns, download CSV, or copy straight to Excel/Google Sheets." }
+    ],
+    'excel-to-pdf': [
+      { title: "Upload Excel (.xlsx / .xls / .csv) or Paste Data", desc: "Select your spreadsheet file from your phone or computer, paste table cells, or load the sample workbook." },
+      { title: "Customize Page Size, Orientation & Theme", desc: "Choose A4/Letter/A3 paper, Auto-Fit Landscape or Portrait orientation, Modern Striped or Classic Grid styling, and Active vs All Sheets." },
+      { title: "Convert & Download Printable PDF", desc: "Preview your formatted spreadsheet tables and click Convert & Download PDF (or Print PDF) for an instant, watermark-free PDF." }
     ],
     'protect-pdf': [
       { title: "Upload PDF Document", desc: "Select the PDF file you want to protect with a password locally in your browser." },
@@ -670,6 +696,12 @@ function getToolAboutText(tool) {
   } else if (tool.id === 'pdf-to-word') {
     intro = `SmartHub's <strong>PDF to Word Converter</strong> is a private, client-side document extraction tool that converts static PDF documents into editable Word (.docx) files without uploading documents to remote cloud servers.`;
     details = `Traditional online PDF converters transfer your confidential documents, bank statements, and agreements to unknown third-party servers. SmartHub processes the document locally inside your browser using HTML5 WebAssembly and PDF parsing algorithms, preserving text paragraphs, headings, and formatting while safeguarding your private data.`;
+  } else if (tool.id === 'pdf-to-excel') {
+    intro = `SmartHub's <strong>PDF to Excel Converter</strong> is a fast, 100% browser-based table extraction tool that converts PDF tables, invoices, price lists, and statements into clean Microsoft Excel (<code>.xlsx</code>) and <code>.csv</code> spreadsheets without uploading your confidential documents to any cloud server.`;
+    details = `Using intelligent X/Y coordinate clustering inside Mozilla PDF.js and SheetJS, SmartHub automatically detects table rows and aligns columns cleanly—turning messy PDF layouts into structured cells with auto-detected numbers ready for Excel formulas, single-sheet or multi-sheet export, and instant clipboard copy.`;
+  } else if (tool.id === 'excel-to-pdf') {
+    intro = `SmartHub's <strong>Excel to PDF Converter</strong> transforms <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>, and <code>.ods</code> workbooks into clean, printable PDF documents directly inside your web browser with zero server uploads and zero watermarks.`;
+    details = `Whether you are exporting multi-sheet financial ledgers, GST invoices, attendance sheets, or wide inventory tables, SmartHub lets you preview every sheet, auto-fit wide columns in Landscape A4/A3 layout, repeat table headers on every page, style with Modern Striped or Classic Grid themes, and cleanly render English as well as Hindi/Gujarati Unicode text.`;
   } else if (tool.id === 'photo-editor') {
     intro = `SmartHub's <strong>Photo Editor Studio</strong> is a complete, 100% free <strong>Online Photo Editing</strong> suite designed as a fast, no-login, Canva-style photo editor right in your browser. Instead of opening separate websites for photo filters, brightness adjustment, cropping, rotating, adding text, or upscaling blurry pictures, SmartHub brings every photo editing tool into one unified studio.`;
     details = `Use 21 live-preview photo filters (Golden, Fresco, Belvedere, Vivid, Drama, Retro, Noir B&amp;W, Sepia, Cinema, and more) with a smooth Filter Intensity slider, 1-click Auto Enhance, and pro Light &amp; Color controls including Brightness, Contrast, Exposure, Highlights, Shadows, Temperature/Warmth, Tint, Vibrance, Saturation, Sharpness, Clarity, Blur, Vignette, and Duotone. You can also fix blurry or low-resolution images using the built-in <strong>De-Blur &amp; HD / 4K / 8K / 16K Upscaler</strong>, crop with Instagram/YouTube/Passport aspect ratios, add stylish text &amp; stickers, draw freehand, add Polaroid or neon frames, compare Before/After with a split slider, and download at <strong>100% Full Quality</strong> in PNG, JPG, or WebP with complete privacy.`;
@@ -911,7 +943,7 @@ function getFlagshipTutorialHtml(tool) {
   };
 
   if (guides[tool.id]) return guides[tool.id]();
-  if (['merge-pdf', 'compress-pdf', 'pdf-to-word', 'word-to-pdf'].includes(tool.id)) {
+  if (['merge-pdf', 'compress-pdf', 'pdf-to-word', 'word-to-pdf', 'pdf-to-excel', 'excel-to-pdf'].includes(tool.id)) {
     return wrap(
       'Browser-Side PDF Processing & Quality Quick Guide',
       ['Operation', 'Processing Location', 'Privacy Guarantee', 'Best Practice'],

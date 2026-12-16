@@ -2,7 +2,7 @@ const fs = require('fs');
 const { SMARTHUB_TOOLS } = require('./assets/js/tools-data.js');
 
 const baseUrl = 'https://smarthub.rk-solutions.co.in';
-const today = '2026-12-03';
+const today = '2026-12-16';
 
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';

@@ -1,5 +1,5 @@
-// SmartHub Progressive Web App Service Worker v37 (Updated 2026-12-09)
-const CACHE_NAME = 'smarthub-v37';
+// SmartHub Progressive Web App Service Worker v38 (Updated 2026-12-16)
+const CACHE_NAME = 'smarthub-v38';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const ASSETS_TO_CACHE = [
   './404.html',
   './photo-editor.html',
   './word-to-pdf.html',
+  './pdf-to-excel.html',
+  './excel-to-pdf.html',
   './protect-pdf.html',
   './unlock-pdf.html',
   './image-converter.html',

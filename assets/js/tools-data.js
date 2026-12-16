@@ -21,9 +21,9 @@ const SMARTHUB_CATEGORIES = [
   {
     id: "pdf",
     name: "PDF Tools",
-    desc: "Edit, sign, fill forms, whiteout, scan, booklet-make, merge, split, compress, convert CBZ/Word and rotate PDFs in your browser.",
+    desc: "Edit, sign, fill forms, whiteout, scan, booklet-make, merge, split, compress, convert Word/Excel/CBZ and rotate PDFs in your browser.",
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
-    badge: "17 Tools"
+    badge: "54 Tools"
   },
   {
     id: "calculators",
@@ -959,6 +959,30 @@ const SMARTHUB_TOOLS = [
       recent: true,
       trending: true,
       keywords: ["word to pdf", "docx to pdf", "doc to pdf", "convert word to pdf", "text to pdf"],
+      icon: catMap.pdf ? catMap.pdf.icon : ""
+    },
+    {
+      id: "pdf-to-excel",
+      name: "PDF to Excel Converter",
+      category: "pdf",
+      categoryName: "PDF Tools",
+      desc: "Extract tables, invoices, and structured rows from PDF files into editable Microsoft Excel (.xlsx) and .csv spreadsheets locally.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["pdf to excel", "pdf to xlsx", "pdf to csv", "convert pdf to excel", "extract pdf table to excel", "pdf table extractor", "pdf spreadsheet converter"],
+      icon: catMap.pdf ? catMap.pdf.icon : ""
+    },
+    {
+      id: "excel-to-pdf",
+      name: "Excel to PDF Converter",
+      category: "pdf",
+      categoryName: "PDF Tools",
+      desc: "Convert Excel (.xlsx, .xls) and CSV spreadsheets into clean, multi-page A4 or Landscape PDF documents with live preview.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["excel to pdf", "xlsx to pdf", "xls to pdf", "csv to pdf", "convert excel to pdf", "spreadsheet to pdf", "excel sheet to pdf"],
       icon: catMap.pdf ? catMap.pdf.icon : ""
     },
     {

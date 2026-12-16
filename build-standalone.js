@@ -184,6 +184,8 @@ function getStandaloneFooter() {
             <li><a href="ai-email-writer.html">AI Email Writer</a></li>
             <li><a href="background-remover.html">Background Remover</a></li>
             <li><a href="pdf-to-word.html">PDF to Word</a></li>
+            <li><a href="pdf-to-excel.html">PDF to Excel</a></li>
+            <li><a href="excel-to-pdf.html">Excel to PDF</a></li>
             <li><a href="image-compressor.html">Image Compressor</a></li>
             <li><a href="merge-pdf.html">Merge PDF</a></li>
             <li><a href="gst-calculator.html">GST Calculator</a></li>
@@ -292,8 +294,8 @@ function buildStandaloneIndex() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=37">
-  <link rel="stylesheet" href="assets/css/tools.css?v=37">
+  <link rel="stylesheet" href="assets/css/style.css?v=38">
+  <link rel="stylesheet" href="assets/css/tools.css?v=38">
   ${adsenseScript}
 </head>
 <body>
@@ -342,6 +344,8 @@ function buildStandaloneIndex() {
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('image compressor')">🖼️ Compress Image</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('background remover')">✂️ Remove BG</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('pdf to word')">📑 PDF to Word</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('pdf to excel')">📊 PDF to Excel</button>
+          <button type="button" class="quick-tag" onclick="applySearchSuggestion('excel to pdf')">📈 Excel to PDF</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('gst')">📊 GST Calculator</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('invoice')">🧾 Invoice Bill</button>
           <button type="button" class="quick-tag" onclick="applySearchSuggestion('age')">🎂 Age Calculator</button>
@@ -587,8 +591,8 @@ function buildStandaloneIndex() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=37"></script>
-  <script src="assets/js/main.js?v=37"></script>
+  <script src="assets/js/tools-data.js?v=38"></script>
+  <script src="assets/js/main.js?v=38"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
@@ -899,8 +903,8 @@ ${JSON.stringify(schemaData, null, 2)}
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=37">
-  <link rel="stylesheet" href="assets/css/tools.css?v=37">
+  <link rel="stylesheet" href="assets/css/style.css?v=38">
+  <link rel="stylesheet" href="assets/css/tools.css?v=38">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -1018,8 +1022,8 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-core.js?v=37"></script>
-  <script src="assets/js/main.js?v=37"></script>
+  <script src="assets/js/tools-core.js?v=38"></script>
+  <script src="assets/js/main.js?v=38"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
@@ -1119,8 +1123,8 @@ function buildStandaloneToolsDirectory() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=37">
-  <link rel="stylesheet" href="assets/css/tools.css?v=37">
+  <link rel="stylesheet" href="assets/css/style.css?v=38">
+  <link rel="stylesheet" href="assets/css/tools.css?v=38">
   ${adsenseScript}
 </head>
 <body>
@@ -1222,8 +1226,8 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=37"></script>
-  <script src="assets/js/main.js?v=37"></script>
+  <script src="assets/js/tools-data.js?v=38"></script>
+  <script src="assets/js/main.js?v=38"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
@@ -1586,8 +1590,8 @@ function buildStandaloneStaticPages() {
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=37">
-  <link rel="stylesheet" href="assets/css/tools.css?v=37">
+  <link rel="stylesheet" href="assets/css/style.css?v=38">
+  <link rel="stylesheet" href="assets/css/tools.css?v=38">
   ${noAds ? '' : adsenseScript}
 </head>
 <body>
@@ -1606,8 +1610,8 @@ function buildStandaloneStaticPages() {
 
   ${getStandaloneFooter()}
   ${noAds ? '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sticky-bottom-ad");if(s)s.remove();});</script>' : ''}
-  <script src="assets/js/tools-core.js?v=37"></script>
-  <script src="assets/js/main.js?v=37"></script>
+  <script src="assets/js/tools-core.js?v=38"></script>
+  <script src="assets/js/main.js?v=38"></script>
   ${extraScript}
 </body>
 </html>`;
@@ -1970,7 +1974,7 @@ var SMARTHUB_TOOLS = ${JSON.stringify(coreTools)};
     if (loading) return;
     loading = true;
     var base = window.location.pathname.indexOf('/tools/') >= 0 ? '../' : './';
-    fetch(base + 'tools-index.json?v=37').then(function(r){ return r.json(); }).then(function(data){
+    fetch(base + 'tools-index.json?v=38').then(function(r){ return r.json(); }).then(function(data){
       var catMap = {};
       SMARTHUB_CATEGORIES.forEach(function(c){ catMap[c.id] = c; });
       var have = {};
