@@ -294,8 +294,8 @@ function buildStandaloneIndex() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=39">
-  <link rel="stylesheet" href="assets/css/tools.css?v=39">
+  <link rel="stylesheet" href="assets/css/style.css?v=40">
+  <link rel="stylesheet" href="assets/css/tools.css?v=40">
   ${adsenseScript}
 </head>
 <body>
@@ -591,8 +591,8 @@ function buildStandaloneIndex() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=39"></script>
-  <script src="assets/js/main.js?v=39"></script>
+  <script src="assets/js/tools-data.js?v=40"></script>
+  <script src="assets/js/main.js?v=40"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
@@ -903,8 +903,8 @@ ${JSON.stringify(schemaData, null, 2)}
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=39">
-  <link rel="stylesheet" href="assets/css/tools.css?v=39">
+  <link rel="stylesheet" href="assets/css/style.css?v=40">
+  <link rel="stylesheet" href="assets/css/tools.css?v=40">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -1022,8 +1022,8 @@ ${JSON.stringify(schemaData, null, 2)}
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-core.js?v=39"></script>
-  <script src="assets/js/main.js?v=39"></script>
+  <script src="assets/js/tools-core.js?v=40"></script>
+  <script src="assets/js/main.js?v=40"></script>
   <script>
     ${typeof def.renderScript === 'function' ? def.renderScript() : (def.script || '')}
     document.addEventListener('DOMContentLoaded', () => {
@@ -1123,8 +1123,8 @@ function buildStandaloneToolsDirectory() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=39">
-  <link rel="stylesheet" href="assets/css/tools.css?v=39">
+  <link rel="stylesheet" href="assets/css/style.css?v=40">
+  <link rel="stylesheet" href="assets/css/tools.css?v=40">
   ${adsenseScript}
 </head>
 <body>
@@ -1226,8 +1226,8 @@ function buildStandaloneToolsDirectory() {
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=39"></script>
-  <script src="assets/js/main.js?v=39"></script>
+  <script src="assets/js/tools-data.js?v=40"></script>
+  <script src="assets/js/main.js?v=40"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('directory-search');
@@ -1590,8 +1590,8 @@ function buildStandaloneStaticPages() {
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=39">
-  <link rel="stylesheet" href="assets/css/tools.css?v=39">
+  <link rel="stylesheet" href="assets/css/style.css?v=40">
+  <link rel="stylesheet" href="assets/css/tools.css?v=40">
   ${noAds ? '' : adsenseScript}
 </head>
 <body>
@@ -1610,8 +1610,8 @@ function buildStandaloneStaticPages() {
 
   ${getStandaloneFooter()}
   ${noAds ? '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sticky-bottom-ad");if(s)s.remove();});</script>' : ''}
-  <script src="assets/js/tools-core.js?v=39"></script>
-  <script src="assets/js/main.js?v=39"></script>
+  <script src="assets/js/tools-core.js?v=40"></script>
+  <script src="assets/js/main.js?v=40"></script>
   ${extraScript}
 </body>
 </html>`;
@@ -1974,7 +1974,7 @@ var SMARTHUB_TOOLS = ${JSON.stringify(coreTools)};
     if (loading) return;
     loading = true;
     var base = window.location.pathname.indexOf('/tools/') >= 0 ? '../' : './';
-    fetch(base + 'tools-index.json?v=39').then(function(r){ return r.json(); }).then(function(data){
+    fetch(base + 'tools-index.json?v=40').then(function(r){ return r.json(); }).then(function(data){
       var catMap = {};
       SMARTHUB_CATEGORIES.forEach(function(c){ catMap[c.id] = c; });
       var have = {};

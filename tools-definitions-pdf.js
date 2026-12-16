@@ -2184,6 +2184,7 @@ module.exports = {
             <div id="p2e-edit-bar" style="display:none; flex-direction:column; gap:0.5rem; margin-bottom:0.65rem; padding:0.6rem; background:var(--bg-surface-alt); border:1px solid var(--border-color); border-radius:var(--radius-md);">
               <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-add-row">➕ Add Row</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-add-col">➕ Add Column</button>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-all-rows">☑ All</button>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-none-rows">☐ None</button>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-p2e-purge-rows">🗑 Remove Unchecked</button>
@@ -2544,10 +2545,22 @@ module.exports = {
           colBar.innerHTML = '<span style="font-weight:700; color:var(--text-main); margin-right:0.25rem;">Columns:</span>' +
             sheet.colKeep.map((keep, c) => {
               const rawLbl = sheet.rows[0] && sheet.rows[0][c] !== undefined && String(sheet.rows[0][c]).trim() ? String(sheet.rows[0][c]).trim().slice(0, 18) : ('Col ' + (c + 1));
-              return '<label style="display:inline-flex; align-items:center; gap:0.25rem; padding:2px 7px; border-radius:999px; border:1px solid var(--border-color); background:' + (keep ? 'var(--bg-surface)' : 'transparent') + '; opacity:' + (keep ? '1' : '0.5') + '; cursor:pointer;">' +
+              return '<span style="display:inline-flex; align-items:center; gap:0.25rem; padding:2px 7px; border-radius:999px; border:1px solid var(--border-color); background:' + (keep ? 'var(--bg-surface)' : 'transparent') + '; opacity:' + (keep ? '1' : '0.5') + ';">' +
+                '<label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer; margin:0;">' +
                 '<input type="checkbox" class="p2e-col-chk" data-col="' + c + '"' + (keep ? ' checked' : '') + '>' +
-                '<span>' + escHtml(rawLbl) + '</span></label>';
+                '<span>' + escHtml(rawLbl) + '</span></label>' +
+                '<button type="button" class="p2e-col-del" data-col="' + c + '" title="Remove column permanently" style="border:none; background:none; color:#ef4444; font-weight:700; cursor:pointer; padding:0 2px; line-height:1;">✕</button></span>';
             }).join('');
+
+          function removeColumnAt(c) {
+            if (sheet.colKeep.length <= 1) {
+              showToast('At least 1 column is required.', 'info');
+              return;
+            }
+            sheet.rows.forEach(r => { if (c < r.length) r.splice(c, 1); });
+            sheet.colKeep.splice(c, 1);
+            renderTabsAndPreview();
+          }
 
           colBar.querySelectorAll('.p2e-col-chk').forEach(chk => {
             chk.addEventListener('change', () => {
@@ -2556,9 +2569,25 @@ module.exports = {
               renderTabsAndPreview();
             });
           });
+          colBar.querySelectorAll('.p2e-col-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+              removeColumnAt(parseInt(btn.getAttribute('data-col'), 10));
+            });
+          });
 
           const limit = Math.min(sheet.rows.length, 300);
           let html = '<table style="width:100%; border-collapse:collapse; font-size:0.8rem; color:var(--text-main);">';
+          html += '<thead><tr style="background:var(--bg-surface-alt); font-size:0.72rem; color:var(--text-muted);">';
+          html += '<th style="border:1px solid var(--border-color); padding:3px 6px; text-align:center;">Row</th>';
+          for (let c = 0; c < maxCols; c++) {
+            if (!sheet.colKeep[c]) continue;
+            html += '<th style="border:1px solid var(--border-color); padding:3px 6px; text-align:left; white-space:nowrap;">' +
+              '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.35rem;">' +
+              '<span>Col ' + (c + 1) + '</span>' +
+              '<button type="button" class="p2e-col-del-tbl" data-col="' + c + '" title="Remove column" style="border:none; background:none; color:#ef4444; font-weight:700; cursor:pointer; padding:0 2px;">✕</button>' +
+              '</div></th>';
+          }
+          html += '</tr></thead><tbody>';
           for (let r = 0; r < limit; r++) {
             const row = sheet.rows[r];
             const isFirst = r === 0;
@@ -2575,11 +2604,17 @@ module.exports = {
             }
             html += '</tr>';
           }
-          html += '</table>';
+          html += '</tbody></table>';
           if (sheet.rows.length > limit) {
             html += '<div style="padding:0.65rem; text-align:center; font-size:0.78rem; color:var(--text-muted);">Showing first ' + limit + ' of ' + sheet.rows.length + ' rows. All kept rows will be exported.</div>';
           }
           previewEl.innerHTML = html;
+
+          previewEl.querySelectorAll('.p2e-col-del-tbl').forEach(btn => {
+            btn.addEventListener('click', () => {
+              removeColumnAt(parseInt(btn.getAttribute('data-col'), 10));
+            });
+          });
 
           previewEl.querySelectorAll('.p2e-cell').forEach(cell => {
             cell.addEventListener('input', () => {
@@ -2615,10 +2650,28 @@ module.exports = {
           s.rowKeep.push(true);
           renderTabsAndPreview();
         });
+        document.getElementById('btn-p2e-add-col').addEventListener('click', () => {
+          const s = extractedSheets[activeSheetIdx];
+          if (!s) return;
+          const newIdx = s.colKeep.length + 1;
+          if (!s.rows.length) {
+            s.rows.push(['Column ' + newIdx]);
+            s.rowKeep.push(true);
+          } else {
+            s.rows.forEach((r, idx) => {
+              while (r.length < s.colKeep.length) r.push('');
+              r.push(idx === 0 ? ('Column ' + newIdx) : '');
+            });
+          }
+          s.colKeep.push(true);
+          renderTabsAndPreview();
+          showToast('Added Column ' + newIdx + '!', 'success');
+        });
         document.getElementById('btn-p2e-all-rows').addEventListener('click', () => {
           const s = extractedSheets[activeSheetIdx];
           if (!s) return;
           s.rowKeep = s.rows.map(() => true);
+          s.colKeep = s.colKeep.map(() => true);
           renderTabsAndPreview();
         });
         document.getElementById('btn-p2e-none-rows').addEventListener('click', () => {
@@ -2630,14 +2683,24 @@ module.exports = {
         document.getElementById('btn-p2e-purge-rows').addEventListener('click', () => {
           const s = extractedSheets[activeSheetIdx];
           if (!s) return;
+          const keptCols = [];
+          s.colKeep.forEach((k, c) => { if (k) keptCols.push(c); });
+          if (!keptCols.length) {
+            showToast('Keep at least 1 column before removing unchecked items.', 'error');
+            return;
+          }
           const nextRows = [], nextKeep = [];
           s.rows.forEach((r, idx) => {
-            if (s.rowKeep[idx]) { nextRows.push(r); nextKeep.push(true); }
+            if (s.rowKeep[idx]) {
+              nextRows.push(keptCols.map(c => r[c] !== undefined ? r[c] : ''));
+              nextKeep.push(true);
+            }
           });
           s.rows = nextRows;
           s.rowKeep = nextKeep;
+          s.colKeep = keptCols.map(() => true);
           renderTabsAndPreview();
-          showToast('Removed unchecked rows.', 'info');
+          showToast('Removed unchecked rows & columns.', 'info');
         });
         document.getElementById('btn-p2e-restore').addEventListener('click', () => {
           const s = extractedSheets[activeSheetIdx];
@@ -2859,6 +2922,7 @@ module.exports = {
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-add-row">➕ Add Row</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-add-col">➕ Add Column</button>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-all-rows">☑ All</button>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-none-rows">☐ None</button>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-e2p-purge-rows">🗑 Remove Unchecked</button>
@@ -3149,16 +3213,33 @@ module.exports = {
           colBar.innerHTML = '<span style="font-weight:700; color:var(--text-main); margin-right:0.25rem;">Columns:</span>' +
             s.colKeep.map((keep, c) => {
               const rawLbl = s.rows[0] && s.rows[0][c] !== undefined && String(s.rows[0][c]).trim() ? String(s.rows[0][c]).trim().slice(0, 18) : ('Col ' + (c + 1));
-              return '<label style="display:inline-flex; align-items:center; gap:0.25rem; padding:2px 7px; border-radius:999px; border:1px solid var(--border-color); background:' + (keep ? 'var(--bg-surface)' : 'transparent') + '; opacity:' + (keep ? '1' : '0.5') + '; cursor:pointer;">' +
+              return '<span style="display:inline-flex; align-items:center; gap:0.25rem; padding:2px 7px; border-radius:999px; border:1px solid var(--border-color); background:' + (keep ? 'var(--bg-surface)' : 'transparent') + '; opacity:' + (keep ? '1' : '0.5') + ';">' +
+                '<label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer; margin:0;">' +
                 '<input type="checkbox" class="e2p-col-chk" data-col="' + c + '"' + (keep ? ' checked' : '') + '>' +
-                '<span>' + escHtml(rawLbl) + '</span></label>';
+                '<span>' + escHtml(rawLbl) + '</span></label>' +
+                '<button type="button" class="e2p-col-del" data-col="' + c + '" title="Remove column permanently" style="border:none; background:none; color:#ef4444; font-weight:700; cursor:pointer; padding:0 2px; line-height:1;">✕</button></span>';
             }).join('');
+
+          function removeColumnAt(c) {
+            if (s.colKeep.length <= 1) {
+              showToast('At least 1 column is required.', 'info');
+              return;
+            }
+            s.rows.forEach(r => { if (c < r.length) r.splice(c, 1); });
+            s.colKeep.splice(c, 1);
+            renderPreview();
+          }
 
           colBar.querySelectorAll('.e2p-col-chk').forEach(chk => {
             chk.addEventListener('change', () => {
               const c = parseInt(chk.getAttribute('data-col'), 10);
               s.colKeep[c] = chk.checked;
               renderPreview();
+            });
+          });
+          colBar.querySelectorAll('.e2p-col-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+              removeColumnAt(parseInt(btn.getAttribute('data-col'), 10));
             });
           });
 
@@ -3174,6 +3255,17 @@ module.exports = {
             html += '<div id="e2p-live-title" style="font-weight:700; font-size:15px; margin-bottom:8px; color:#0f172a;">' + escHtml(s.name) + '</div>';
           }
           html += '<table style="width:100%; border-collapse:collapse; font-family:Inter,Arial,sans-serif; font-size:12px; color:#0f172a;">';
+          html += '<thead><tr style="background:#f1f5f9; font-size:11px; color:#475569;">';
+          html += '<th style="border:1px solid #cbd5e1; padding:3px 6px; text-align:center;">Row</th>';
+          for (let c = 0; c < maxCols; c++) {
+            if (!s.colKeep[c]) continue;
+            html += '<th style="border:1px solid #cbd5e1; padding:3px 6px; text-align:left; white-space:nowrap;">' +
+              '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.35rem;">' +
+              '<span>Col ' + (c + 1) + '</span>' +
+              '<button type="button" class="e2p-col-del-tbl" data-col="' + c + '" title="Remove column" style="border:none; background:none; color:#ef4444; font-weight:700; cursor:pointer; padding:0 2px;">✕</button>' +
+              '</div></th>';
+          }
+          html += '</tr></thead><tbody>';
           for (let r = 0; r < limit; r++) {
             const isHead = useHeader && r === 0;
             const keepRow = s.rowKeep[r];
@@ -3193,11 +3285,17 @@ module.exports = {
             }
             html += '</tr>';
           }
-          html += '</table>';
+          html += '</tbody></table>';
           if (s.rows.length > limit) {
             html += '<div style="padding:8px; text-align:center; color:#64748b; font-size:12px;">Showing first ' + limit + ' of ' + s.rows.length + ' rows. All kept rows will be exported to PDF.</div>';
           }
           previewEl.innerHTML = html;
+
+          previewEl.querySelectorAll('.e2p-col-del-tbl').forEach(btn => {
+            btn.addEventListener('click', () => {
+              removeColumnAt(parseInt(btn.getAttribute('data-col'), 10));
+            });
+          });
 
           previewEl.querySelectorAll('.e2p-cell').forEach(cell => {
             cell.addEventListener('input', () => {
@@ -3243,10 +3341,28 @@ module.exports = {
           s.rowKeep.push(true);
           renderPreview();
         });
+        document.getElementById('btn-e2p-add-col').addEventListener('click', () => {
+          const s = sheets[activeIdx];
+          if (!s) return;
+          const newIdx = s.colKeep.length + 1;
+          if (!s.rows.length) {
+            s.rows.push(['Column ' + newIdx]);
+            s.rowKeep.push(true);
+          } else {
+            s.rows.forEach((r, idx) => {
+              while (r.length < s.colKeep.length) r.push('');
+              r.push(idx === 0 ? ('Column ' + newIdx) : '');
+            });
+          }
+          s.colKeep.push(true);
+          renderPreview();
+          showToast('Added Column ' + newIdx + '!', 'success');
+        });
         document.getElementById('btn-e2p-all-rows').addEventListener('click', () => {
           const s = sheets[activeIdx];
           if (!s) return;
           s.rowKeep = s.rows.map(() => true);
+          s.colKeep = s.colKeep.map(() => true);
           renderPreview();
         });
         document.getElementById('btn-e2p-none-rows').addEventListener('click', () => {
@@ -3258,14 +3374,24 @@ module.exports = {
         document.getElementById('btn-e2p-purge-rows').addEventListener('click', () => {
           const s = sheets[activeIdx];
           if (!s) return;
+          const keptCols = [];
+          s.colKeep.forEach((k, c) => { if (k) keptCols.push(c); });
+          if (!keptCols.length) {
+            showToast('Keep at least 1 column before removing unchecked items.', 'error');
+            return;
+          }
           const nextRows = [], nextKeep = [];
           s.rows.forEach((r, idx) => {
-            if (s.rowKeep[idx]) { nextRows.push(r); nextKeep.push(true); }
+            if (s.rowKeep[idx]) {
+              nextRows.push(keptCols.map(c => r[c] !== undefined ? r[c] : ''));
+              nextKeep.push(true);
+            }
           });
           s.rows = nextRows;
           s.rowKeep = nextKeep;
+          s.colKeep = keptCols.map(() => true);
           renderPreview();
-          showToast('Removed unchecked rows.', 'info');
+          showToast('Removed unchecked rows & columns.', 'info');
         });
         document.getElementById('btn-e2p-restore').addEventListener('click', () => {
           const s = sheets[activeIdx];
