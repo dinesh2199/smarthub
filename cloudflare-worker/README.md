@@ -1,6 +1,13 @@
-# SmartHub Optional Serverless AI Worker (Cloudflare Workers)
+# SmartHub Serverless AI Worker (Cloudflare Workers)
 
-Keeps API keys safely off the browser frontend while optionally upgrading AI tools with live Gemini responses.
+Keeps API keys safely off the browser frontend while powering live **Gemini 2.5 Flash** responses across SmartHub (text generation, SSE streaming, Hinglish/Hindi/English Copilot, and bill/parchi Vision OCR).
+
+## Endpoints
+- `GET /api/health` — Returns worker status & whether `GEMINI_API_KEY` is configured.
+- `POST /api/ai` — Text generation with `{ prompt, role, language, tone, stream, maxTokens }`.
+- `POST /api/ai-vision` — Multimodal Vision helper with `{ imageBase64, mimeType, task, language }`.
+
+Includes per-IP rate limiting (25 req/min) and CORS headers for `smarthub.rk-solutions.co.in`, `dinesh2199.github.io`, and localhost dev ports.
 
 ## Quick Setup (3 Steps)
 1. Install Wrangler CLI and log in:
@@ -14,4 +21,6 @@ Keeps API keys safely off the browser frontend while optionally upgrading AI too
    wrangler secret put GEMINI_API_KEY
    wrangler deploy
    ```
-3. Set `window.SMARTHUB_API_BASE = 'https://<your-worker>.workers.dev';` in `assets/js/main.js` and rebuild with `node build-standalone.js`.
+3. Paste the deployed `https://<your-worker>.workers.dev` URL either:
+   - Directly inside the **SmartHub AI Copilot → Settings (⚙️)** tab in your browser, OR
+   - Permanently in `assets/js/main.js` as `window.SMARTHUB_API_BASE = 'https://<your-worker>.workers.dev';` and rebuild with `node build-standalone.js`.

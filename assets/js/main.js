@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
   trackCurrentTool();
   initLanguageSwitcher();
   initPWA();
+  initSmartHubAICopilot();
+  initAIToolsEnhancer();
 });
 
 /* ===================================================================
@@ -97,20 +99,173 @@ function initToolActionTracking() {
 
 /* Optional Serverless AI Worker Hook (No API Keys Exposed in Frontend) */
 window.SMARTHUB_API_BASE = window.SMARTHUB_API_BASE || '';
-window.callSmartHubAI = async function(promptText, systemRole) {
-  if (!window.SMARTHUB_API_BASE) return null;
+
+function shGetAIConfig() {
+  let workerUrl = window.SMARTHUB_API_BASE || '';
+  let byokKey = '';
+  let lang = 'hinglish';
+  let tone = 'friendly';
   try {
-    const res = await fetch(window.SMARTHUB_API_BASE.replace(/\/$/, '') + '/api/ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: String(promptText || '').slice(0, 6000), role: systemRole || '' })
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data && data.output ? data.output : null;
-  } catch (e) {
-    return null;
+    workerUrl = localStorage.getItem('smarthub_ai_worker_url') || workerUrl;
+    byokKey = localStorage.getItem('smarthub_ai_byok_key') || '';
+    lang = localStorage.getItem('smarthub_ai_lang') || 'hinglish';
+    tone = localStorage.getItem('smarthub_ai_tone') || 'friendly';
+  } catch (e) {}
+  return {
+    workerUrl: String(workerUrl || '').trim().replace(/\/$/, ''),
+    byokKey: String(byokKey || '').trim(),
+    lang,
+    tone,
+    isLive: Boolean(String(workerUrl || '').trim() || String(byokKey || '').trim())
+  };
+}
+window.shGetAIConfig = shGetAIConfig;
+
+window.streamTypeText = function(targetEl, fullText, opts) {
+  if (!targetEl) return Promise.resolve();
+  const options = opts || {};
+  const isInput = targetEl.tagName === 'TEXTAREA' || targetEl.tagName === 'INPUT';
+  const text = String(fullText || '');
+  const chunkSize = Math.max(1, options.chunkSize || Math.ceil(text.length / 45));
+  const delay = options.delay || 16;
+  return new Promise((resolve) => {
+    let idx = 0;
+    const step = () => {
+      idx = Math.min(text.length, idx + chunkSize);
+      const slice = text.slice(0, idx);
+      if (isInput) targetEl.value = slice;
+      else targetEl.textContent = slice;
+      if (idx < text.length) {
+        setTimeout(step, delay);
+      } else {
+        if (typeof options.onDone === 'function') options.onDone(text);
+        resolve(text);
+      }
+    };
+    step();
+  });
+};
+
+window.callSmartHubAI = async function(promptText, systemRole, options) {
+  const opts = options || {};
+  const cfg = shGetAIConfig();
+  const language = opts.language || cfg.lang || 'hinglish';
+  const tone = opts.tone || cfg.tone || 'friendly';
+  const role = systemRole || 'You are SmartHub AI, a helpful assistant for Indian users, students, shopkeepers, creators, and farmers.';
+  const prompt = String(promptText || '').trim().slice(0, 8000);
+  if (!prompt && !opts.imageBase64) return null;
+
+  // 1. Prefer Cloudflare Worker (keeps owner API key off frontend)
+  if (cfg.workerUrl) {
+    try {
+      if (opts.imageBase64) {
+        const vRes = await fetch(cfg.workerUrl + '/api/ai-vision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: opts.imageBase64,
+            mimeType: opts.mimeType || 'image/jpeg',
+            task: opts.task || 'bill_extract',
+            language,
+            prompt
+          })
+        });
+        if (vRes.ok) {
+          const vData = await vRes.json();
+          if (vData && vData.output) {
+            if (typeof opts.onChunk === 'function') opts.onChunk(vData.output);
+            return vData.output;
+          }
+        }
+      } else {
+        const wantsStream = typeof opts.onChunk === 'function' && opts.stream !== false;
+        const res = await fetch(cfg.workerUrl + '/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, role, language, tone, stream: wantsStream, maxTokens: opts.maxTokens || 1200 })
+        });
+        if (res.ok) {
+          const ct = res.headers.get('Content-Type') || '';
+          if (wantsStream && ct.includes('text/event-stream') && res.body) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buf = '';
+            let full = '';
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buf += decoder.decode(value, { stream: true });
+              const lines = buf.split('\n');
+              buf = lines.pop() || '';
+              for (const line of lines) {
+                if (!line.startsWith('data:')) continue;
+                const raw = line.slice(5).trim();
+                if (!raw || raw === '[DONE]') continue;
+                try {
+                  const evt = JSON.parse(raw);
+                  const chunk = evt?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                  if (chunk) {
+                    full += chunk;
+                    opts.onChunk(full, chunk);
+                  }
+                } catch (e) {}
+              }
+            }
+            if (full) return full;
+          } else {
+            const data = await res.json();
+            if (data && data.output) {
+              if (typeof opts.onChunk === 'function') opts.onChunk(data.output);
+              return data.output;
+            }
+          }
+        }
+      }
+    } catch (e) {}
   }
+
+  // 2. Optional user-supplied personal Gemini key (stored ONLY in their own browser localStorage)
+  if (cfg.byokKey) {
+    try {
+      const langLine = language === 'hi'
+        ? 'Reply in Hindi (Devanagari).'
+        : language === 'hinglish'
+          ? 'Reply in natural conversational Hinglish (Roman Hindi).'
+          : 'Reply in clear concise English.';
+      const toneLine = tone === 'short_whatsapp'
+        ? 'Keep it short, WhatsApp-ready with tasteful emojis.'
+        : 'Tone: ' + tone + '.';
+      const parts = [{ text: prompt || 'Analyze this image.' }];
+      if (opts.imageBase64) {
+        parts.push({
+          inline_data: {
+            mime_type: opts.mimeType || 'image/jpeg',
+            data: String(opts.imageBase64).replace(/^data:[^;]+;base64,/, '')
+          }
+        });
+      }
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(cfg.byokKey);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: role + ' ' + langLine + ' ' + toneLine }] },
+          contents: [{ parts }],
+          generationConfig: { maxOutputTokens: opts.maxTokens || 1400, temperature: 0.5 }
+        })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const out = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (out) {
+          if (typeof opts.onChunk === 'function') opts.onChunk(out);
+          return out;
+        }
+      }
+    } catch (e) {}
+  }
+
+  return null;
 };
 
 /* ===================================================================
@@ -772,6 +927,7 @@ function initGlobalSearch() {
 }
 
 function renderSearchResults(results, query, container) {
+  const smartAnswerHtml = renderSmartAnswerBox(query);
   const suggestions = findSimilarSuggestions(query);
   let suggestionHtml = '';
   if (suggestions.length > 0) {
@@ -800,9 +956,13 @@ function renderSearchResults(results, query, container) {
     `).join('');
 
     container.innerHTML = `
+      ${smartAnswerHtml}
       ${suggestionHtml}
-      <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.9375rem;">
+      <div style="padding: 1.35rem; text-align: center; color: var(--text-muted); font-size: 0.9375rem;">
         No direct tools found matching "<strong>${escapeHtml(query)}</strong>".
+        <div style="margin-top:0.65rem;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="if(window.openSmartHubCopilot)window.openSmartHubCopilot('${escapeHtml(query).replace(/'/g, '&#39;')}')">✨ Ask SmartHub AI Copilot</button>
+        </div>
         <div style="margin-top:0.75rem; font-size:0.8125rem; color:var(--text-main); font-weight:600;">
           Try these popular suggestions (क्लिक करें):
         </div>
@@ -830,6 +990,7 @@ function renderSearchResults(results, query, container) {
   `).join('');
 
   container.innerHTML = `
+    ${smartAnswerHtml}
     ${suggestionHtml}
     <div style="padding:0.45rem 1rem; background:var(--bg-surface-alt); border-bottom:1px solid var(--border-color); font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
       <span>Found <strong>${results.length}</strong> matching tools</span>
@@ -1716,3 +1877,810 @@ function pushInFeedAds(container) {
 
 window.renderInFeedAdHtml = renderInFeedAdHtml;
 window.pushInFeedAds = pushInFeedAds;
+
+/* ===================================================================
+   SmartHub AI Suite: Local Intelligence, Smart Answer Box,
+   Floating Hinglish Copilot (Voice + Live Gemini), & AI Tool Enhancer
+   =================================================================== */
+function shFormatNum(n) {
+  if (!isFinite(n)) return '0';
+  return Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function shLocalConvertLand(q) {
+  const m = q.match(/(\d+(?:\.\d+)?)\s*(bigha|acre|hectare|ha|guntha|kanal|killa|sqm|sq\.?\s*ft|sqft|gaj|sqyd)\s*(?:to|in|into|kitna|kitne|=)?\s*(bigha|acre|hectare|ha|guntha|kanal|killa|sqm|sq\.?\s*ft|sqft|gaj|sqyd)/i);
+  if (!m) return null;
+  const val = parseFloat(m[1]);
+  const norm = (u) => {
+    u = u.toLowerCase().replace(/\s+/g, '').replace('.', '');
+    if (u === 'ha') return 'hectare';
+    if (u === 'sqft') return 'sqft';
+    if (u === 'gaj' || u === 'sqyd') return 'sqyd';
+    return u;
+  };
+  const toSqm = {
+    bigha: 2529.29, // Standard Pucca Bigha (~0.625 acre)
+    acre: 4046.86,
+    hectare: 10000,
+    guntha: 101.17,
+    kanal: 505.86,
+    killa: 4046.86,
+    sqm: 1,
+    sqft: 0.092903,
+    sqyd: 0.836127
+  };
+  const from = norm(m[2]);
+  const to = norm(m[3]);
+  if (!toSqm[from] || !toSqm[to] || from === to) return null;
+  const out = (val * toSqm[from]) / toSqm[to];
+  const note = (from === 'bigha' || to === 'bigha') ? '\n(Note: Pucca Bigha ≈ 27,225 sq ft liya gaya hai — state ke hisab se thoda alag hota hai.)' : '';
+  return {
+    title: 'Instant Land Conversion',
+    answer: `${shFormatNum(val)} ${from} = ${shFormatNum(out)} ${to}${note}`,
+    copyText: `${shFormatNum(val)} ${from} = ${shFormatNum(out)} ${to}`,
+    tools: [
+      { id: 'bigha-calculator', label: '🌾 Bigha & Land Calculator' },
+      { id: 'acre-to-bigha', label: '📐 Acre to Bigha Converter' }
+    ]
+  };
+}
+
+function shLocalCalc(q) {
+  // GST calculation: "18% gst on 5000", "gst 18% 1000", or "gst on 5000 at 18%"
+  let gstRate = 0, gstBase = 0;
+  const g1 = q.match(/(\d+(?:\.\d+)?)\s*%?\s*gst\s*(?:on|of|par|for)?\s*(\d+(?:\.\d+)?)/i);
+  const g2 = q.match(/gst\s*(?:on|of|par|for)\s*(\d+(?:\.\d+)?)\s*(?:at|@)?\s*(\d+(?:\.\d+)?)\s*%/i);
+  const g3 = q.match(/gst\s*(\d+(?:\.\d+)?)\s*%?\s*(?:on|of|par|for|\s)\s*(\d+(?:\.\d+)?)/i);
+  if (g2) {
+    gstBase = parseFloat(g2[1]);
+    gstRate = parseFloat(g2[2]);
+  } else if (g1) {
+    gstRate = parseFloat(g1[1]);
+    gstBase = parseFloat(g1[2]);
+  } else if (g3) {
+    gstRate = parseFloat(g3[1]);
+    gstBase = parseFloat(g3[2]);
+  }
+  if (gstRate > 0 && gstRate <= 40 && gstBase > 0) {
+    const rate = gstRate;
+    const base = gstBase;
+    const tax = base * rate / 100;
+    const total = base + tax;
+    const half = tax / 2;
+    return {
+      title: `GST ${rate}% Instant Calculation`,
+      answer: `Base: ₹${shFormatNum(base)}\nGST (${rate}%): ₹${shFormatNum(tax)} (CGST ₹${shFormatNum(half)} + SGST ₹${shFormatNum(half)})\nTotal Bill: ₹${shFormatNum(total)}`,
+      copyText: `Base: ₹${shFormatNum(base)} | GST ${rate}%: ₹${shFormatNum(tax)} | Total: ₹${shFormatNum(total)}`,
+      tools: [
+        { id: 'gst-calculator', label: '🧾 Full GST Calculator' },
+        { id: 'invoice-generator', label: '📄 GST Invoice Generator' }
+      ]
+    };
+  }
+
+  // Percentage: "15% of 2000" or "2000 ka 15%"
+  const pctM = q.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|ka|ki|par)?\s*(\d+(?:\.\d+)?)/i)
+    || q.match(/(\d+(?:\.\d+)?)\s*(?:ka|par|of)\s*(\d+(?:\.\d+)?)\s*%/i);
+  if (pctM) {
+    const isPctFirst = /^\s*\d+(?:\.\d+)?\s*%/i.test(pctM[0]);
+    const pct = isPctFirst ? parseFloat(pctM[1]) : parseFloat(pctM[2]);
+    const num = isPctFirst ? parseFloat(pctM[2]) : parseFloat(pctM[1]);
+    const val = (num * pct) / 100;
+    return {
+      title: 'Instant Percentage Answer',
+      answer: `${pct}% of ${shFormatNum(num)} = ${shFormatNum(val)}\n(+${pct}% = ${shFormatNum(num + val)} | -${pct}% = ${shFormatNum(num - val)})`,
+      copyText: `${shFormatNum(val)}`,
+      tools: [{ id: 'percentage-calculator', label: '📊 Percentage Calculator' }]
+    };
+  }
+
+  // Basic distance / weight / temp conversions
+  const uM = q.match(/(\d+(?:\.\d+)?)\s*(km|miles?|kg|lbs?|pounds?|m|cm|ft|feet|inch|inches|c|f)\s*(?:to|in|into|kitna|=)\s*(km|miles?|kg|lbs?|pounds?|m|cm|ft|feet|inch|inches|c|f)\b/i);
+  if (uM) {
+    const v = parseFloat(uM[1]);
+    const f = uM[2].toLowerCase().replace(/s$/, '');
+    const t = uM[3].toLowerCase().replace(/s$/, '');
+    const pair = `${f}->${t}`;
+    const map = {
+      'km->mile': v * 0.621371, 'mile->km': v * 1.60934,
+      'kg->lb': v * 2.20462, 'kg->pound': v * 2.20462, 'lb->kg': v / 2.20462, 'pound->kg': v / 2.20462,
+      'm->ft': v * 3.28084, 'm->feet': v * 3.28084, 'ft->m': v / 3.28084, 'feet->m': v / 3.28084,
+      'cm->inch': v / 2.54, 'inch->cm': v * 2.54, 'ft->inch': v * 12, 'inch->ft': v / 12,
+      'c->f': (v * 9 / 5) + 32, 'f->c': (v - 32) * 5 / 9
+    };
+    if (map[pair] !== undefined) {
+      return {
+        title: 'Instant Unit Conversion',
+        answer: `${shFormatNum(v)} ${uM[2]} = ${shFormatNum(map[pair])} ${uM[3]}`,
+        copyText: `${shFormatNum(v)} ${uM[2]} = ${shFormatNum(map[pair])} ${uM[3]}`,
+        tools: [{ id: 'unit-converter', label: '🔄 Full Unit Converter' }]
+      };
+    }
+  }
+
+  // Birth year age quick answer
+  const ageM = q.match(/(?:age|umar|kitne saal).*?(19\d\d|20[0-2]\d)/i) || q.match(/(19\d\d|20[0-2]\d).*?(?:age|umar|kitne saal)/i);
+  if (ageM) {
+    const yr = parseInt(ageM[1], 10);
+    const cur = new Date().getFullYear();
+    if (yr >= 1920 && yr <= cur) {
+      return {
+        title: 'Quick Age Estimate',
+        answer: `${yr} mein paida hue vyakti ki umar lagbhag ${cur - yr} saal hai (${cur}). Exact mahine-din ke liye Age Calculator kholein.`,
+        tools: [{ id: 'age-calculator', label: '🎂 Exact Age Calculator' }]
+      };
+    }
+  }
+
+  // Safe arithmetic expression (only digits, + - * / ( ) . spaces)
+  const cleanMath = q.replace(/\b(?:calc|calculate|solve|what is|kitna hoga|kitna)\b/gi, '').replace(/[=?]/g, '').trim();
+  if (/^[\d\s+\-*/().]{3,40}$/.test(cleanMath) && /[+\-*/]/.test(cleanMath) && /\d/.test(cleanMath)) {
+    try {
+      const val = Function('"use strict";return (' + cleanMath + ')')();
+      if (typeof val === 'number' && isFinite(val)) {
+        return {
+          title: 'Instant Math Result',
+          answer: `${cleanMath} = ${shFormatNum(val)}`,
+          copyText: String(val),
+          tools: [{ id: 'scientific-calculator', label: '🧮 Scientific Calculator' }]
+        };
+      }
+    } catch (e) {}
+  }
+
+  return null;
+}
+
+function shLocalSmartIntent(rawQuery, lang) {
+  const q = String(rawQuery || '').toLowerCase().trim();
+  const isHi = lang === 'hi';
+  const isEn = lang === 'en';
+
+  const land = shLocalConvertLand(q);
+  if (land) return land;
+  const calc = shLocalCalc(q);
+  if (calc) return calc;
+
+  if (/aadhaar|aadhar|pan\s*card|passport|50\s*kb|20\s*kb|photo\s*size|signature/.test(q)) {
+    return {
+      title: isHi ? 'फोटो साइज गाइड' : 'Photo Size & KB Resizer',
+      answer: isHi
+        ? 'Aadhaar/Govt form photo ke liye neeche diye gaye exact KB resizer kholein — seedha browser mein resize hoga, privacy 100% safe hai.'
+        : isEn
+          ? 'Use these privacy-first browser resizers to hit exact KB/pixel limits for Aadhaar, PAN, passport, or exam forms.'
+          : 'Aadhaar, PAN ya govt form photo ko exact 20KB/50KB karne ke liye neeche tool kholein — photo aapke phone/PC se bahar nahi jayegi!',
+      tools: [
+        { id: 'aadhaar-update-photo-resizer', label: '🪪 Aadhaar Photo Resizer' },
+        { id: 'image-compressor', label: '📉 Image KB Compressor' }
+      ]
+    };
+  }
+
+  if (/udhari|udhar|baki|payment\s*reminder|due\s*payment|hisab\s*message|paise\s*mang/.test(q)) {
+    const draft = isHi
+      ? 'नमस्ते जी 🙏\nआपका बकाया हिसाब बाकी है। कृपया सुविधा के अनुसार जल्दी भुगतान कर दें ताकि हमारा हिसाब क्लियर रहे।\nअगर भुगतान हो चुका है तो कृपया इस मैसेज को अनदेखा करें।\nधन्यवाद!'
+      : isEn
+        ? 'Hello,\nThis is a gentle reminder regarding your pending balance. Kindly clear the payment at your earliest convenience. Please ignore if already paid.\nThank you for your business!'
+        : 'Namaste ji 🙏\nEk chhota sa reminder tha — aapka baki payment pending hai. Kripya suvidha anusar jaldi clear kar dein taaki hisab complete rahe.\nAgar payment ho chuka hai to is message ko ignore karein.\nDhanyawad!';
+    return {
+      title: isHi ? 'उधारी / पेमेंट रिमाइंडर मैसेज' : 'Ready-to-Send Payment Reminder',
+      answer: draft,
+      copyText: draft,
+      tools: [
+        { id: 'ai-payment-reminder-message-writer', label: '💬 Custom Payment Reminder Tool' },
+        { id: 'invoice-generator', label: '🧾 Create Bill / Invoice' }
+      ]
+    };
+  }
+
+  if (/leave\s*app|chhutti|chutti|sick\s*leave/.test(q)) {
+    const draft = isHi
+      ? 'विषय: अवकाश हेतु प्रार्थना पत्र\n\nमहोदय/महोदया,\nनिवेदन है कि आवश्यक कार्य/अस्वस्थता के कारण मैं आज/कल उपस्थित नहीं हो पाऊंगा/पाऊंगी। कृपया मुझे 1 दिन का अवकाश प्रदान करने की कृपा करें।\n\nधन्यवाद,\n[आपका नाम]'
+      : isEn
+        ? 'Subject: Leave Application\n\nDear Sir/Madam,\nI am writing to request leave for [Date(s)] due to [personal/medical reason]. I will ensure my pending tasks are managed properly.\n\nThank you for your understanding.\n\nSincerely,\n[Your Name]'
+        : 'Subject: Leave Application\n\nRespected Sir/Madam,\nMujhe [reason - e.g. bukhar / zaroori kaam] ke karan [date] ko chhutti chahiye. Kripya 1 din ki leave approve karne ki kripa karein.\n\nDhanyawad,\n[Aapka Naam]';
+    return {
+      title: 'Instant Leave Application Draft',
+      answer: draft,
+      copyText: draft,
+      tools: [{ id: 'ai-leave-application-writer', label: '📝 Full Leave Application Writer' }]
+    };
+  }
+
+  if (/tractor|diesel|trolley|kheti|kisan|mazdoor|hajiri|labour|crop|fasal/.test(q)) {
+    return {
+      title: isHi ? 'किसान व ट्रैक्टर टूल्स' : 'Smart Farmer & Tractor Helper',
+      answer: isHi
+        ? 'ट्रैक्टर हिसाब, डीज़ल खर्च, मज़दूर हाजिरी या फसल मुनाफे के लिए ये टूल्स सीधे इस्तेमाल करें:'
+        : 'Tractor ka hisab, diesel kharch, mazdoor hajiri ya kheti munafa nikalne ke liye ye tools best hain:',
+      tools: [
+        { id: 'tractor-hisab-khata', label: '🚜 Tractor Hisab Khata' },
+        { id: 'tractor-calculator', label: '⛽ Tractor Diesel & Trip Calc' },
+        { id: 'labour-attendance-calculator', label: '👷 Labour Attendance & Wage' },
+        { id: 'farm-expense-profit-calculator', label: '🌾 Farm Expense & Profit' }
+      ]
+    };
+  }
+
+  if (/bill|parchi|receipt|ocr|scan|photo\s*se\s*text|handwritten|image\s*to\s*text/.test(q)) {
+    return {
+      title: 'AI Bill, Parchi & Photo Helper',
+      answer: isEn
+        ? 'Upload any bill, handwritten note, or receipt to extract line items, totals, editable text (OCR), or a smart summary.'
+        : 'Kisi bhi bill, parchi ya photo ko upload karein — AI uske items, total, editable text (OCR) aur Hindi/English summary turant nikal dega!',
+      tools: [
+        { id: 'ai-vision-document-helper', label: '📸 AI Bill / Parchi Vision Helper' },
+        { id: 'invoice-generator', label: '🧾 Invoice Bill Generator' }
+      ]
+    };
+  }
+
+  if (/business\s*kit|creator\s*kit|promo|whatsapp\s*promo|instagram|youtube\s*desc|marketing|dukaan|shop\s*post/.test(q)) {
+    return {
+      title: 'AI Business & Creator Kit (1 Input → 6 Outputs)',
+      answer: isEn
+        ? 'Enter your shop/brand or topic once and instantly generate WhatsApp promos, Instagram captions, YouTube SEO, customer replies, and ad headlines.'
+        : 'Bas apni dukaan/channel ka naam aur offer likhein — ek hi click mein WhatsApp Promo, Insta Caption, YouTube Description, Customer Reply aur Ad Headline sab ready!',
+      tools: [
+        { id: 'ai-business-creator-kit', label: '🚀 AI Business & Creator Kit' },
+        { id: 'ai-whatsapp-business-promo-writer', label: '💬 WhatsApp Promo Writer' }
+      ]
+    };
+  }
+
+  if (/pdf|excel|word|merge|compress|unlock|protect/.test(q)) {
+    return {
+      title: 'Smart PDF & Office Converters',
+      answer: 'PDF merge, compress, Word↔PDF ya Excel↔PDF ke liye ye privacy-first browser tools kholein:',
+      tools: [
+        { id: 'pdf-to-excel', label: '📊 PDF to Excel Converter' },
+        { id: 'excel-to-pdf', label: '📄 Excel to PDF Converter' },
+        { id: 'word-to-pdf', label: '📝 Word to PDF Converter' }
+      ]
+    };
+  }
+
+  if (/bigha|acre|hectare|guntha|kanal|land|zameen|jameen/.test(q)) {
+    return {
+      title: 'Land Area Converter Guide',
+      answer: 'Hint: Direct aise bhi pooch sakte ho — "5 bigha kitna acre". Ya exact state-wise calculator kholein:',
+      tools: [
+        { id: 'bigha-calculator', label: '🌾 Bigha Calculator' },
+        { id: 'acre-to-bigha', label: '📐 Acre to Bigha' }
+      ]
+    };
+  }
+
+  return null;
+}
+
+function renderSmartAnswerBox(query) {
+  const q = String(query || '').trim();
+  if (q.length < 3) return '';
+  const cfg = shGetAIConfig();
+  const hit = shLocalSmartIntent(q, cfg.lang);
+  if (!hit) return '';
+  const toolsHtml = (hit.tools || []).slice(0, 3).map(t =>
+    `<a href="${getToolUrl(t.id)}" class="sh-ai-mini-btn" style="text-decoration:none; color:var(--primary); font-weight:700;">${escapeHtml(t.label)} →</a>`
+  ).join('');
+  const safeCopyAttr = hit.copyText ? escapeHtml(hit.copyText).replace(/'/g, '&#39;') : '';
+  const safeQAttr = escapeHtml(q).replace(/'/g, '&#39;');
+  const copyBtn = hit.copyText
+    ? `<button type="button" class="sh-ai-mini-btn" data-copy="${safeCopyAttr}" onclick="copyToClipboard(this.getAttribute('data-copy'), this)">📋 Copy</button>`
+    : '';
+  return `
+    <div class="sh-smart-answer">
+      <div class="sh-smart-answer-head">
+        <span>⚡ Smart AI Answer — ${escapeHtml(hit.title)}</span>
+        <button type="button" class="sh-ai-mini-btn" data-ask="${safeQAttr}" onclick="if(window.openSmartHubCopilot)window.openSmartHubCopilot(this.getAttribute('data-ask'))">Ask AI ✨</button>
+      </div>
+      <div class="sh-smart-answer-body">${escapeHtml(hit.answer)}</div>
+      <div class="sh-smart-answer-actions">${copyBtn}${toolsHtml}</div>
+    </div>
+  `;
+}
+window.renderSmartAnswerBox = renderSmartAnswerBox;
+
+function initSmartHubAICopilot() {
+  if (document.getElementById('sh-ai-fab')) return;
+  const fab = document.createElement('button');
+  fab.id = 'sh-ai-fab';
+  fab.type = 'button';
+  fab.className = 'sh-ai-fab';
+  fab.setAttribute('aria-label', 'Open SmartHub AI Copilot');
+  fab.innerHTML = `<span class="sh-ai-fab-dot"></span><span>✨ AI Copilot</span>`;
+
+  const drawer = document.createElement('div');
+  drawer.id = 'sh-ai-drawer';
+  drawer.className = 'sh-ai-drawer';
+  drawer.setAttribute('role', 'dialog');
+  drawer.setAttribute('aria-label', 'SmartHub AI Copilot');
+  drawer.innerHTML = `
+    <div class="sh-ai-head">
+      <div>
+        <div class="sh-ai-head-title">✨ SmartHub AI Copilot</div>
+        <span class="sh-ai-head-sub">Hinglish • Hindi • English • Voice Ready</span>
+      </div>
+      <div class="sh-ai-head-actions">
+        <button type="button" class="sh-ai-icon-btn" id="sh-ai-btn-clear" title="Clear chat">🗑</button>
+        <button type="button" class="sh-ai-icon-btn" id="sh-ai-btn-settings" title="AI Live Settings">⚙️</button>
+        <button type="button" class="sh-ai-icon-btn" id="sh-ai-btn-close" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="sh-ai-lang-bar">
+      <div class="sh-ai-pill-group" id="sh-ai-lang-group">
+        <button type="button" class="sh-ai-pill" data-lang="hinglish">Hinglish</button>
+        <button type="button" class="sh-ai-pill" data-lang="hi">हिंदी</button>
+        <button type="button" class="sh-ai-pill" data-lang="en">English</button>
+      </div>
+      <span class="sh-ai-mode-badge" id="sh-ai-mode-badge">⚡ Smart Local</span>
+    </div>
+    <div class="sh-ai-messages" id="sh-ai-messages"></div>
+    <div class="sh-ai-settings" id="sh-ai-settings">
+      <div style="padding:0.65rem; border-radius:10px; background:var(--bg-surface-alt); border:1px solid var(--border-color); line-height:1.45;">
+        <strong>🔒 Zero Keys in Repo</strong><br>
+        Default mein Copilot 100% private local smart engine se chalta hai (calculator, land, GST, drafts &amp; tool finder). Live Gemini 2.5 Flash ke liye apna Cloudflare Worker URL ya personal API key yahan save karein (sirf aapke browser mein store hota hai).
+      </div>
+      <div>
+        <label for="sh-ai-worker-input">Cloudflare Worker URL (Recommended)</label>
+        <input type="url" id="sh-ai-worker-input" placeholder="https://smarthub-ai.your-name.workers.dev">
+      </div>
+      <div>
+        <label for="sh-ai-byok-input">OR Personal Gemini API Key (Optional, local only)</label>
+        <input type="password" id="sh-ai-byok-input" placeholder="AIza... (stored only in your browser)">
+      </div>
+      <div>
+        <label for="sh-ai-tone-select">Default Writing Tone</label>
+        <select id="sh-ai-tone-select">
+          <option value="friendly">Friendly &amp; Natural</option>
+          <option value="professional">Professional Business</option>
+          <option value="formal">Formal &amp; Official</option>
+          <option value="short_whatsapp">Short WhatsApp Style</option>
+          <option value="persuasive">Persuasive / Marketing</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button type="button" class="btn btn-primary btn-sm" id="sh-ai-save-settings" style="flex:1;">Save &amp; Connect</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="sh-ai-reset-settings">Reset</button>
+      </div>
+      <div id="sh-ai-settings-status" style="font-size:0.78rem; color:var(--text-muted);"></div>
+    </div>
+    <div class="sh-ai-chips" id="sh-ai-chips">
+      <button type="button" class="sh-ai-chip" data-q="Aadhaar photo 50KB kaise kare">📸 Aadhaar 50KB</button>
+      <button type="button" class="sh-ai-chip" data-q="5 bigha kitna acre">🌾 5 Bigha → Acre</button>
+      <button type="button" class="sh-ai-chip" data-q="18% gst on 5000">🧾 GST 18%</button>
+      <button type="button" class="sh-ai-chip" data-q="udhari reminder whatsapp message">💬 Udhari Msg</button>
+      <button type="button" class="sh-ai-chip" data-q="business kit banao">🚀 Business Kit</button>
+      <button type="button" class="sh-ai-chip" data-q="bill parchi scan">📷 Bill Scan</button>
+    </div>
+    <form class="sh-ai-input-row" id="sh-ai-form">
+      <input type="text" class="sh-ai-input" id="sh-ai-input" placeholder="Poochhein ya bolein (Hindi / English)..." autocomplete="off">
+      <button type="button" class="sh-ai-mic-btn" id="sh-ai-mic" title="Voice Input">🎤</button>
+      <button type="submit" class="sh-ai-send-btn" title="Send">➤</button>
+    </form>
+  `;
+
+  document.body.appendChild(fab);
+  document.body.appendChild(drawer);
+
+  const msgsEl = drawer.querySelector('#sh-ai-messages');
+  const settingsEl = drawer.querySelector('#sh-ai-settings');
+  const formEl = drawer.querySelector('#sh-ai-form');
+  const inputEl = drawer.querySelector('#sh-ai-input');
+  const micBtn = drawer.querySelector('#sh-ai-mic');
+  const badgeEl = drawer.querySelector('#sh-ai-mode-badge');
+  const langBtns = drawer.querySelectorAll('#sh-ai-lang-group .sh-ai-pill');
+  const workerInput = drawer.querySelector('#sh-ai-worker-input');
+  const byokInput = drawer.querySelector('#sh-ai-byok-input');
+  const toneSelect = drawer.querySelector('#sh-ai-tone-select');
+  const statusEl = drawer.querySelector('#sh-ai-settings-status');
+
+  function syncUI() {
+    const cfg = shGetAIConfig();
+    langBtns.forEach(b => b.classList.toggle('active', b.dataset.lang === cfg.lang));
+    badgeEl.textContent = cfg.isLive ? '✨ Live Gemini' : '⚡ Smart Local';
+    badgeEl.classList.toggle('live', cfg.isLive);
+    workerInput.value = cfg.workerUrl;
+    byokInput.value = cfg.byokKey;
+    toneSelect.value = cfg.tone;
+  }
+
+  function appendMsg(role, text, extra) {
+    const div = document.createElement('div');
+    div.className = 'sh-ai-msg ' + role;
+    const textNode = document.createElement('div');
+    textNode.textContent = text;
+    div.appendChild(textNode);
+
+    if (role === 'bot' && extra && extra.tools && extra.tools.length) {
+      const tw = document.createElement('div');
+      tw.className = 'sh-ai-msg-tools';
+      extra.tools.forEach(t => {
+        const a = document.createElement('a');
+        a.className = 'sh-ai-tool-link';
+        a.href = getToolUrl(t.id);
+        a.innerHTML = `<span>${escapeHtml(t.label)}</span><span>→</span>`;
+        tw.appendChild(a);
+      });
+      div.appendChild(tw);
+    }
+
+    if (role === 'bot' && text) {
+      const acts = document.createElement('div');
+      acts.className = 'sh-ai-msg-actions';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'sh-ai-mini-btn';
+      copyBtn.textContent = '📋 Copy';
+      copyBtn.addEventListener('click', () => copyToClipboard(textNode.textContent, copyBtn));
+      acts.appendChild(copyBtn);
+
+      if ('speechSynthesis' in window) {
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'sh-ai-mini-btn';
+        speakBtn.textContent = '🔊 Suno';
+        speakBtn.addEventListener('click', () => {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(textNode.textContent.slice(0, 500));
+            const cfg = shGetAIConfig();
+            u.lang = cfg.lang === 'en' ? 'en-IN' : 'hi-IN';
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        });
+        acts.appendChild(speakBtn);
+      }
+      div.appendChild(acts);
+    }
+
+    msgsEl.appendChild(div);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return { div, textNode };
+  }
+
+  function showWelcome() {
+    if (msgsEl.children.length > 0) return;
+    appendMsg('bot', 'Namaste! Main SmartHub AI Copilot hoon ✨\n\nKuch bhi poochhein ya mic dabakar bolein:\n• "Aadhaar photo 50KB kaise kare"\n• "5 bigha kitna acre"\n• "18% gst on 5000"\n• "Udhari reminder WhatsApp message"\n• "Bill photo scan / Business kit"', {
+      tools: [
+        { id: 'ai-vision-document-helper', label: '📸 AI Bill / Parchi Helper' },
+        { id: 'ai-business-creator-kit', label: '🚀 AI Business & Creator Kit' }
+      ]
+    });
+  }
+
+  async function handleAsk(rawQ) {
+    const q = String(rawQ || '').trim();
+    if (!q) return;
+    settingsEl.classList.remove('open');
+    msgsEl.style.display = 'flex';
+    appendMsg('user', q);
+    inputEl.value = '';
+
+    const cfg = shGetAIConfig();
+    const localHit = shLocalSmartIntent(q, cfg.lang);
+
+    // Try finding matching tools from catalog too
+    let catalogMatches = [];
+    const collectCatalog = () => {
+      if (typeof searchSmartHubTools === 'function') {
+        return searchSmartHubTools(q).slice(0, 3).map(t => ({ id: t.id, label: t.name }));
+      }
+      return [];
+    };
+    catalogMatches = collectCatalog();
+    if (!catalogMatches.length && typeof window.ensureFullToolsIndex === 'function') {
+      window.ensureFullToolsIndex(() => {});
+    }
+
+    const combinedTools = [...(localHit ? localHit.tools || [] : [])];
+    catalogMatches.forEach(cm => {
+      if (!combinedTools.some(x => x.id === cm.id)) combinedTools.push(cm);
+    });
+
+    if (cfg.isLive) {
+      const bot = appendMsg('bot', 'Soch raha hoon... ✨', { tools: combinedTools.slice(0, 3) });
+      const livePrompt = `User query: "${q}". Answer helpfully, accurately, and concisely. If a SmartHub tool helps, mention it naturally. Relevant SmartHub tools: ${combinedTools.map(t => t.label).join(', ') || 'General tools'}.`;
+      const out = await window.callSmartHubAI(
+        livePrompt,
+        'You are SmartHub AI Copilot inside an all-in-one Indian productivity tools site (calculators, farmer tractor tools, PDF/image tools, AI writers).',
+        {
+          language: cfg.lang,
+          tone: cfg.tone,
+          onChunk: (full) => {
+            bot.textNode.textContent = full;
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+          }
+        }
+      );
+      if (out) {
+        bot.textNode.textContent = out;
+        return;
+      }
+      bot.div.remove();
+    }
+
+    if (localHit) {
+      const bot = appendMsg('bot', '', { tools: combinedTools.slice(0, 3) });
+      window.streamTypeText(bot.textNode, localHit.answer, { delay: 12 });
+    } else if (combinedTools.length) {
+      const bot = appendMsg('bot', '', { tools: combinedTools.slice(0, 4) });
+      const msg = cfg.lang === 'en'
+        ? `I found ${combinedTools.length} SmartHub tool(s) that match your request. Tap any below to open it right away! (For open-ended AI Q&A, connect your Cloudflare Worker or Gemini key in ⚙️ Settings.)`
+        : `Aapke sawal se milte-julte ye SmartHub tools mile hain — seedha tap karke kholein! (Free-form live AI answers ke liye ⚙️ Settings mein Worker URL ya Gemini key jod sakte hain.)`;
+      window.streamTypeText(bot.textNode, msg, { delay: 12 });
+    } else {
+      appendMsg('bot', cfg.lang === 'en'
+        ? 'Tip: Try asking about GST (e.g. "18% gst on 5000"), land units ("5 bigha to acre"), Aadhaar 50KB photo, udhari WhatsApp message, or connect Live Gemini in ⚙️ Settings for unlimited answers!'
+        : 'Tip: Aise poochhein — "18% gst on 5000", "5 bigha kitna acre", "Aadhaar photo 50KB", "udhari message", ya "tractor hisab". Unlimited AI chat ke liye ⚙️ Settings mein Cloudflare Worker URL ya Gemini key connect karein!', {
+        tools: [
+          { id: 'ai-business-creator-kit', label: '🚀 AI Business & Creator Kit' },
+          { id: 'ai-vision-document-helper', label: '📸 AI Bill / Parchi Helper' }
+        ]
+      });
+    }
+  }
+
+  function openCopilot(prefill) {
+    drawer.classList.add('open');
+    syncUI();
+    showWelcome();
+    if (typeof window.ensureFullToolsIndex === 'function') window.ensureFullToolsIndex();
+    if (prefill) {
+      handleAsk(prefill);
+    } else {
+      setTimeout(() => inputEl.focus(), 100);
+    }
+  }
+  window.openSmartHubCopilot = openCopilot;
+
+  fab.addEventListener('click', () => {
+    if (drawer.classList.contains('open')) drawer.classList.remove('open');
+    else openCopilot();
+  });
+  drawer.querySelector('#sh-ai-btn-close').addEventListener('click', () => drawer.classList.remove('open'));
+  drawer.querySelector('#sh-ai-btn-clear').addEventListener('click', () => {
+    msgsEl.innerHTML = '';
+    showWelcome();
+  });
+  drawer.querySelector('#sh-ai-btn-settings').addEventListener('click', () => {
+    const isOpen = settingsEl.classList.toggle('open');
+    msgsEl.style.display = isOpen ? 'none' : 'flex';
+    syncUI();
+  });
+
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      try { localStorage.setItem('smarthub_ai_lang', btn.dataset.lang); } catch (e) {}
+      syncUI();
+      if (typeof showToast === 'function') showToast('AI language: ' + btn.textContent, 'info');
+    });
+  });
+
+  drawer.querySelector('#sh-ai-save-settings').addEventListener('click', async () => {
+    const w = workerInput.value.trim().replace(/\/$/, '');
+    const k = byokInput.value.trim();
+    const t = toneSelect.value;
+    try {
+      localStorage.setItem('smarthub_ai_worker_url', w);
+      localStorage.setItem('smarthub_ai_byok_key', k);
+      localStorage.setItem('smarthub_ai_tone', t);
+    } catch (e) {}
+    syncUI();
+    statusEl.textContent = 'Saved! Checking connection...';
+    if (w) {
+      try {
+        const r = await fetch(w + '/api/health');
+        const j = await r.json();
+        statusEl.textContent = j && j.configured ? '✅ Worker live & Gemini key configured!' : '⚠️ Worker reachable, set GEMINI_API_KEY secret.';
+      } catch (e) {
+        statusEl.textContent = '⚠️ Could not reach /api/health (check URL/CORS).';
+      }
+    } else if (k) {
+      statusEl.textContent = '✅ Personal Gemini key saved locally in your browser.';
+    } else {
+      statusEl.textContent = 'Using fast 100% local Smart Engine.';
+    }
+  });
+
+  drawer.querySelector('#sh-ai-reset-settings').addEventListener('click', () => {
+    try {
+      localStorage.removeItem('smarthub_ai_worker_url');
+      localStorage.removeItem('smarthub_ai_byok_key');
+    } catch (e) {}
+    syncUI();
+    statusEl.textContent = 'Cleared saved Worker URL & key.';
+  });
+
+  drawer.querySelectorAll('#sh-ai-chips .sh-ai-chip').forEach(ch => {
+    ch.addEventListener('click', () => handleAsk(ch.dataset.q));
+  });
+
+  formEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleAsk(inputEl.value);
+  });
+
+  // Voice Input via Web Speech API (free, built-in on Chrome/Edge/Android)
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    micBtn.style.display = 'none';
+  } else {
+    let rec = null;
+    let listening = false;
+    micBtn.addEventListener('click', () => {
+      if (listening && rec) {
+        try { rec.stop(); } catch (e) {}
+        return;
+      }
+      rec = new SpeechRec();
+      const cfg = shGetAIConfig();
+      rec.lang = cfg.lang === 'en' ? 'en-IN' : 'hi-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      listening = true;
+      micBtn.classList.add('recording');
+      inputEl.placeholder = 'Boliye... sun raha hoon 🎙';
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          inputEl.value = transcript;
+          handleAsk(transcript);
+        }
+      };
+      rec.onerror = () => {
+        if (typeof showToast === 'function') showToast('Mic access denied or unavailable.', 'warning');
+      };
+      rec.onend = () => {
+        listening = false;
+        micBtn.classList.remove('recording');
+        inputEl.placeholder = 'Poochhein ya bolein (Hindi / English)...';
+      };
+      try { rec.start(); } catch (e) { listening = false; micBtn.classList.remove('recording'); }
+    });
+  }
+
+  function syncFabAboveBottomAd() {
+    let maxAdHeight = 0;
+    try {
+      const candidates = document.querySelectorAll('ins.adsbygoogle[data-anchor-status="displayed"], ins.adsbygoogle-noablate, iframe[id^="aswift_"], div[id^="google_ads_iframe_"]');
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      candidates.forEach((el) => {
+        const st = window.getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return;
+        const r = el.getBoundingClientRect();
+        if (r.height > 20 && r.height < vh * 0.45 && r.bottom >= vh - 8) {
+          if (r.height > maxAdHeight) maxAdHeight = r.height;
+        }
+      });
+      if (!maxAdHeight) {
+        const bodyPb = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
+        if (bodyPb > 40 && bodyPb < vh * 0.4) maxAdHeight = bodyPb;
+      }
+    } catch (e) {}
+    const bottomPx = maxAdHeight > 0 ? Math.min(220, Math.round(maxAdHeight + 18)) : 128;
+    document.documentElement.style.setProperty('--sh-fab-bottom', bottomPx + 'px');
+  }
+  syncFabAboveBottomAd();
+  window.addEventListener('resize', syncFabAboveBottomAd);
+  let adCheckCount = 0;
+  const adTimer = setInterval(() => {
+    syncFabAboveBottomAd();
+    adCheckCount += 1;
+    if (adCheckCount >= 12) clearInterval(adTimer);
+  }, 1000);
+
+  syncUI();
+}
+
+function shLocalToneTransform(text, lang, tone) {
+  let out = String(text || '').trim();
+  if (!out) return out;
+  if (tone === 'short_whatsapp') {
+    out = out.replace(/\n{3,}/g, '\n\n');
+    if (out.length > 520) out = out.slice(0, 500).trim() + '...';
+    if (!/[\u{1F300}-\u{1FAFF}]/u.test(out)) out = '✨ ' + out + '\n\n🙏 Dhanyawad!';
+  } else if (tone === 'formal' && !/^respected|^dear|मह/i.test(out)) {
+    out = (lang === 'hi' ? 'आदरणीय महोदय/महोदया,\n\n' : 'Respected Sir/Madam,\n\n') + out;
+  } else if (tone === 'friendly' && !/^(hi|hello|namaste|नमस्ते)/i.test(out)) {
+    out = (lang === 'hi' ? 'नमस्ते जी! 😊\n\n' : 'Namaste! 😊\n\n') + out;
+  }
+  return out;
+}
+
+function initAIToolsEnhancer() {
+  const path = (window.location.pathname || '').toLowerCase();
+  const file = path.split('/').pop() || '';
+  if (!file.startsWith('ai-') || !file.endsWith('.html')) return;
+  if (file === 'ai-vision-document-helper.html' || file === 'ai-business-creator-kit.html') return;
+  const workspace = document.querySelector('.tool-workspace');
+  if (!workspace || workspace.querySelector('.sh-ai-toolbar')) return;
+
+  const cfg = shGetAIConfig();
+  const bar = document.createElement('div');
+  bar.className = 'sh-ai-toolbar';
+  bar.innerHTML = `
+    <div class="sh-ai-toolbar-left">
+      <span class="sh-ai-mode-badge ${cfg.isLive ? 'live' : ''}" id="sh-tool-ai-badge">${cfg.isLive ? '✨ Live Gemini Connected' : '⚡ Smart Engine + Optional Live AI'}</span>
+      <span style="color:var(--text-muted);">Apne output ko Hindi / Hinglish / English aur alag tone mein upgrade karein:</span>
+    </div>
+    <div class="sh-ai-toolbar-controls">
+      <select id="sh-tool-lang" aria-label="AI Language">
+        <option value="en">English</option>
+        <option value="hinglish">Hinglish</option>
+        <option value="hi">हिंदी (Hindi)</option>
+      </select>
+      <select id="sh-tool-tone" aria-label="AI Tone">
+        <option value="professional">Professional</option>
+        <option value="friendly">Friendly</option>
+        <option value="formal">Formal</option>
+        <option value="short_whatsapp">Short WhatsApp</option>
+        <option value="persuasive">Persuasive</option>
+      </select>
+      <button type="button" class="btn btn-primary btn-sm" id="sh-tool-enhance-btn">✨ Enhance with AI</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="sh-tool-connect-btn">⚙️</button>
+    </div>
+  `;
+  workspace.insertBefore(bar, workspace.firstChild);
+
+  const langSel = bar.querySelector('#sh-tool-lang');
+  const toneSel = bar.querySelector('#sh-tool-tone');
+  langSel.value = cfg.lang || 'hinglish';
+  toneSel.value = cfg.tone || 'professional';
+
+  langSel.addEventListener('change', () => {
+    try { localStorage.setItem('smarthub_ai_lang', langSel.value); } catch (e) {}
+  });
+  toneSel.addEventListener('change', () => {
+    try { localStorage.setItem('smarthub_ai_tone', toneSel.value); } catch (e) {}
+  });
+  bar.querySelector('#sh-tool-connect-btn').addEventListener('click', () => {
+    if (window.openSmartHubCopilot) {
+      window.openSmartHubCopilot();
+      const sBtn = document.getElementById('sh-ai-btn-settings');
+      if (sBtn) sBtn.click();
+    }
+  });
+
+  bar.querySelector('#sh-tool-enhance-btn').addEventListener('click', async () => {
+    const outAreas = Array.from(workspace.querySelectorAll('textarea'));
+    const targetOut = outAreas.find(t => t.hasAttribute('readonly')) || outAreas[outAreas.length - 1];
+    const sourceIn = outAreas.find(t => !t.hasAttribute('readonly')) || workspace.querySelector('input[type="text"]');
+    const currentText = (targetOut && targetOut.value.trim()) || (sourceIn && sourceIn.value.trim()) || '';
+    if (!currentText) {
+      if (typeof showToast === 'function') showToast('Pehle text likhein ya Generate button dabayein!', 'warning');
+      return;
+    }
+
+    const lang = langSel.value;
+    const tone = toneSel.value;
+    const btn = bar.querySelector('#sh-tool-enhance-btn');
+    const origLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Enhancing...';
+
+    const toolTitle = (document.querySelector('h1') && document.querySelector('h1').textContent.trim()) || 'SmartHub AI Tool';
+    const liveOut = await window.callSmartHubAI(
+      `Improve and rewrite the following output for "${toolTitle}". Make it crisp, natural, and ready to use.\n\nContent:\n${currentText}`,
+      'You are an expert editor and copywriter for SmartHub.',
+      {
+        language: lang,
+        tone,
+        onChunk: targetOut ? (full) => { targetOut.value = full; } : undefined
+      }
+    );
+
+    if (liveOut && targetOut) {
+      targetOut.value = liveOut;
+      if (typeof showToast === 'function') showToast('Upgraded with Live Gemini 2.5 Flash! ✨', 'success');
+    } else if (targetOut) {
+      const enhanced = shLocalToneTransform(currentText, lang, tone);
+      await window.streamTypeText(targetOut, enhanced, { delay: 12 });
+      if (typeof showToast === 'function') showToast('Tone formatted locally! Connect Live Gemini in ⚙️ for full rewrite.', 'info');
+    }
+
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  });
+}
+

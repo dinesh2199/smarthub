@@ -1068,6 +1068,30 @@ const SMARTHUB_TOOLS = [
       trending: true,
       keywords: ["labour attendance calculator", "mazdoor hajiri calculator", "worker wage overtime calculator", "monthly attendance sheet", "daily wage advance calculator", "kisan labour hisab"],
       icon: catMap.agriculture ? catMap.agriculture.icon : ""
+    },
+    {
+      id: "ai-vision-document-helper",
+      name: "AI Bill, Parchi & Photo Helper (OCR & Vision)",
+      category: "ai",
+      categoryName: "AI Tools",
+      desc: "Upload any bill, parchi, handwritten note, or receipt photo to extract items & totals into an editable table, run browser OCR, or generate Hindi/English summaries with optional Live Gemini Vision.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["ai bill scanner", "parchi reader", "photo to text ocr", "image to text hindi", "ai vision helper", "receipt scanner india", "document summarizer", "bill to invoice"],
+      icon: catMap.ai ? catMap.ai.icon : ""
+    },
+    {
+      id: "ai-business-creator-kit",
+      name: "AI Business & Creator Kit (1 Input → 6 Outputs)",
+      category: "ai",
+      categoryName: "AI Tools",
+      desc: "Enter your shop, brand, or topic once to generate WhatsApp promo, Instagram caption, YouTube SEO, customer reply, Google Business post, and ad headlines in Hinglish, Hindi, or English.",
+      popular: true,
+      recent: true,
+      trending: true,
+      keywords: ["ai business kit", "creator kit", "whatsapp promo generator", "instagram caption generator", "youtube description generator", "dukaan marketing post", "hinglish marketing ai", "bulk content generator"],
+      icon: catMap.ai ? catMap.ai.icon : ""
     }
   ];
   NEW_UPGRADE_TOOLS.forEach(function(t) {

@@ -103,12 +103,46 @@ module.exports = {
       const btnCopyEmail = document.getElementById('btn-copy-email');
       const btnOpenMail = document.getElementById('btn-open-mail');
 
-      btnGenerate.addEventListener('click', () => {
+      btnGenerate.addEventListener('click', async () => {
         const type = emailType.value;
         const tone = emailTone.value;
         const recipient = emailRecipient.value.trim() || 'Hiring Team / Colleagues';
         const points = emailPoints.value.trim() || 'Discussing upcoming project priorities and schedule.';
         const sender = emailSender.value.trim() || 'Best regards';
+        const cfg = typeof window.shGetAIConfig === 'function' ? window.shGetAIConfig() : { isLive: false, lang: 'en' };
+        const langSel = document.getElementById('sh-tool-lang');
+        const lang = (langSel && langSel.value) || cfg.lang || 'en';
+
+        if (cfg.isLive && typeof window.callSmartHubAI === 'function') {
+          btnGenerate.disabled = true;
+          outSubject.value = 'Generating with Live Gemini...';
+          const livePrompt = 'Write a ' + tone + ' email for purpose "' + type + '". Recipient: ' + recipient + '. Sender: ' + sender + '. Key details: ' + points + '. Format first line strictly as "Subject: <subject line>" followed by a blank line and the email body.';
+          const liveOut = await window.callSmartHubAI(livePrompt, 'Expert email copywriter', {
+            language: lang,
+            tone,
+            onChunk: (full) => {
+              const sm = full.match(/^Subject:\\s*(.+?)\\r?\\n([\\s\\S]*)$/i);
+              if (sm) {
+                outSubject.value = sm[1].trim();
+                outBody.value = sm[2].trim();
+              } else {
+                outBody.value = full;
+              }
+            }
+          });
+          btnGenerate.disabled = false;
+          if (liveOut) {
+            const sm = liveOut.match(/^Subject:\\s*(.+?)\\r?\\n([\\s\\S]*)$/i);
+            const finalSub = sm ? sm[1].trim() : ('Regarding: ' + points.slice(0, 40));
+            const finalBody = sm ? sm[2].trim() : liveOut.trim();
+            outSubject.value = finalSub;
+            outBody.value = finalBody;
+            wordCountEl.textContent = finalBody.split(/\\s+/).filter(Boolean).length + ' words';
+            btnOpenMail.href = 'mailto:?subject=' + encodeURIComponent(finalSub) + '&body=' + encodeURIComponent(finalBody);
+            if (typeof showToast === 'function') showToast('Email generated with Live Gemini 2.5 Flash! ✨', 'success');
+            return;
+          }
+        }
 
         let subject = '';
         let body = '';
@@ -1236,6 +1270,615 @@ module.exports = {
         });
 
         showToast('Generated 3 AI options! ✨', 'success');
+      });
+    `
+  },
+
+  // 6. AI Bill, Parchi & Photo Helper (Vision OCR + Invoice Bridge)
+  "ai-vision-document-helper": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="sh-ai-toolbar">
+        <div class="sh-ai-toolbar-left">
+          <span class="sh-ai-mode-badge" id="vis-mode-badge">⚡ Browser OCR + Optional Live Gemini Vision</span>
+          <span style="color:var(--text-muted);">Bill, parchi, note ya document ki photo upload karein — items, total, text &amp; summary paayein.</span>
+        </div>
+        <div class="sh-ai-toolbar-controls">
+          <select id="vis-task" aria-label="Task Mode">
+            <option value="bill_extract">🧾 Bill / Parchi → Items &amp; Total</option>
+            <option value="ocr">📝 Photo → Editable Text (OCR)</option>
+            <option value="summary">💡 Smart Document Summary</option>
+          </select>
+          <select id="vis-lang" aria-label="Output Language">
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="en">English</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" id="vis-connect-btn">⚙️</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="dropzone" id="vis-dropzone" style="cursor:pointer; text-align:center; padding:1.75rem 1rem;">
+            <input type="file" id="vis-file" accept="image/*" capture="environment" style="display:none;">
+            <div style="font-size:2.3rem; margin-bottom:0.4rem;">📸</div>
+            <h3 style="margin:0 0 0.3rem; font-size:1.05rem;">Upload Bill / Parchi / Document Photo</h3>
+            <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">Tap to open camera/gallery or drag &amp; drop JPG, PNG, WebP</p>
+          </div>
+
+          <div id="vis-preview-wrap" style="display:none; margin-top:1rem; text-align:center;">
+            <img id="vis-preview-img" alt="Uploaded document preview" style="max-width:100%; max-height:310px; border-radius:12px; border:1px solid var(--border-color); object-fit:contain; background:var(--bg-surface-alt);">
+            <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--text-muted);" id="vis-file-info"></div>
+          </div>
+
+          <div class="form-group" style="margin-top:1rem;">
+            <label class="form-label" for="vis-paste-text">Or Paste Bill / Document Text Directly (Optional)</label>
+            <textarea class="form-control" id="vis-paste-text" rows="4" placeholder="e.g.&#10;Chini 2kg 90&#10;Chai Patti 1 180&#10;Oil 1L 165&#10;Total 435"></textarea>
+          </div>
+
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="vis-analyze-btn" style="flex:1;">✨ Analyze with AI</button>
+            <button type="button" class="btn btn-secondary" id="vis-clear-btn">Clear</button>
+          </div>
+          <div id="vis-status" style="margin-top:0.6rem; font-size:0.82rem; color:var(--primary); font-weight:600;"></div>
+        </div>
+
+        <div class="workspace-col">
+          <div class="form-group">
+            <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>AI Result / Extracted Text</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="vis-copy-btn">Copy Text</button>
+            </label>
+            <textarea class="form-control" id="vis-output" rows="9" placeholder="Extracted text, bill breakdown, or summary will appear here..."></textarea>
+          </div>
+
+          <div id="vis-bill-section" style="margin-top:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <strong style="font-size:0.9rem;">🧾 Parsed Bill Items (Editable)</strong>
+              <button type="button" class="btn btn-sm btn-secondary" id="vis-add-row">+ Add Row</button>
+            </div>
+            <div class="sh-vision-table-wrap">
+              <table class="sh-vision-table" id="vis-table">
+                <thead><tr><th>Item</th><th style="width:72px;">Qty</th><th style="width:88px;">Rate (₹)</th><th style="width:92px;">Amount (₹)</th><th style="width:38px;"></th></tr></thead>
+                <tbody id="vis-tbody"></tbody>
+              </table>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.65rem; padding:0.65rem 0.85rem; background:var(--bg-surface-alt); border-radius:10px; border:1px solid var(--border-color);">
+              <span style="font-size:0.84rem;">Subtotal: <strong id="vis-subtotal">₹0</strong> | Est. GST (18%): <strong id="vis-gst">₹0</strong></span>
+              <span style="font-size:0.95rem; font-weight:800; color:var(--primary);">Total: <span id="vis-grand">₹0</span></span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.85rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="vis-dl-csv">📥 Download CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="vis-dl-txt">📄 Download .txt</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="vis-wa-btn">💬 Share WhatsApp</button>
+            <a href="invoice-generator.html" class="btn btn-primary btn-sm" style="text-decoration:none;">🧾 Open Invoice Tool</a>
+          </div>
+        </div>
+      </div>
+    `,
+    script: `
+      const dropzone = document.getElementById('vis-dropzone');
+      const fileInput = document.getElementById('vis-file');
+      const previewWrap = document.getElementById('vis-preview-wrap');
+      const previewImg = document.getElementById('vis-preview-img');
+      const fileInfo = document.getElementById('vis-file-info');
+      const pasteText = document.getElementById('vis-paste-text');
+      const taskSel = document.getElementById('vis-task');
+      const langSel = document.getElementById('vis-lang');
+      const analyzeBtn = document.getElementById('vis-analyze-btn');
+      const clearBtn = document.getElementById('vis-clear-btn');
+      const statusEl = document.getElementById('vis-status');
+      const outputEl = document.getElementById('vis-output');
+      const tbody = document.getElementById('vis-tbody');
+      const subtotalEl = document.getElementById('vis-subtotal');
+      const gstEl = document.getElementById('vis-gst');
+      const grandEl = document.getElementById('vis-grand');
+      const badgeEl = document.getElementById('vis-mode-badge');
+
+      let currentDataUrl = '';
+      let currentMime = 'image/jpeg';
+
+      function refreshBadge() {
+        const cfg = typeof window.shGetAIConfig === 'function' ? window.shGetAIConfig() : { isLive: false };
+        if (cfg.isLive) {
+          badgeEl.textContent = '✨ Live Gemini 2.5 Flash Vision Ready';
+          badgeEl.classList.add('live');
+        } else {
+          badgeEl.textContent = '⚡ Browser OCR (Free) + Optional Live Gemini';
+          badgeEl.classList.remove('live');
+        }
+      }
+      refreshBadge();
+
+      document.getElementById('vis-connect-btn').addEventListener('click', () => {
+        if (window.openSmartHubCopilot) {
+          window.openSmartHubCopilot();
+          const sBtn = document.getElementById('sh-ai-btn-settings');
+          if (sBtn) sBtn.click();
+        }
+      });
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          if (typeof showToast === 'function') showToast('Please select a valid image file.', 'warning');
+          return;
+        }
+        currentMime = file.type || 'image/jpeg';
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          currentDataUrl = e.target.result;
+          previewImg.src = currentDataUrl;
+          previewWrap.style.display = 'block';
+          fileInfo.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+        };
+        reader.readAsDataURL(file);
+      }
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+
+      function recalcTotals() {
+        let sum = 0;
+        tbody.querySelectorAll('tr').forEach(tr => {
+          const amt = parseFloat(tr.querySelector('.v-amt').value) || 0;
+          sum += amt;
+        });
+        const gst = Math.round(sum * 0.18 * 100) / 100;
+        subtotalEl.textContent = '₹' + sum.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        gstEl.textContent = '₹' + gst.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        grandEl.textContent = '₹' + (sum + gst).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function addBillRow(name, qty, rate, amt) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td><input class="v-name" value="' + String(name || '').replace(/"/g, '&quot;') + '" placeholder="Item name"></td>'
+          + '<td><input class="v-qty" type="number" step="any" value="' + (qty || 1) + '"></td>'
+          + '<td><input class="v-rate" type="number" step="any" value="' + (rate || 0) + '"></td>'
+          + '<td><input class="v-amt" type="number" step="any" value="' + (amt || 0) + '"></td>'
+          + '<td><button type="button" class="sh-ai-mini-btn v-del" title="Remove">✕</button></td>';
+        const qIn = tr.querySelector('.v-qty');
+        const rIn = tr.querySelector('.v-rate');
+        const aIn = tr.querySelector('.v-amt');
+        const syncAmt = () => { aIn.value = Math.round((parseFloat(qIn.value) || 0) * (parseFloat(rIn.value) || 0) * 100) / 100; recalcTotals(); };
+        qIn.addEventListener('input', syncAmt);
+        rIn.addEventListener('input', syncAmt);
+        aIn.addEventListener('input', recalcTotals);
+        tr.querySelector('.v-del').addEventListener('click', () => { tr.remove(); recalcTotals(); });
+        tbody.appendChild(tr);
+        recalcTotals();
+      }
+      document.getElementById('vis-add-row').addEventListener('click', () => addBillRow('', 1, 0, 0));
+
+      function parseBillLines(text) {
+        const rows = [];
+        String(text || '').split(/\\r?\\n/).forEach(line => {
+          const clean = line.trim();
+          if (!clean || /^(total|subtotal|grand total|gst|cgst|sgst|tax|date|invoice|bill)/i.test(clean)) return;
+          const m = clean.match(/^(.+?)\\s+(?:(\\d+(?:\\.\\d+)?)\\s*(?:kg|g|l|ltr|pcs|pc|x|×)?\\s+)?(?:₹|rs\\.?|inr)?\\s*(\\d+(?:\\.\\d+)?)$/i);
+          if (m) {
+            const name = m[1].replace(/[\\-–:,]+$/, '').trim();
+            const amount = parseFloat(m[3]);
+            const qty = m[2] ? parseFloat(m[2]) : 1;
+            const rate = qty > 0 ? Math.round((amount / qty) * 100) / 100 : amount;
+            if (name.length >= 2 && amount > 0 && amount < 10000000) {
+              rows.push({ name, qty, rate, amount });
+            }
+          }
+        });
+        return rows;
+      }
+
+      function buildLocalSummary(rawText, lang) {
+        const lines = String(rawText || '').split(/\\r?\\n/).map(s => s.trim()).filter(Boolean);
+        const nums = String(rawText || '').match(/(?:₹|rs\\.?|inr)?\\s*\\d+(?:[.,]\\d+)?/gi) || [];
+        const dates = String(rawText || '').match(/\\b\\d{1,2}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{2,4}\\b/g) || [];
+        const header = lang === 'hi' ? '📌 स्मार्ट दस्तावेज़ सारांश' : lang === 'en' ? '📌 Smart Document Summary' : '📌 Smart Document Summary (Local)';
+        return header + '\\n'
+          + '• Lines found: ' + lines.length + '\\n'
+          + '• Dates detected: ' + (dates.length ? dates.join(', ') : 'None found') + '\\n'
+          + '• Key numbers/amounts: ' + (nums.slice(0, 8).join(', ') || 'None') + '\\n\\n'
+          + '--- Top Highlights ---\\n'
+          + lines.slice(0, 6).map(l => '• ' + l).join('\\n')
+          + '\\n\\n💡 Tip: Full AI Hindi/Hinglish deep analysis ke liye ⚙️ Settings mein Live Gemini connect karein.';
+      }
+
+      function loadTesseract() {
+        return new Promise((resolve, reject) => {
+          if (window.Tesseract) return resolve(window.Tesseract);
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.onload = () => resolve(window.Tesseract);
+          s.onerror = () => reject(new Error('Could not load OCR library'));
+          document.head.appendChild(s);
+        });
+      }
+
+      analyzeBtn.addEventListener('click', async () => {
+        refreshBadge();
+        const task = taskSel.value;
+        const lang = langSel.value;
+        const manualText = pasteText.value.trim();
+
+        if (!currentDataUrl && !manualText) {
+          if (typeof showToast === 'function') showToast('Pehle photo upload karein ya text paste karein!', 'warning');
+          return;
+        }
+
+        analyzeBtn.disabled = true;
+        statusEl.textContent = 'Analyzing... please wait ⏳';
+        let extracted = manualText;
+
+        try {
+          const cfg = typeof window.shGetAIConfig === 'function' ? window.shGetAIConfig() : { isLive: false };
+          if (cfg.isLive && currentDataUrl) {
+            statusEl.textContent = 'Reading image with Live Gemini 2.5 Flash Vision... ✨';
+            const liveOut = await window.callSmartHubAI('', 'SmartHub AI Vision Helper', {
+              imageBase64: currentDataUrl,
+              mimeType: currentMime,
+              task,
+              language: lang
+            });
+            if (liveOut) {
+              outputEl.value = liveOut;
+              const jMatch = liveOut.match(/\`\`\`json([\\s\\S]*?)\`\`\`/i);
+              if (jMatch) {
+                try {
+                  const parsed = JSON.parse(jMatch[1]);
+                  if (Array.isArray(parsed.items) && parsed.items.length) {
+                    tbody.innerHTML = '';
+                    parsed.items.forEach(it => addBillRow(it.name, it.qty || 1, it.rate || it.amount || 0, it.amount || 0));
+                  }
+                } catch (e) {}
+              } else {
+                const autoRows = parseBillLines(liveOut);
+                if (autoRows.length) {
+                  tbody.innerHTML = '';
+                  autoRows.forEach(r => addBillRow(r.name, r.qty, r.rate, r.amount));
+                }
+              }
+              statusEl.textContent = '✅ Live Gemini Vision analysis complete!';
+              analyzeBtn.disabled = false;
+              return;
+            }
+          }
+
+          if (!extracted && currentDataUrl) {
+            statusEl.textContent = 'Loading browser OCR engine (Tesseract.js)...';
+            const Tess = await loadTesseract();
+            const ocrLang = lang === 'hi' ? 'hin+eng' : 'eng';
+            statusEl.textContent = 'Scanning text from photo locally (100% private)...';
+            const res = await Tess.recognize(currentDataUrl, ocrLang, {
+              logger: (m) => {
+                if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                  statusEl.textContent = 'Reading text: ' + Math.round(m.progress * 100) + '%';
+                }
+              }
+            });
+            extracted = (res && res.data && res.data.text ? res.data.text : '').trim();
+          }
+
+          if (!extracted) {
+            statusEl.textContent = 'No readable text found. Try a clearer, well-lit photo or paste text manually.';
+            analyzeBtn.disabled = false;
+            return;
+          }
+
+          if (task === 'summary') {
+            outputEl.value = buildLocalSummary(extracted, lang);
+          } else {
+            outputEl.value = extracted;
+          }
+
+          const rows = parseBillLines(extracted);
+          if (rows.length) {
+            tbody.innerHTML = '';
+            rows.forEach(r => addBillRow(r.name, r.qty, r.rate, r.amount));
+            statusEl.textContent = '✅ Found ' + rows.length + ' bill items! You can edit any cell below.';
+          } else {
+            statusEl.textContent = '✅ Text extracted! Add/edit items manually in table if needed.';
+          }
+        } catch (err) {
+          statusEl.textContent = '⚠️ Error: ' + (err && err.message ? err.message : 'Unable to process image');
+        }
+        analyzeBtn.disabled = false;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        currentDataUrl = '';
+        fileInput.value = '';
+        previewWrap.style.display = 'none';
+        pasteText.value = '';
+        outputEl.value = '';
+        tbody.innerHTML = '';
+        statusEl.textContent = '';
+        recalcTotals();
+      });
+
+      document.getElementById('vis-copy-btn').addEventListener('click', function() {
+        if (outputEl.value) copyToClipboard(outputEl.value, this);
+      });
+
+      document.getElementById('vis-dl-txt').addEventListener('click', () => {
+        if (!outputEl.value) return;
+        const blob = new Blob([outputEl.value], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'smarthub-bill-ocr.txt';
+        a.click();
+      });
+
+      document.getElementById('vis-dl-csv').addEventListener('click', () => {
+        const lines = ['Item,Qty,Rate,Amount'];
+        tbody.querySelectorAll('tr').forEach(tr => {
+          const n = '"' + (tr.querySelector('.v-name').value || '').replace(/"/g, '""') + '"';
+          lines.push([n, tr.querySelector('.v-qty').value, tr.querySelector('.v-rate').value, tr.querySelector('.v-amt').value].join(','));
+        });
+        const blob = new Blob([lines.join('\\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'smarthub-bill-items.csv';
+        a.click();
+      });
+
+      document.getElementById('vis-wa-btn').addEventListener('click', () => {
+        const items = [];
+        tbody.querySelectorAll('tr').forEach(tr => {
+          items.push('• ' + (tr.querySelector('.v-name').value || 'Item') + ' x' + tr.querySelector('.v-qty').value + ' = ₹' + tr.querySelector('.v-amt').value);
+        });
+        const msg = items.length
+          ? '🧾 *Bill Summary (SmartHub AI)*\\n' + items.join('\\n') + '\\n*Subtotal:* ' + subtotalEl.textContent + '\\n*Total (incl. GST):* ' + grandEl.textContent
+          : (outputEl.value || 'SmartHub Bill Helper').slice(0, 1200);
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      });
+
+      addBillRow('Sample Item (edit/delete)', 1, 100, 100);
+    `
+  },
+
+  // 7. AI Business & Creator Kit (1 Input -> 6 Outputs)
+  "ai-business-creator-kit": {
+    extraHead: ``,
+    renderWorkspace: () => `
+      <div class="sh-ai-toolbar">
+        <div class="sh-ai-toolbar-left">
+          <span class="sh-ai-mode-badge" id="kit-mode-badge">⚡ Smart Local + Optional Live Gemini</span>
+          <span style="color:var(--text-muted);">Ek input likhein — WhatsApp Promo, Insta Caption, YouTube SEO, Customer Reply, Status Post &amp; Ad Headline sab ek saath!</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="kit-connect-btn">⚙️ Connect Live AI</button>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="workspace-col">
+          <div class="form-group">
+            <label class="form-label" for="kit-name">Shop / Brand / YouTube Channel Name</label>
+            <input type="text" class="form-control" id="kit-name" placeholder="e.g. Sharma Electronics / Kisan Tech Hindi">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="kit-product">Product / Service / Video Topic *</label>
+            <input type="text" class="form-control" id="kit-product" placeholder="e.g. Fresh Desi Ghee, Mobile Repair, Tractor Mileage Guide">
+          </div>
+        </div>
+        <div class="workspace-col">
+          <div class="form-group">
+            <label class="form-label" for="kit-offer">Offer / Key Highlight / USP</label>
+            <input type="text" class="form-control" id="kit-offer" placeholder="e.g. Flat 20% Off today, Free Home Delivery, 100% Pure">
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="kit-city">City / Area</label>
+              <input type="text" class="form-control" id="kit-city" placeholder="e.g. Jaipur / India">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="kit-contact">WhatsApp / Contact / Link</label>
+              <input type="text" class="form-control" id="kit-contact" placeholder="e.g. 98765-43210">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; margin-top:0.5rem;">
+        <select class="form-control" id="kit-lang" style="width:auto; min-width:140px;">
+          <option value="hinglish">Hinglish (Best for India)</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="en">English</option>
+        </select>
+        <select class="form-control" id="kit-tone" style="width:auto; min-width:160px;">
+          <option value="friendly">Friendly &amp; Warm</option>
+          <option value="short_whatsapp">Short WhatsApp Style</option>
+          <option value="persuasive">Persuasive / Sales Offer</option>
+          <option value="professional">Professional Brand</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="kit-generate-btn" style="flex:1; min-width:220px;">🚀 Generate All 6 Marketing Assets</button>
+        <button type="button" class="btn btn-secondary" id="kit-copy-all">📋 Copy All</button>
+        <button type="button" class="btn btn-secondary" id="kit-dl-all">📥 Download .txt</button>
+      </div>
+      <div id="kit-status" style="margin-top:0.6rem; font-size:0.82rem; color:var(--primary); font-weight:600;"></div>
+
+      <div class="sh-kit-grid" id="kit-grid">
+        <div class="sh-kit-card">
+          <div class="sh-kit-card-head"><span>💬 1. WhatsApp Promo</span><div style="display:flex; gap:0.3rem;"><button type="button" class="sh-ai-mini-btn kit-copy" data-target="kit-wa">Copy</button><button type="button" class="sh-ai-mini-btn" id="kit-send-wa">Send</button></div></div>
+          <textarea id="kit-wa" placeholder="Your WhatsApp Business broadcast message..."></textarea>
+        </div>
+        <div class="sh-kit-card">
+          <div class="sh-kit-card-head"><span>📸 2. Instagram Caption + Tags</span><button type="button" class="sh-ai-mini-btn kit-copy" data-target="kit-ig">Copy</button></div>
+          <textarea id="kit-ig" placeholder="Engaging Instagram Reel/Post caption with hashtags..."></textarea>
+        </div>
+        <div class="sh-kit-card">
+          <div class="sh-kit-card-head"><span>▶️ 3. YouTube Title &amp; Description</span><button type="button" class="sh-ai-mini-btn kit-copy" data-target="kit-yt">Copy</button></div>
+          <textarea id="kit-yt" placeholder="SEO-ready YouTube title, description & tags..."></textarea>
+        </div>
+        <div class="sh-kit-card">
+          <div class="sh-kit-card-head"><span>🤝 4. Customer Reply &amp; Follow-up</span><button type="button" class="sh-ai-mini-btn kit-copy" data-target="kit-reply">Copy</button></div>
+          <textarea id="kit-reply" placeholder="Ready reply for price/order/payment inquiries..."></textarea>
+        </div>
+        <div class="sh-kit-card">
+          <div class="sh-kit-card-head"><span>⭐ 5. Google / Status Update Post</span><button type="button" class="sh-ai-mini-btn kit-copy" data-target="kit-gmb">Copy</button></div>
+          <textarea id="kit-gmb" placeholder="Short Google Business & WhatsApp Status post..."></textarea>
+        </div>
+        <div class="sh-kit-card">
+          <div class="sh-kit-card-head"><span>🎯 6. Ad Headlines &amp; Hook CTAs</span><button type="button" class="sh-ai-mini-btn kit-copy" data-target="kit-ads">Copy</button></div>
+          <textarea id="kit-ads" placeholder="5 punchy headlines & call-to-action lines..."></textarea>
+        </div>
+      </div>
+    `,
+    script: `
+      const badgeEl = document.getElementById('kit-mode-badge');
+      const statusEl = document.getElementById('kit-status');
+      const fields = {
+        wa: document.getElementById('kit-wa'),
+        ig: document.getElementById('kit-ig'),
+        yt: document.getElementById('kit-yt'),
+        reply: document.getElementById('kit-reply'),
+        gmb: document.getElementById('kit-gmb'),
+        ads: document.getElementById('kit-ads')
+      };
+
+      function refreshBadge() {
+        const cfg = typeof window.shGetAIConfig === 'function' ? window.shGetAIConfig() : { isLive: false };
+        badgeEl.textContent = cfg.isLive ? '✨ Live Gemini 2.5 Flash Connected' : '⚡ Smart Local + Optional Live Gemini';
+        badgeEl.classList.toggle('live', cfg.isLive);
+      }
+      refreshBadge();
+
+      document.getElementById('kit-connect-btn').addEventListener('click', () => {
+        if (window.openSmartHubCopilot) {
+          window.openSmartHubCopilot();
+          const sBtn = document.getElementById('sh-ai-btn-settings');
+          if (sBtn) sBtn.click();
+        }
+      });
+
+      function buildLocalKit(d) {
+        const tag = d.product.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 18) || 'smarthub';
+        const brandTag = d.name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 18) || 'localbusiness';
+        const cityLine = d.city ? (' (' + d.city + ')') : '';
+        const cta = d.contact ? ('Order / Contact: ' + d.contact) : 'Reply YES or DM us now!';
+        if (d.lang === 'hi') {
+          return {
+            wa: '🎉 *' + d.name + '*' + cityLine + '\\n\\nअब पाएं *' + d.product + '* — ' + d.offer + '!\\n✅ भरोसेमंद क्वालिटी\\n✅ तेज़ सर्विस\\n\\n📲 ' + cta + '\\nआज ही ऑर्डर करें!',
+            ig: '✨ ' + d.product + ' — अब और भी बेहतर!' + cityLine + '\\n\\n' + d.offer + '। ' + d.name + ' के साथ पाएं बेस्ट क्वालिटी और पूरा भरोसा।\\n\\n📩 ' + cta + '\\n\\n#' + tag + ' #' + brandTag + ' #IndiaBusiness #VocalForLocal #BestOffer #TrendingIndia',
+            yt: 'TITLE: ' + d.product + ' | ' + d.offer + ' — ' + d.name + '\\n\\nDESCRIPTION:\\nनमस्ते दोस्तों! इस वीडियो में हम बात करेंगे ' + d.product + ' के बारे में। ' + d.offer + '।\\n\\nसंपर्क करें: ' + (d.contact || d.name) + '\\n\\nTAGS: ' + d.product + ', ' + d.name + ', ' + d.city + ', hindi guide',
+            reply: 'नमस्ते जी! ' + d.name + ' में संपर्क करने के लिए धन्यवाद 🙏\\n\\n' + d.product + ' उपलब्ध है (' + d.offer + ')।\\nकृपया अपना नाम, मात्रा और पता भेज दें — हम तुरंत कन्फर्म कर देंगे!\\n📞 ' + (d.contact || ''),
+            gmb: '⭐ ताज़ा अपडेट — ' + d.name + cityLine + '\\n' + d.product + ' पर शानदार ऑफर: ' + d.offer + '! आज ही पधारें या कॉल करें: ' + (d.contact || 'In-store'),
+            ads: '1) ' + d.product + ' पर ' + d.offer + '!\\n2) ' + d.city + ' में सबसे भरोसेमंद ' + d.name + '\\n3) देर न करें — सीमित समय ऑफर!\\n4) एक कॉल में घर तक सर्विस।\\n5) क्वालिटी ऐसी जो बार-बार बुलाए!'
+          };
+        }
+        if (d.lang === 'en') {
+          return {
+            wa: '🔥 *' + d.name + '*' + cityLine + '\\n\\nUpgrade with *' + d.product + '* — ' + d.offer + '!\\n✅ Trusted Quality\\n✅ Fast Support\\n\\n📲 ' + cta,
+            ig: 'Ready for the best ' + d.product + '?' + cityLine + ' ✨\\n\\n' + d.name + ' brings you ' + d.offer + '. Save this post & share with someone who needs it!\\n\\n📩 ' + cta + '\\n\\n#' + tag + ' #' + brandTag + ' #SmallBusiness #BestDeal #QualityFirst #ShopNow',
+            yt: 'TITLE: ' + d.product + ' — ' + d.offer + ' | ' + d.name + '\\n\\nDESCRIPTION:\\nDiscover everything about ' + d.product + ' by ' + d.name + cityLine + '. Special highlight: ' + d.offer + '.\\n\\nConnect with us: ' + (d.contact || d.name) + '\\n\\nTAGS: ' + d.product + ', ' + d.name + ', ' + d.city + ', best offer',
+            reply: 'Hello! Thank you for contacting ' + d.name + ' 😊\\n\\nYes, ' + d.product + ' is currently available — ' + d.offer + '.\\nShare your requirement/quantity and we will confirm instantly!\\n📞 ' + (d.contact || ''),
+            gmb: '⭐ New Update from ' + d.name + cityLine + '\\nDon\\'t miss out on ' + d.product + ': ' + d.offer + '. Visit us today or reach out at ' + (d.contact || 'our store') + '!',
+            ads: '1) ' + d.product + ' — ' + d.offer + '!\\n2) Trusted by Happy Customers in ' + (d.city || 'India') + '\\n3) Limited-Time Deal at ' + d.name + '\\n4) Book/Order in 60 Seconds\\n5) Top Quality. Fair Price. Guaranteed.'
+          };
+        }
+        return {
+          wa: '🎉 *' + d.name + '*' + cityLine + '\\n\\nAb *' + d.product + '* par zabardast offer: *' + d.offer + '*!\\n✅ Best Quality & Bharosa\\n✅ Fast Delivery / Service\\n\\n📲 ' + cta + '\\nAaj hi message karein!',
+          ig: '✨ ' + d.product + ' chahiye best rate aur quality mein?' + cityLine + '\\n\\n' + d.name + ' lekar aaya hai: ' + d.offer + '! 😍\\nDoston ke saath share karein aur abhi order karein.\\n\\n📩 ' + cta + '\\n\\n#' + tag + ' #' + brandTag + ' #IndiaBusiness #LocalOffer #ReelIndia #BestQuality',
+          yt: 'TITLE: ' + d.product + ' | ' + d.offer + ' — ' + d.name + '\\n\\nDESCRIPTION:\\nNamaste dosto! Is video mein dekhiye ' + d.product + ' ke baare mein poori jaankari. ' + d.offer + '.\\n\\nContact / Order: ' + (d.contact || d.name) + '\\n\\nTAGS: ' + d.product + ', ' + d.name + ', ' + d.city + ', hinglish, review',
+          reply: 'Namaste ji! ' + d.name + ' mein message karne ke liye dhanyawad 🙏\\n\\nHaan ji, *' + d.product + '* available hai — ' + d.offer + '.\\nApna naam, quantity aur city bhej dein, hum turant confirm kar dete hain!\\n📞 ' + (d.contact || ''),
+          gmb: '⭐ Latest Update — ' + d.name + cityLine + '\\n' + d.product + ' par khaas offer: ' + d.offer + '! Aaj hi visit karein ya contact karein: ' + (d.contact || 'DM / Call'),
+          ads: '1) ' + d.product + ' — ' + d.offer + '!\\n2) ' + (d.city || 'Aapke shehar') + ' ka trusted ' + d.name + '\\n3) Limited Time Offer — Aaj Hi Book Karein!\\n4) Sahi Rate, Pakki Quality!\\n5) Seedha WhatsApp Par Order Karein!'
+        };
+      }
+
+      document.getElementById('kit-generate-btn').addEventListener('click', async () => {
+        refreshBadge();
+        const name = document.getElementById('kit-name').value.trim() || 'SmartHub Partner';
+        const product = document.getElementById('kit-product').value.trim();
+        const offer = document.getElementById('kit-offer').value.trim() || 'Best quality & special price';
+        const city = document.getElementById('kit-city').value.trim() || 'India';
+        const contact = document.getElementById('kit-contact').value.trim();
+        const lang = document.getElementById('kit-lang').value;
+        const tone = document.getElementById('kit-tone').value;
+
+        if (!product) {
+          if (typeof showToast === 'function') showToast('Pehle Product / Service / Topic likhein!', 'warning');
+          document.getElementById('kit-product').focus();
+          return;
+        }
+
+        const btn = document.getElementById('kit-generate-btn');
+        btn.disabled = true;
+        statusEl.textContent = 'Generating all 6 marketing assets... ✨';
+
+        const cfg = typeof window.shGetAIConfig === 'function' ? window.shGetAIConfig() : { isLive: false };
+        let result = null;
+
+        if (cfg.isLive) {
+          const prompt = 'Create a complete 6-part marketing kit as strictly valid JSON with keys: wa, ig, yt, reply, gmb, ads (each a formatted multi-line string). Details:\\nBrand/Channel: ' + name + '\\nProduct/Topic: ' + product + '\\nOffer/USP: ' + offer + '\\nCity: ' + city + '\\nContact: ' + (contact || 'DM us');
+          const out = await window.callSmartHubAI(prompt, 'Expert Indian digital marketing copywriter', { language: lang, tone, maxTokens: 1600 });
+          if (out) {
+            const jm = out.match(/\\{[\\s\\S]*\\}/);
+            if (jm) {
+              try {
+                const p = JSON.parse(jm[0]);
+                if (p.wa && p.ig) result = p;
+              } catch (e) {}
+            }
+          }
+        }
+
+        const usedLive = Boolean(result);
+        if (!result) result = buildLocalKit({ name, product, offer, city, contact, lang, tone });
+
+        Object.keys(fields).forEach(k => {
+          fields[k].value = String(result[k] || '');
+        });
+        statusEl.textContent = usedLive
+          ? '✅ All 6 assets generated with Live Gemini 2.5 Flash!'
+          : '✅ All 6 assets generated instantly! (Connect Live Gemini in ⚙️ for custom AI rewrites.)';
+        btn.disabled = false;
+        if (typeof showToast === 'function') showToast('Business & Creator Kit ready! 🚀', 'success');
+      });
+
+      document.querySelectorAll('.kit-copy').forEach(b => {
+        b.addEventListener('click', () => {
+          const el = document.getElementById(b.dataset.target);
+          if (el && el.value) copyToClipboard(el.value, b);
+        });
+      });
+
+      document.getElementById('kit-send-wa').addEventListener('click', () => {
+        const msg = fields.wa.value.trim();
+        if (!msg) return;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      });
+
+      function compileAll() {
+        return [
+          '=== 1. WHATSAPP PROMO ===\\n' + fields.wa.value,
+          '=== 2. INSTAGRAM CAPTION ===\\n' + fields.ig.value,
+          '=== 3. YOUTUBE SEO ===\\n' + fields.yt.value,
+          '=== 4. CUSTOMER REPLY ===\\n' + fields.reply.value,
+          '=== 5. GOOGLE / STATUS POST ===\\n' + fields.gmb.value,
+          '=== 6. AD HEADLINES ===\\n' + fields.ads.value
+        ].join('\\n\\n');
+      }
+
+      document.getElementById('kit-copy-all').addEventListener('click', function() {
+        const all = compileAll();
+        if (fields.wa.value) copyToClipboard(all, this);
+      });
+
+      document.getElementById('kit-dl-all').addEventListener('click', () => {
+        if (!fields.wa.value) return;
+        const blob = new Blob([compileAll()], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'smarthub-business-creator-kit.txt';
+        a.click();
       });
     `
   }
