@@ -2031,18 +2031,194 @@ function shLocalCalc(q) {
   return null;
 }
 
+const SH_COPILOT_STOPWORDS = new Set([
+  'mujhe', 'mujhko', 'mera', 'meri', 'mere', 'apna', 'apni', 'apne', 'aap', 'hum', 'main',
+  'ko', 'ka', 'ki', 'ke', 'hai', 'hain', 'ho', 'hoga', 'hogi', 'tha', 'thi', 'karo', 'karna',
+  'karni', 'karne', 'kare', 'karen', 'kaise', 'kya', 'kaun', 'sa', 'si', 'banao', 'banana',
+  'banani', 'banane', 'batao', 'bata', 'bataiye', 'chahiye', 'chahte', 'please', 'pls', 'plz',
+  'bro', 'yaar', 'bhai', 'ji', 'wala', 'wali', 'wale', 'ek', 'do', 'de', 'dein', 'dijiye',
+  'tool', 'tools', 'app', 'website', 'link', 'open', 'kholo', 'khol', 'dikhao', 'dikha',
+  'find', 'search', 'i', 'want', 'need', 'how', 'can', 'get', 'give', 'make', 'create',
+  'convert', 'converter', 'for', 'the', 'a', 'an', 'my', 'me', 'is', 'in', 'on', 'of',
+  'with', 'this', 'that', 'online', 'free', 'best', 'use', 'help', 'se'
+]);
+
+const SH_COPILOT_MAP = {
+  jpeg: 'jpg', photo: 'image', photos: 'image', pic: 'image', pics: 'image',
+  picture: 'image', pictures: 'image', tasveer: 'image', img: 'image',
+  lock: 'protect', password: 'password', unlock: 'unlock',
+  chhota: 'compress', chota: 'compress', size: 'resize', kam: 'compress',
+  jodo: 'merge', jodna: 'merge', milao: 'merge', combine: 'merge', join: 'merge',
+  kato: 'split', kaato: 'crop', hatao: 'remove', hatana: 'remove', bg: 'background',
+  nikalo: 'calculator', nikalna: 'calculator', calc: 'calculator', hisab: 'hisab',
+  umar: 'age', byaj: 'interest', kist: 'emi', loan: 'loan',
+  parchi: 'invoice', rasid: 'invoice', receipt: 'invoice', bill: 'invoice',
+  zameen: 'land', jameen: 'land', khet: 'land', nap: 'calculator', naap: 'calculator',
+  bhasha: 'translate', cv: 'resume', biodata: 'resume',
+  badlo: 'to', badalna: 'to', bana: 'maker', kb: 'compress',
+  saaf: 'enhance', hd: 'enhance', clear: 'enhance', blur: 'enhance',
+  thumb: 'thumbnail', yt: 'youtube', insta: 'instagram', wa: 'whatsapp',
+  qr: 'qr', bar: 'barcode', doc: 'word', docx: 'word', xlsx: 'excel', xls: 'excel'
+};
+
+function shNormalizeCopilotQuery(rawQuery) {
+  let q = String(rawQuery || '').toLowerCase()
+    .replace(/['"?!.,;:()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Convert Hinglish "X se Y" / "X into Y" / "X -> Y" patterns into "X to Y"
+  q = q.replace(/\b([a-z0-9]{2,12})\s+(?:se|into|->|=>|to)\s+([a-z0-9]{2,12})\b/g, '$1 to $2');
+  // Detect "50kb" / "20kb" / "100kb" photo sizing hints
+  const hasKb = /\b\d+\s*kb\b/.test(q);
+  const rawTokens = q.split(' ').filter(Boolean);
+  const out = [];
+  for (let i = 0; i < rawTokens.length; i++) {
+    const t = rawTokens[i];
+    if (t === 'to' && i > 0 && i < rawTokens.length - 1) {
+      out.push('to');
+      continue;
+    }
+    if (/^\d+kb$/.test(t)) continue;
+    if (SH_COPILOT_STOPWORDS.has(t)) continue;
+    const mapped = SH_COPILOT_MAP[t] || t;
+    if (mapped && !out.includes(mapped)) out.push(mapped);
+  }
+  if (hasKb && !out.includes('compress')) out.push('compress');
+  if (hasKb && !out.includes('resize')) out.push('resize');
+  return {
+    cleaned: out.join(' ').trim(),
+    tokens: out,
+    hasKb,
+    rawClean: q
+  };
+}
+
+function shCopilotFindTools(rawQuery, maxCount) {
+  const limit = maxCount || 5;
+  if (typeof SMARTHUB_TOOLS === 'undefined' || !SMARTHUB_TOOLS.length) return [];
+  const norm = shNormalizeCopilotQuery(rawQuery);
+  const tokens = norm.tokens.filter(t => t !== 'to');
+  const queryClean = norm.cleaned;
+  const rawClean = norm.rawClean;
+  if (!queryClean && !rawClean) return [];
+
+  // Direct "X to Y" extraction (highest priority!)
+  const toMatch = queryClean.match(/\b([a-z0-9]+)\s+to\s+([a-z0-9]+)\b/)
+    || rawClean.match(/\b([a-z0-9]+)\s+(?:to|se|into)\s+([a-z0-9]+)\b/);
+  const exactToId = toMatch ? ((SH_COPILOT_MAP[toMatch[1]] || toMatch[1]) + '-to-' + (SH_COPILOT_MAP[toMatch[2]] || toMatch[2])) : '';
+  const reverseToId = toMatch ? ((SH_COPILOT_MAP[toMatch[2]] || toMatch[2]) + '-to-' + (SH_COPILOT_MAP[toMatch[1]] || toMatch[1])) : '';
+  const hyphenPhrase = queryClean.replace(/\s+/g, '-');
+  const compactRaw = rawClean.replace(/\s+/g, '-');
+
+  const scored = [];
+  for (let i = 0; i < SMARTHUB_TOOLS.length; i++) {
+    const tool = SMARTHUB_TOOLS[i];
+    const id = (tool.id || '').toLowerCase();
+    const name = (tool.name || '').toLowerCase();
+    const desc = (tool.desc || '').toLowerCase();
+    const cat = (tool.categoryName || tool.category || '').toLowerCase();
+    const kws = Array.isArray(tool.keywords) ? tool.keywords : [];
+    const kwStr = kws.join(' ').toLowerCase();
+    const idWords = id.split('-');
+    const nameWords = name.split(/[^a-z0-9]+/).filter(Boolean);
+    const idNameSet = new Set([...idWords, ...nameWords]);
+
+    let score = 0;
+
+    // 1. Exact "X to Y" converter match (e.g., jpg-to-pdf, bigha-to-acre, pdf-to-word)
+    if (exactToId) {
+      if (id === exactToId || id === exactToId + '-converter') score += 12000;
+      else if (id.includes(exactToId)) score += 7500;
+      else if (name.includes(exactToId.replace(/-/g, ' '))) score += 6500;
+      else if (id === reverseToId || id === reverseToId + '-converter') score += 1500;
+      // Handle jpg/png/photo -> image-to-pdf as strong 2nd match
+      if (exactToId === 'jpg-to-pdf' && id === 'image-to-pdf') score += 5000;
+      if (exactToId === 'png-to-pdf' && id === 'image-to-pdf') score += 5000;
+      if (exactToId === 'pdf-to-png' && id === 'pdf-to-jpg') score += 1200;
+      if (exactToId === 'image-to-compress' || exactToId === 'compress-image') {
+        if (id === 'image-compressor') score += 9000;
+      }
+    }
+
+    // 2. Exact ID / Name phrase matches
+    if (id === hyphenPhrase || id === compactRaw) score += 11000;
+    else if (name === queryClean || name === rawClean) score += 10000;
+    else if (hyphenPhrase.length >= 4 && ('-' + id + '-').includes('-' + hyphenPhrase + '-')) score += 6000;
+    else if (queryClean.length >= 4 && name.startsWith(queryClean)) score += 5200;
+    else if (queryClean.length >= 4 && (' ' + name + ' ').includes(' ' + queryClean + ' ')) score += 4200;
+
+    // 3. Exact keyword matches
+    for (let k = 0; k < kws.length; k++) {
+      const kw = String(kws[k] || '').toLowerCase();
+      if (!kw) continue;
+      if (kw === queryClean || kw === rawClean) { score += 4500; break; }
+      if (queryClean.length >= 4 && kw.includes(queryClean)) { score += 1800; break; }
+    }
+
+    // 4. Token-level precision scoring
+    if (tokens.length > 0) {
+      let idNameHits = 0;
+      let anyHits = 0;
+      for (let ti = 0; ti < tokens.length; ti++) {
+        const tk = tokens[ti];
+        if (tk.length < 2) continue;
+        if (idNameSet.has(tk)) {
+          idNameHits += 1;
+          anyHits += 1;
+          score += 700;
+        } else if (idWords.some(w => w.startsWith(tk)) || nameWords.some(w => w.startsWith(tk))) {
+          idNameHits += 1;
+          anyHits += 1;
+          score += 450;
+        } else if (kwStr.split(/[^a-z0-9]+/).some(w => w.startsWith(tk))) {
+          anyHits += 1;
+          score += 220;
+        } else if (desc.split(/[^a-z0-9]+/).some(w => w.startsWith(tk)) || cat.split(/[^a-z0-9]+/).some(w => w.startsWith(tk))) {
+          anyHits += 1;
+          score += 90;
+        }
+      }
+      if (idNameHits === tokens.length) score += 3500;
+      else if (anyHits === tokens.length) score += 1800;
+      else if (tokens.length >= 2 && idNameHits === 0 && !exactToId) score = Math.floor(score * 0.35);
+    }
+
+    // Boost exact KB photo resizing helpers when user says "50kb" / "20kb"
+    if (norm.hasKb) {
+      if (id === 'image-compressor') score += 4000;
+      if (id === 'aadhaar-update-photo-resizer' && /aadhaar|aadhar/.test(rawClean)) score += 6000;
+      if (id === 'resize-image') score += 2500;
+    }
+
+    if (score > 0) {
+      if (tool.popular) score += 35;
+      if (tool.trending) score += 25;
+      scored.push({ id: tool.id, label: tool.name, categoryName: tool.categoryName || '', desc: tool.desc || '', score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  if (scored.length > 1 && scored[0].score >= 8000) {
+    const minScore = Math.max(2500, Math.floor(scored[0].score * 0.22));
+    return scored.filter((x, idx) => idx === 0 || x.score >= minScore).slice(0, limit);
+  }
+  return scored.slice(0, limit);
+}
+window.shCopilotFindTools = shCopilotFindTools;
+
 function shLocalSmartIntent(rawQuery, lang) {
   const q = String(rawQuery || '').toLowerCase().trim();
   const isHi = lang === 'hi';
   const isEn = lang === 'en';
 
   const land = shLocalConvertLand(q);
-  if (land) return land;
+  if (land) return { ...land, kind: 'answer' };
   const calc = shLocalCalc(q);
-  if (calc) return calc;
+  if (calc) return { ...calc, kind: 'answer' };
 
-  if (/aadhaar|aadhar|pan\s*card|passport|50\s*kb|20\s*kb|photo\s*size|signature/.test(q)) {
+  if (/aadhaar|aadhar|pan\s*card|passport|signature/.test(q) && /photo|pic|image|resize|size|kb|compress/.test(q)) {
     return {
+      kind: 'answer',
       title: isHi ? 'फोटो साइज गाइड' : 'Photo Size & KB Resizer',
       answer: isHi
         ? 'Aadhaar/Govt form photo ke liye neeche diye gaye exact KB resizer kholein — seedha browser mein resize hoga, privacy 100% safe hai.'
@@ -2063,6 +2239,7 @@ function shLocalSmartIntent(rawQuery, lang) {
         ? 'Hello,\nThis is a gentle reminder regarding your pending balance. Kindly clear the payment at your earliest convenience. Please ignore if already paid.\nThank you for your business!'
         : 'Namaste ji 🙏\nEk chhota sa reminder tha — aapka baki payment pending hai. Kripya suvidha anusar jaldi clear kar dein taaki hisab complete rahe.\nAgar payment ho chuka hai to is message ko ignore karein.\nDhanyawad!';
     return {
+      kind: 'answer',
       title: isHi ? 'उधारी / पेमेंट रिमाइंडर मैसेज' : 'Ready-to-Send Payment Reminder',
       answer: draft,
       copyText: draft,
@@ -2080,6 +2257,7 @@ function shLocalSmartIntent(rawQuery, lang) {
         ? 'Subject: Leave Application\n\nDear Sir/Madam,\nI am writing to request leave for [Date(s)] due to [personal/medical reason]. I will ensure my pending tasks are managed properly.\n\nThank you for your understanding.\n\nSincerely,\n[Your Name]'
         : 'Subject: Leave Application\n\nRespected Sir/Madam,\nMujhe [reason - e.g. bukhar / zaroori kaam] ke karan [date] ko chhutti chahiye. Kripya 1 din ki leave approve karne ki kripa karein.\n\nDhanyawad,\n[Aapka Naam]';
     return {
+      kind: 'answer',
       title: 'Instant Leave Application Draft',
       answer: draft,
       copyText: draft,
@@ -2087,8 +2265,9 @@ function shLocalSmartIntent(rawQuery, lang) {
     };
   }
 
-  if (/tractor|diesel|trolley|kheti|kisan|mazdoor|hajiri|labour|crop|fasal/.test(q)) {
+  if (/tractor\s*hisab|tractor\s*bill|mazdoor\s*hajiri|labour\s*attendance|kheti\s*kharch|kisan\s*profit/.test(q)) {
     return {
+      kind: 'answer',
       title: isHi ? 'किसान व ट्रैक्टर टूल्स' : 'Smart Farmer & Tractor Helper',
       answer: isHi
         ? 'ट्रैक्टर हिसाब, डीज़ल खर्च, मज़दूर हाजिरी या फसल मुनाफे के लिए ये टूल्स सीधे इस्तेमाल करें:'
@@ -2102,8 +2281,9 @@ function shLocalSmartIntent(rawQuery, lang) {
     };
   }
 
-  if (/bill|parchi|receipt|ocr|scan|photo\s*se\s*text|handwritten|image\s*to\s*text/.test(q)) {
+  if (/parchi|handwritten|photo\s*se\s*text|bill\s*scan|ocr/.test(q)) {
     return {
+      kind: 'answer',
       title: 'AI Bill, Parchi & Photo Helper',
       answer: isEn
         ? 'Upload any bill, handwritten note, or receipt to extract line items, totals, editable text (OCR), or a smart summary.'
@@ -2115,8 +2295,9 @@ function shLocalSmartIntent(rawQuery, lang) {
     };
   }
 
-  if (/business\s*kit|creator\s*kit|promo|whatsapp\s*promo|instagram|youtube\s*desc|marketing|dukaan|shop\s*post/.test(q)) {
+  if (/business\s*kit|creator\s*kit|marketing\s*kit|whatsapp\s*promo|dukaan\s*post/.test(q)) {
     return {
+      kind: 'answer',
       title: 'AI Business & Creator Kit (1 Input → 6 Outputs)',
       answer: isEn
         ? 'Enter your shop/brand or topic once and instantly generate WhatsApp promos, Instagram captions, YouTube SEO, customer replies, and ad headlines.'
@@ -2124,29 +2305,6 @@ function shLocalSmartIntent(rawQuery, lang) {
       tools: [
         { id: 'ai-business-creator-kit', label: '🚀 AI Business & Creator Kit' },
         { id: 'ai-whatsapp-business-promo-writer', label: '💬 WhatsApp Promo Writer' }
-      ]
-    };
-  }
-
-  if (/pdf|excel|word|merge|compress|unlock|protect/.test(q)) {
-    return {
-      title: 'Smart PDF & Office Converters',
-      answer: 'PDF merge, compress, Word↔PDF ya Excel↔PDF ke liye ye privacy-first browser tools kholein:',
-      tools: [
-        { id: 'pdf-to-excel', label: '📊 PDF to Excel Converter' },
-        { id: 'excel-to-pdf', label: '📄 Excel to PDF Converter' },
-        { id: 'word-to-pdf', label: '📝 Word to PDF Converter' }
-      ]
-    };
-  }
-
-  if (/bigha|acre|hectare|guntha|kanal|land|zameen|jameen/.test(q)) {
-    return {
-      title: 'Land Area Converter Guide',
-      answer: 'Hint: Direct aise bhi pooch sakte ho — "5 bigha kitna acre". Ya exact state-wise calculator kholein:',
-      tools: [
-        { id: 'bigha-calculator', label: '🌾 Bigha Calculator' },
-        { id: 'acre-to-bigha', label: '📐 Acre to Bigha' }
       ]
     };
   }
@@ -2349,6 +2507,18 @@ function initSmartHubAICopilot() {
     });
   }
 
+  async function ensureIndexReady() {
+    if (typeof SMARTHUB_TOOLS !== 'undefined' && SMARTHUB_TOOLS.length >= 200) return;
+    if (typeof window.ensureFullToolsIndex !== 'function') return;
+    await new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; resolve(); } }, 2000);
+      window.ensureFullToolsIndex(() => {
+        if (!done) { done = true; clearTimeout(timer); resolve(); }
+      });
+    });
+  }
+
   async function handleAsk(rawQ) {
     const q = String(rawQ || '').trim();
     if (!q) return;
@@ -2357,33 +2527,33 @@ function initSmartHubAICopilot() {
     appendMsg('user', q);
     inputEl.value = '';
 
+    await ensureIndexReady();
+
     const cfg = shGetAIConfig();
     const localHit = shLocalSmartIntent(q, cfg.lang);
+    const catalogMatches = typeof shCopilotFindTools === 'function'
+      ? shCopilotFindTools(q, 5).map(t => ({ id: t.id, label: (t.categoryName ? t.label + ' (' + t.categoryName + ')' : t.label), rawName: t.label, score: t.score }))
+      : [];
 
-    // Try finding matching tools from catalog too
-    let catalogMatches = [];
-    const collectCatalog = () => {
-      if (typeof searchSmartHubTools === 'function') {
-        return searchSmartHubTools(q).slice(0, 3).map(t => ({ id: t.id, label: t.name }));
-      }
-      return [];
+    // Real computed answers / drafts come first; otherwise exact 3,016-tool search comes FIRST!
+    const combinedTools = [];
+    const addTool = (t) => {
+      if (t && t.id && !combinedTools.some(x => x.id === t.id)) combinedTools.push(t);
     };
-    catalogMatches = collectCatalog();
-    if (!catalogMatches.length && typeof window.ensureFullToolsIndex === 'function') {
-      window.ensureFullToolsIndex(() => {});
+    if (localHit && localHit.kind === 'answer') {
+      (localHit.tools || []).forEach(addTool);
+      catalogMatches.forEach(addTool);
+    } else {
+      catalogMatches.forEach(addTool);
+      if (localHit) (localHit.tools || []).forEach(addTool);
     }
 
-    const combinedTools = [...(localHit ? localHit.tools || [] : [])];
-    catalogMatches.forEach(cm => {
-      if (!combinedTools.some(x => x.id === cm.id)) combinedTools.push(cm);
-    });
-
     if (cfg.isLive) {
-      const bot = appendMsg('bot', 'Soch raha hoon... ✨', { tools: combinedTools.slice(0, 3) });
-      const livePrompt = `User query: "${q}". Answer helpfully, accurately, and concisely. If a SmartHub tool helps, mention it naturally. Relevant SmartHub tools: ${combinedTools.map(t => t.label).join(', ') || 'General tools'}.`;
+      const bot = appendMsg('bot', 'Soch raha hoon... ✨', { tools: combinedTools.slice(0, 5) });
+      const livePrompt = `User query: "${q}". Answer helpfully, accurately, and concisely. If a SmartHub tool helps, mention it naturally. Best matching SmartHub tools: ${combinedTools.slice(0, 4).map(t => t.rawName || t.label).join(', ') || 'General tools'}.`;
       const out = await window.callSmartHubAI(
         livePrompt,
-        'You are SmartHub AI Copilot inside an all-in-one Indian productivity tools site (calculators, farmer tractor tools, PDF/image tools, AI writers).',
+        'You are SmartHub AI Copilot inside an all-in-one Indian productivity tools site (3,000+ calculators, farmer tractor tools, PDF/image tools, AI writers).',
         {
           language: cfg.lang,
           tone: cfg.tone,
@@ -2400,22 +2570,25 @@ function initSmartHubAICopilot() {
       bot.div.remove();
     }
 
-    if (localHit) {
-      const bot = appendMsg('bot', '', { tools: combinedTools.slice(0, 3) });
-      window.streamTypeText(bot.textNode, localHit.answer, { delay: 12 });
-    } else if (combinedTools.length) {
-      const bot = appendMsg('bot', '', { tools: combinedTools.slice(0, 4) });
+    if (localHit && localHit.kind === 'answer') {
+      const bot = appendMsg('bot', '', { tools: combinedTools.slice(0, 5) });
+      window.streamTypeText(bot.textNode, localHit.answer, { delay: 10 });
+    } else if (catalogMatches.length > 0) {
+      const top = catalogMatches[0];
+      const bot = appendMsg('bot', '', { tools: combinedTools.slice(0, 5) });
       const msg = cfg.lang === 'en'
-        ? `I found ${combinedTools.length} SmartHub tool(s) that match your request. Tap any below to open it right away! (For open-ended AI Q&A, connect your Cloudflare Worker or Gemini key in ⚙️ Settings.)`
-        : `Aapke sawal se milte-julte ye SmartHub tools mile hain — seedha tap karke kholein! (Free-form live AI answers ke liye ⚙️ Settings mein Worker URL ya Gemini key jod sakte hain.)`;
-      window.streamTypeText(bot.textNode, msg, { delay: 12 });
+        ? `✅ Best match found: ${top.rawName || top.label}! Tap below to open it right away (plus similar tools):`
+        : cfg.lang === 'hi'
+          ? `✅ सबसे सही टूल मिल गया: ${top.rawName || top.label}! नीचे टैप करके सीधे खोलें:`
+          : `✅ Best match mil gaya: ${top.rawName || top.label}! Seedha neeche tap karke open karein:`;
+      window.streamTypeText(bot.textNode, msg, { delay: 10 });
     } else {
       appendMsg('bot', cfg.lang === 'en'
-        ? 'Tip: Try asking about GST (e.g. "18% gst on 5000"), land units ("5 bigha to acre"), Aadhaar 50KB photo, udhari WhatsApp message, or connect Live Gemini in ⚙️ Settings for unlimited answers!'
-        : 'Tip: Aise poochhein — "18% gst on 5000", "5 bigha kitna acre", "Aadhaar photo 50KB", "udhari message", ya "tractor hisab". Unlimited AI chat ke liye ⚙️ Settings mein Cloudflare Worker URL ya Gemini key connect karein!', {
+        ? 'No exact match found for that query. Try: "jpg to pdf", "merge pdf", "5 bigha to acre", "18% gst on 5000", "aadhaar photo 50kb", or connect Live Gemini in ⚙️ Settings for unlimited Q&A!'
+        : 'Is sawal ka exact tool nahi mila. Try karein: "jpg to pdf", "merge pdf", "5 bigha kitna acre", "18% gst on 5000", "aadhaar photo 50kb", "udhari message" — ya ⚙️ Settings mein Live Gemini connect karein!', {
         tools: [
-          { id: 'ai-business-creator-kit', label: '🚀 AI Business & Creator Kit' },
-          { id: 'ai-vision-document-helper', label: '📸 AI Bill / Parchi Helper' }
+          { id: 'ai-vision-document-helper', label: '📸 AI Bill / Parchi Helper' },
+          { id: 'ai-business-creator-kit', label: '🚀 AI Business & Creator Kit' }
         ]
       });
     }
