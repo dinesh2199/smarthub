@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPWA();
   initSmartHubAICopilot();
   initAIToolsEnhancer();
+  initAICalculatorAssistant();
 });
 
 /* ===================================================================
@@ -2906,6 +2907,562 @@ function initAIToolsEnhancer() {
 
     btn.disabled = false;
     btn.textContent = origLabel;
+  });
+}
+
+/* ===================================================================
+   SmartHub AI Calculator Assistant
+   Voice/Text Smart Auto-Fill + "AI se Samjho" (Local + Live Gemini 2.5)
+   =================================================================== */
+function shCalcParseNumber(rawNum, unit) {
+  const n = parseFloat(String(rawNum).replace(/,/g, ''));
+  if (!isFinite(n)) return NaN;
+  const u = String(unit || '').toLowerCase();
+  if (/^(crore|cr|करोड़)$/.test(u)) return n * 10000000;
+  if (/^(lakh|lac|lakhs|लाख)$/.test(u)) return n * 100000;
+  if (/^(hazar|hazaar|thousand|k|हज़ार|हजार)$/.test(u)) return n * 1000;
+  return n;
+}
+
+function shCalcSetInput(el, value) {
+  if (!el) return false;
+  const strVal = String(value);
+  el.value = strVal;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  // Sync matching range slider if present (e.g. #emi-amount -> #emi-amount-range)
+  if (el.id) {
+    const slider = document.getElementById(el.id + '-range');
+    if (slider) {
+      slider.value = strVal;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      slider.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  return true;
+}
+
+function shCalcCollectSnapshot(workspace, resultBox) {
+  const toolTitle = (document.querySelector('h1') && document.querySelector('h1').textContent.trim()) || document.title;
+  const inputs = [];
+  workspace.querySelectorAll('input[type="number"], input[type="text"], select').forEach((el) => {
+    if (el.classList.contains('sh-calc-ai-input')) return;
+    if (el.offsetParent === null) return;
+    const val = (el.value || '').trim();
+    if (!val) return;
+    let label = '';
+    if (el.id) {
+      const lbl = workspace.querySelector(`label[for="${el.id}"]`);
+      if (lbl) label = lbl.textContent.trim();
+    }
+    if (!label) {
+      const fg = el.closest('.form-group');
+      const lbl = fg && fg.querySelector('.form-label, label');
+      if (lbl) label = lbl.textContent.trim();
+    }
+    if (!label) label = el.placeholder || el.id || 'Input';
+    inputs.push(`${label}: ${val}`);
+  });
+  workspace.querySelectorAll('input[type="radio"]:checked').forEach((el) => {
+    const lbl = el.id && workspace.querySelector(`label[for="${el.id}"]`);
+    if (lbl) inputs.push(`Selected: ${lbl.textContent.trim()}`);
+  });
+
+  const bigEl = resultBox.querySelector('.result-value-big');
+  const mainResult = bigEl ? bigEl.textContent.trim() : '';
+  const rows = [];
+  resultBox.querySelectorAll('.calc-table tr').forEach((tr) => {
+    const cells = tr.querySelectorAll('td, th');
+    if (cells.length >= 2) {
+      const k = cells[0].textContent.replace(/\s+/g, ' ').trim();
+      const v = cells[1].textContent.replace(/\s+/g, ' ').trim();
+      if (k && v) rows.push(`${k}: ${v}`);
+    }
+  });
+  resultBox.querySelectorAll('.stat-item, .stat-card').forEach((card) => {
+    const l = card.querySelector('.stat-label');
+    const v = card.querySelector('.stat-value');
+    if (l && v) rows.push(`${l.textContent.trim()}: ${v.textContent.trim()}`);
+  });
+
+  return { toolTitle, inputs, mainResult, rows };
+}
+
+function shCalcBuildLocalExplanation(file, snap, lang) {
+  const isHi = lang === 'hi';
+  const isEn = lang === 'en';
+  const lines = [];
+
+  if (snap.mainResult) {
+    lines.push(isHi
+      ? `📌 मुख्य परिणाम (${snap.toolTitle}): ${snap.mainResult}`
+      : isEn
+        ? `📌 Main Result (${snap.toolTitle}): ${snap.mainResult}`
+        : `📌 Main Result (${snap.toolTitle}): ${snap.mainResult}`);
+  } else {
+    lines.push(`📌 ${snap.toolTitle}`);
+  }
+
+  if (snap.rows.length) {
+    lines.push('');
+    lines.push(isHi ? '📊 मुख्य विवरण:' : isEn ? '📊 Breakdown:' : '📊 Breakdown:');
+    snap.rows.slice(0, 6).forEach((r) => lines.push('• ' + r));
+  }
+
+  lines.push('');
+  lines.push(isHi ? '💡 Smart Tips:' : isEn ? '💡 Smart Tips:' : '💡 Smart Tips:');
+
+  if (file.includes('gst')) {
+    const gstAmtEl = document.getElementById('gst-amount');
+    const rateEl = document.getElementById('custom-gst-rate');
+    const isInc = document.getElementById('gst-inclusive') && document.getElementById('gst-inclusive').checked;
+    const rate = rateEl ? rateEl.value : '18';
+    const base = gstAmtEl ? shFormatNum(parseFloat(gstAmtEl.value) || 0) : '';
+    if (isHi) {
+      lines.push(`• मोड: ${isInc ? 'GST Inclusive (कुल बिल से टैक्स अलग किया गया)' : 'GST Exclusive (मूल राशि ₹' + base + ' में ' + rate + '% GST जोड़ा गया)'}`);
+      lines.push(`• एक ही राज्य (Intra-state) बिल पर CGST (${Number(rate)/2}%) और SGST (${Number(rate)/2}%) बराबर लगते हैं।`);
+      lines.push(`• दूसरे राज्य (Inter-state) बिल पर सीधा IGST (${rate}%) लगेगा।`);
+      lines.push(`• बिज़नेस खरीद पर वैध GST इनवॉइस लेकर Input Tax Credit (ITC) क्लेम किया जा सकता है।`);
+    } else if (isEn) {
+      lines.push(`• Mode: ${isInc ? 'GST Inclusive (tax extracted from gross bill)' : 'GST Exclusive (' + rate + '% tax added to base ₹' + base + ')'}.`);
+      lines.push(`• Intra-state bills split ${rate}% equally into CGST (${Number(rate)/2}%) + SGST (${Number(rate)/2}%).`);
+      lines.push(`• Inter-state bills charge a single IGST (${rate}%).`);
+      lines.push(`• Registered businesses can claim Input Tax Credit (ITC) with a valid tax invoice.`);
+    } else {
+      lines.push(`• Mode: ${isInc ? 'GST Inclusive (total bill se GST alag kiya gaya)' : 'GST Exclusive (₹' + base + ' par ' + rate + '% GST joda gaya)'}.`);
+      lines.push(`• Same state (Intra-state) bill me CGST (${Number(rate)/2}%) aur SGST (${Number(rate)/2}%) aadha-aadha lagta hai.`);
+      lines.push(`• Dusre state (Inter-state) bill me seedha IGST (${rate}%) lagega.`);
+      lines.push(`• GST registered shop/business hain to proper bill par Input Tax Credit (ITC) mil sakta hai.`);
+    }
+  } else if (file.includes('emi') || file.includes('loan')) {
+    const p = parseFloat((document.getElementById('emi-amount') || {}).value) || 0;
+    const r = parseFloat((document.getElementById('emi-rate') || {}).value) || 0;
+    const y = parseFloat((document.getElementById('emi-tenure') || {}).value) || 0;
+    const monthlyR = r / 12 / 100;
+    const n = y * 12;
+    let totalInt = 0;
+    if (p > 0 && monthlyR > 0 && n > 0) {
+      const emi = (p * monthlyR * Math.pow(1 + monthlyR, n)) / (Math.pow(1 + monthlyR, n) - 1);
+      totalInt = Math.max(0, emi * n - p);
+    }
+    const pct = p > 0 ? Math.round((totalInt / p) * 100) : 0;
+    if (isHi) {
+      lines.push(`• ₹${shFormatNum(p)} के लोन पर कुल ब्याज मूलधन का लगभग ${pct}% है।`);
+      lines.push(`• साल में 1 अतिरिक्त EMI भरने या ब्याज दर 0.5% कम होने पर बड़ी बचत होती है।`);
+      lines.push(`• सुरक्षित बजट के लिए EMI अपनी मासिक आय के 35–40% के अंदर रखें।`);
+    } else if (isEn) {
+      lines.push(`• Total interest is roughly ${pct}% of your ₹${shFormatNum(p)} principal over ${y} year(s).`);
+      lines.push(`• Making 1 extra EMI per year or reducing tenure sharply cuts total interest.`);
+      lines.push(`• Keep total EMIs within 35–40% of monthly take-home income.`);
+    } else {
+      lines.push(`• ₹${shFormatNum(p)} loan par total byaj principal ka lagbhag ${pct}% hai (${y} saal me).`);
+      lines.push(`• Saal me 1 extra EMI ya thoda prepayment karne se lakho ka byaj bach sakta hai.`);
+      lines.push(`• Safe budget ke liye monthly EMI apni income ke 35–40% ke andar rakhein.`);
+    }
+  } else if (file.includes('tractor') || file.includes('bigha') || file.includes('crop') || file.includes('farm') || file.includes('kisan')) {
+    if (isHi) {
+      lines.push('• हिसाब में डीज़ल खर्च, ड्राइवर मजदूरी और एडवांस राशि हमेशा अलग से नोट करें।');
+      lines.push('• बीघा का आकार राज्य के हिसाब से बदलता है (UP, MP, राजस्थान, गुजरात), इसलिए लोकल यूनिट जरूर चेक करें।');
+      lines.push('• नीचे WhatsApp बटन से किसान/ग्राहक को साफ पर्ची तुरंत भेजें।');
+    } else if (isEn) {
+      lines.push('• Track diesel cost, driver wages, and advance paid separately for accurate profit.');
+      lines.push('• Bigha size varies by Indian state — verify your local unit before finalizing rates.');
+      lines.push('• Use the WhatsApp button to send a clean receipt instantly.');
+    } else {
+      lines.push('• Diesel kharch, driver wage aur advance payment hamesha alag se note karein.');
+      lines.push('• Bigha ka size alag-alag state me alag hota hai — rate fix karne se pehle local unit check karein.');
+      lines.push('• Neeche WhatsApp button se kisan/customer ko seedha clear bill bhej sakte hain.');
+    }
+  } else if (file.includes('sip') || file.includes('fd') || file.includes('rd') || file.includes('ppf') || file.includes('swp')) {
+    if (isHi) {
+      lines.push('• लंबी अवधि में कंपाउंडिंग (Compounding) का असर सबसे ज्यादा दिखता है।');
+      lines.push('• हर साल 5–10% Step-Up करने से अंतिम फंड काफी बड़ा बन सकता है।');
+      lines.push('• रिटर्न के साथ महंगाई (~6%) और टैक्स का भी ध्यान रखें।');
+    } else if (isEn) {
+      lines.push('• Compounding accelerates noticeably in the later years of your investment.');
+      lines.push('• A 5–10% annual step-up can significantly boost your final corpus.');
+      lines.push('• Factor in ~6% inflation and applicable taxes when planning long-term goals.');
+    } else {
+      lines.push('• Lambe samay me compounding ka asli fayda aakhiri saalon me dikhta hai.');
+      lines.push('• Har saal 5–10% step-up karne se final corpus bahut zyada badh sakta hai.');
+      lines.push('• Planning karte waqt ~6% inflation aur tax ka bhi dhyan rakhein.');
+    }
+  } else {
+    if (isHi) {
+      lines.push('• इनपुट बदलकर ऊपर "AI Smart Fill" से तुरंत अलग-अलग केस की तुलना कर सकते हैं।');
+      lines.push('• इस सारांश को कॉपी करके या WhatsApp पर शेयर करके सुरक्षित रख लें।');
+    } else if (isEn) {
+      lines.push('• Use "AI Smart Fill" above to quickly test and compare different scenarios.');
+      lines.push('• Copy or share this summary on WhatsApp to keep a quick record.');
+    } else {
+      lines.push('• Upar "AI Smart Fill" se bol ya likh kar turant alag-alag values test kar sakte hain.');
+      lines.push('• Copy ya WhatsApp button se ye poora summary save/share kar sakte hain.');
+    }
+  }
+
+  return lines.join('\n');
+}
+
+function shCalcLocalSmartFill(file, rawText, workspace) {
+  const text = String(rawText || '').trim();
+  const lower = text.toLowerCase();
+  if (!text) return { filled: 0, msg: 'Pehle values likhein ya mic se bolein!' };
+
+  // Extract all numbers with optional Indian units (lakh, crore, hazar, k)
+  const tokenRe = /(\d+(?:,\d+)*(?:\.\d+)?)\s*(%|percent|प्रतिशत|crore|cr|करोड़|lakh|lac|lakhs|लाख|hazar|hazaar|thousand|k|हज़ार|हजार|saal|sal|yr|yrs|year|years|साल|mahine|mahina|mo|month|months|महीने|ghante|ghanta|hr|hrs|hour|hours|घंटे|min|mins|minute|minutes|मिनट)?/gi;
+  const tokens = [];
+  let m;
+  while ((m = tokenRe.exec(text)) !== null) {
+    const unitRaw = (m[2] || '').toLowerCase();
+    const val = shCalcParseNumber(m[1], unitRaw);
+    if (!isFinite(val)) continue;
+    tokens.push({ raw: m[0], val, unit: unitRaw });
+  }
+
+  let filled = 0;
+  const summaryParts = [];
+
+  // 1) GST Calculator
+  if (file.includes('gst') && document.getElementById('gst-amount')) {
+    const pctTok = tokens.find(t => /^(%|percent|प्रतिशत)$/.test(t.unit));
+    const amtTok = tokens.find(t => t !== pctTok && !/^(saal|year|month|hr|min)/.test(t.unit));
+    if (amtTok) {
+      shCalcSetInput(document.getElementById('gst-amount'), Math.round(amtTok.val * 100) / 100);
+      filled++;
+      summaryParts.push('Amount ₹' + shFormatNum(amtTok.val));
+    }
+    if (pctTok) {
+      const rate = pctTok.val;
+      const customRate = document.getElementById('custom-gst-rate');
+      if (customRate) shCalcSetInput(customRate, rate);
+      const radio = workspace.querySelector(`input[name="gst-rate-radio"][value="${rate}"]`);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      filled++;
+      summaryParts.push(`GST ${rate}%`);
+    }
+    if (/inclusive|hatao|nikalo|remove|minus|deduct|alag|ghatao|हटाओ|निकालो/.test(lower)) {
+      const inc = document.getElementById('gst-inclusive');
+      if (inc) { inc.checked = true; inc.dispatchEvent(new Event('change', { bubbles: true })); filled++; summaryParts.push('Inclusive'); }
+    } else if (/exclusive|jodo|add|plus|lagao|जोड़ो|लगाओ/.test(lower)) {
+      const exc = document.getElementById('gst-exclusive');
+      if (exc) { exc.checked = true; exc.dispatchEvent(new Event('change', { bubbles: true })); filled++; summaryParts.push('Exclusive'); }
+    }
+    const calcBtn = document.getElementById('btn-calc-gst');
+    if (calcBtn && filled > 0) calcBtn.click();
+    return { filled, msg: filled ? 'Auto-filled: ' + summaryParts.join(', ') : 'GST amount ya % nahi mila (e.g. "50000 par 18% GST")' };
+  }
+
+  // 2) EMI Calculator
+  if (document.getElementById('emi-amount') && document.getElementById('emi-rate') && document.getElementById('emi-tenure')) {
+    const pctTok = tokens.find(t => /^(%|percent|प्रतिशत)$/.test(t.unit));
+    const yrTok = tokens.find(t => /^(saal|sal|yr|yrs|year|years|साल)$/.test(t.unit));
+    const moTok = tokens.find(t => /^(mahine|mahina|mo|month|months|महीने)$/.test(t.unit));
+    const amtTok = tokens.find(t => t !== pctTok && t !== yrTok && t !== moTok && t.val >= 1000) ||
+                   tokens.find(t => t !== pctTok && t !== yrTok && t !== moTok);
+    if (amtTok) { shCalcSetInput(document.getElementById('emi-amount'), Math.round(amtTok.val)); filled++; summaryParts.push('Loan ₹' + shFormatNum(amtTok.val)); }
+    if (pctTok) { shCalcSetInput(document.getElementById('emi-rate'), pctTok.val); filled++; summaryParts.push(`Rate ${pctTok.val}%`); }
+    if (yrTok) { shCalcSetInput(document.getElementById('emi-tenure'), yrTok.val); filled++; summaryParts.push(`${yrTok.val} yr`); }
+    else if (moTok) { const yrs = Math.max(0.5, Math.round((moTok.val / 12) * 10) / 10); shCalcSetInput(document.getElementById('emi-tenure'), yrs); filled++; summaryParts.push(`${yrs} yr`); }
+    return { filled, msg: filled ? 'Auto-filled: ' + summaryParts.join(', ') : 'Loan, % rate ya saal likhein (e.g. "10 lakh loan 9% 5 saal")' };
+  }
+
+  // 3) Tractor Calculator
+  if (document.getElementById('tr-hours') && document.getElementById('tr-hourly-rate')) {
+    const hrTok = tokens.find(t => /^(ghante|ghanta|hr|hrs|hour|hours|घंटे)$/.test(t.unit));
+    const minTok = tokens.find(t => /^(min|mins|minute|minutes|मिनट)$/.test(t.unit));
+    if (hrTok) { shCalcSetInput(document.getElementById('tr-hours'), hrTok.val); filled++; summaryParts.push(`${hrTok.val} hr`); }
+    if (minTok) { shCalcSetInput(document.getElementById('tr-minutes'), minTok.val); filled++; summaryParts.push(`${minTok.val} min`); }
+    const rateTok = tokens.find(t => t !== hrTok && t !== minTok && t.val >= 100);
+    if (rateTok) { shCalcSetInput(document.getElementById('tr-hourly-rate'), rateTok.val); filled++; summaryParts.push(`₹${rateTok.val}/hr`); }
+    return { filled, msg: filled ? 'Auto-filled: ' + summaryParts.join(', ') : 'Hours ya rate likhein (e.g. "3 ghante 30 min 900 rate")' };
+  }
+
+  // 4) Generic fallback: map numbers smartly to visible number inputs
+  const numInputs = Array.from(workspace.querySelectorAll('input[type="number"]'))
+    .filter(el => el.offsetParent !== null && !el.readOnly && !el.disabled);
+  if (!numInputs.length || !tokens.length) {
+    return { filled: 0, msg: 'Numbers nahi mile — jaise "50000 18%" likh kar try karein.' };
+  }
+
+  const usedInputs = new Set();
+  const assignHint = (tok, labelRe) => {
+    const target = numInputs.find((el) => {
+      if (usedInputs.has(el)) return false;
+      const lbl = (el.id && workspace.querySelector(`label[for="${el.id}"]`));
+      const fg = el.closest('.form-group');
+      const hint = `${el.id} ${el.placeholder} ${lbl ? lbl.textContent : ''} ${fg ? (fg.querySelector('label') || {}).textContent || '' : ''}`;
+      return labelRe.test(hint);
+    });
+    if (target) {
+      shCalcSetInput(target, tok.val);
+      usedInputs.add(target);
+      filled++;
+      return true;
+    }
+    return false;
+  };
+
+  const remaining = [];
+  tokens.forEach((tok) => {
+    if (/^(%|percent|प्रतिशत)$/.test(tok.unit) && assignHint(tok, /%|rate|interest|tax|gst|discount|margin|return/i)) return;
+    if (/^(saal|sal|yr|yrs|year|years|साल)$/.test(tok.unit) && assignHint(tok, /year|tenure|period|age|saal/i)) return;
+    if (/^(mahine|mahina|mo|month|months|महीने)$/.test(tok.unit) && assignHint(tok, /month|tenure|period/i)) return;
+    remaining.push(tok);
+  });
+
+  remaining.forEach((tok) => {
+    const next = numInputs.find(el => !usedInputs.has(el));
+    if (next) {
+      shCalcSetInput(next, tok.val);
+      usedInputs.add(next);
+      filled++;
+    }
+  });
+
+  return { filled, msg: filled ? `Auto-filled ${filled} field(s)!` : 'Koi number match nahi hua.' };
+}
+
+function initAICalculatorAssistant() {
+  const path = (window.location.pathname || '').toLowerCase();
+  const file = path.split('/').pop() || '';
+  if (!file || file === 'index.html' || file === 'tools.html' || file.startsWith('ai-')) return;
+  if (file === 'photo-editor.html' || file === 'tractor-hisab-khata.html') return;
+
+  const workspace = document.querySelector('.tool-workspace');
+  if (!workspace || workspace.dataset.shCalcAiInit === '1') return;
+  const resultBox = workspace.querySelector('.result-box');
+  const numInputs = workspace.querySelectorAll('input[type="number"]');
+  if (!resultBox || !numInputs.length) return;
+  workspace.dataset.shCalcAiInit = '1';
+
+  const isGst = file.includes('gst');
+  const isEmi = file.includes('emi') || file.includes('loan');
+  const isTractor = file.includes('tractor');
+
+  const placeholder = isGst
+    ? 'e.g. "50000 par 18% GST hatao" ya "10000 + 12%"'
+    : isEmi
+      ? 'e.g. "10 lakh loan 8.5% 5 saal"'
+      : isTractor
+        ? 'e.g. "3 ghante 30 min 900 rate"'
+        : 'Bol ya likh kar auto-fill karein (e.g. 50000, 18%)';
+
+  const chips = isGst
+    ? ['50000 + 18% GST', '25000 par 12% GST hatao', '1 lakh 5% GST']
+    : isEmi
+      ? ['5 lakh loan 9% 5 saal', '25 lakh home loan 8.5% 20 saal', '1 lakh 12% 24 mahine']
+      : isTractor
+        ? ['3 ghante 30 min 900 rate', '5 ghante 1000 rate']
+        : [];
+
+  // 1) Smart Fill Bar (above .tool-workspace)
+  const bar = document.createElement('div');
+  bar.className = 'sh-calc-ai-bar';
+  bar.innerHTML = `
+    <div class="sh-calc-ai-head">
+      <span class="sh-calc-ai-title">✨ AI Smart Fill <span class="sh-calc-ai-badge">Voice + Hinglish</span></span>
+      <span class="sh-calc-ai-status" id="sh-calc-ai-status"></span>
+    </div>
+    <div class="sh-calc-ai-row">
+      <input type="text" class="sh-calc-ai-input" id="sh-calc-ai-input" aria-label="AI Smart Fill input">
+      <button type="button" class="sh-calc-ai-mic" id="sh-calc-ai-mic" title="Voice input (Boliye)" aria-label="Voice input">🎤</button>
+      <button type="button" class="sh-calc-ai-fill-btn" id="sh-calc-ai-fill-btn">⚡ Auto-Fill</button>
+    </div>
+    ${chips.length ? `<div class="sh-calc-ai-chips">${chips.map(c => `<button type="button" class="sh-calc-ai-chip" data-q="${c}">${c}</button>`).join('')}</div>` : ''}
+  `;
+  workspace.parentNode.insertBefore(bar, workspace);
+
+  const inputEl = bar.querySelector('#sh-calc-ai-input');
+  inputEl.placeholder = placeholder;
+  const micBtn = bar.querySelector('#sh-calc-ai-mic');
+  const fillBtn = bar.querySelector('#sh-calc-ai-fill-btn');
+  const statusEl = bar.querySelector('#sh-calc-ai-status');
+
+  const runSmartFill = async (queryText) => {
+    const q = String(queryText !== undefined ? queryText : inputEl.value).trim();
+    if (!q) {
+      statusEl.textContent = 'Pehle bol ya likh kar values daalein.';
+      inputEl.focus();
+      return;
+    }
+    inputEl.value = q;
+    const localRes = shCalcLocalSmartFill(file, q, workspace);
+    if (localRes.filled > 0) {
+      statusEl.textContent = '✅ ' + localRes.msg;
+      if (typeof showToast === 'function') showToast(localRes.msg, 'success');
+      return;
+    }
+
+    // Fallback to Live Gemini JSON mapper if Worker / BYOK key is configured
+    const cfg = shGetAIConfig();
+    if (cfg.workerUrl || cfg.byokKey) {
+      statusEl.textContent = '🤖 Gemini AI samajh raha hai...';
+      const fieldMeta = Array.from(numInputs)
+        .filter(el => el.offsetParent !== null && el.id)
+        .map(el => ({ id: el.id, label: (el.closest('.form-group') && el.closest('.form-group').querySelector('label') || {}).textContent || el.placeholder || el.id }));
+      const aiRaw = await window.callSmartHubAI(
+        `Map this user query "${q}" to these numeric form fields: ${JSON.stringify(fieldMeta)}. Return ONLY valid JSON object {"fieldId": number} with no markdown.`,
+        'Return only strict JSON mapping input IDs to numeric values.',
+        { language: 'en', maxTokens: 200 }
+      );
+      if (aiRaw) {
+        try {
+          const jsonMatch = aiRaw.match(/\{[\s\S]*\}/);
+          const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+          let count = 0;
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach((id) => {
+              const el = document.getElementById(id);
+              const val = Number(parsed[id]);
+              if (el && isFinite(val)) { shCalcSetInput(el, val); count++; }
+            });
+          }
+          if (count > 0) {
+            statusEl.textContent = `✅ Gemini AI filled ${count} field(s)!`;
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+    statusEl.textContent = 'ℹ️ ' + localRes.msg;
+  };
+
+  fillBtn.addEventListener('click', () => runSmartFill());
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); runSmartFill(); }
+  });
+  bar.querySelectorAll('.sh-calc-ai-chip').forEach((chip) => {
+    chip.addEventListener('click', () => runSmartFill(chip.dataset.q || ''));
+  });
+
+  // Voice recognition (hi-IN / en-IN)
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    micBtn.style.display = 'none';
+  } else {
+    let rec = null;
+    micBtn.addEventListener('click', () => {
+      if (rec) { try { rec.stop(); } catch (e) {} return; }
+      try {
+        rec = new SpeechRec();
+        const cfg = shGetAIConfig();
+        rec.lang = cfg.lang === 'hi' ? 'hi-IN' : 'en-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        micBtn.classList.add('listening');
+        statusEl.textContent = '🎤 Sun raha hoon... boliye!';
+        rec.onresult = (ev) => {
+          const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+          if (transcript) runSmartFill(transcript);
+        };
+        rec.onerror = () => {
+          statusEl.textContent = 'Mic error — dubara try karein ya type karein.';
+        };
+        rec.onend = () => {
+          micBtn.classList.remove('listening');
+          rec = null;
+        };
+        rec.start();
+      } catch (e) {
+        micBtn.classList.remove('listening');
+        rec = null;
+        statusEl.textContent = 'Voice mic browser me allow nahi hai.';
+      }
+    });
+  }
+
+  // 2) "AI se Samjho" bar inside .result-box
+  const explainWrap = document.createElement('div');
+  explainWrap.className = 'sh-calc-explain-wrap';
+  const savedLang = shGetAIConfig().lang || 'hinglish';
+  explainWrap.innerHTML = `
+    <div class="sh-calc-explain-actions">
+      <button type="button" class="sh-calc-explain-btn" id="sh-calc-explain-btn">✨ AI se Samjho</button>
+      <div class="sh-ai-pill-group" id="sh-calc-lang-pills">
+        <button type="button" class="sh-ai-pill ${savedLang === 'hinglish' ? 'active' : ''}" data-lang="hinglish">Hinglish</button>
+        <button type="button" class="sh-ai-pill ${savedLang === 'hi' ? 'active' : ''}" data-lang="hi">हिंदी</button>
+        <button type="button" class="sh-ai-pill ${savedLang === 'en' ? 'active' : ''}" data-lang="en">English</button>
+      </div>
+    </div>
+    <div class="sh-calc-explain-box" id="sh-calc-explain-box">
+      <div class="sh-calc-explain-meta">
+        <span id="sh-calc-explain-source">✨ SmartHub AI Explanation</span>
+        <button type="button" class="sh-calc-mini-btn" id="sh-calc-explain-close" aria-label="Close">✕</button>
+      </div>
+      <div class="sh-calc-explain-body" id="sh-calc-explain-body"></div>
+      <div class="sh-calc-explain-mini">
+        <button type="button" class="sh-calc-mini-btn" id="sh-calc-explain-copy">📋 Copy</button>
+        <button type="button" class="sh-calc-mini-btn wa" id="sh-calc-explain-wa">📲 WhatsApp</button>
+      </div>
+    </div>
+  `;
+  resultBox.appendChild(explainWrap);
+
+  let currentLang = savedLang;
+  const explainBtn = explainWrap.querySelector('#sh-calc-explain-btn');
+  const explainBox = explainWrap.querySelector('#sh-calc-explain-box');
+  const explainBody = explainWrap.querySelector('#sh-calc-explain-body');
+  const explainSource = explainWrap.querySelector('#sh-calc-explain-source');
+
+  explainWrap.querySelectorAll('#sh-calc-lang-pills .sh-ai-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      currentLang = pill.dataset.lang || 'hinglish';
+      try { localStorage.setItem('smarthub_ai_lang', currentLang); } catch (e) {}
+      explainWrap.querySelectorAll('#sh-calc-lang-pills .sh-ai-pill').forEach(p => p.classList.toggle('active', p === pill));
+      if (explainBox.classList.contains('open')) runExplain();
+    });
+  });
+
+  const runExplain = async () => {
+    const snap = shCalcCollectSnapshot(workspace, resultBox);
+    explainBox.classList.add('open');
+    const orig = explainBtn.textContent;
+    explainBtn.disabled = true;
+    explainBtn.textContent = '⏳ Samjha raha hoon...';
+
+    const cfg = shGetAIConfig();
+    if (cfg.workerUrl || cfg.byokKey) {
+      explainSource.textContent = '✨ Live Gemini 2.5 Flash';
+      explainBody.textContent = 'Thinking...';
+      const prompt = `Explain this SmartHub calculator result simply with 3 short practical tips for an Indian user.\nTool: ${snap.toolTitle}\nInputs: ${snap.inputs.join(' | ')}\nMain Result: ${snap.mainResult}\nBreakdown: ${snap.rows.join(' | ')}`;
+      const liveOut = await window.callSmartHubAI(prompt, 'You are SmartHub AI Calculator Explainer for Indian users. Be crisp, accurate, and friendly.', {
+        language: currentLang,
+        maxTokens: 450,
+        onChunk: (full) => { explainBody.textContent = full; }
+      });
+      if (liveOut) {
+        explainBody.textContent = liveOut;
+        explainBtn.disabled = false;
+        explainBtn.textContent = orig;
+        return;
+      }
+    }
+
+    explainSource.textContent = '✨ SmartHub Instant AI Breakdown';
+    const localText = shCalcBuildLocalExplanation(file, snap, currentLang);
+    explainBody.textContent = localText;
+    explainBtn.disabled = false;
+    explainBtn.textContent = orig;
+  };
+
+  explainBtn.addEventListener('click', runExplain);
+  explainWrap.querySelector('#sh-calc-explain-close').addEventListener('click', () => explainBox.classList.remove('open'));
+  explainWrap.querySelector('#sh-calc-explain-copy').addEventListener('click', () => {
+    const txt = explainBody.textContent.trim();
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        if (typeof showToast === 'function') showToast('Explanation copied! 📋', 'success');
+      });
+    }
+  });
+  explainWrap.querySelector('#sh-calc-explain-wa').addEventListener('click', () => {
+    const txt = explainBody.textContent.trim() + '\n\nCalculated on SmartHub: ' + window.location.href;
+    if (typeof shareOnWhatsApp === 'function') shareOnWhatsApp(txt);
+    else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   });
 }
 
