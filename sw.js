@@ -1,5 +1,5 @@
-// SmartHub Progressive Web App Service Worker v42 (Updated 2026-12-23)
-const CACHE_NAME = 'smarthub-v42';
+// SmartHub Progressive Web App Service Worker v43 (Updated 2027-01-01)
+const CACHE_NAME = 'smarthub-v43';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -74,6 +74,15 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  // Never intercept or cache cross-origin requests (AdSense, DoubleClick, GTM, Fonts, APIs)
+  let reqUrl;
+  try {
+    reqUrl = new URL(event.request.url);
+  } catch (e) {
+    return;
+  }
+  if (reqUrl.origin !== self.location.origin) return;
+
   // Network-first for HTML pages so installed app always gets latest tools immediately
   if (event.request.mode === 'navigate' || event.request.destination === 'document') {
     event.respondWith(
@@ -90,7 +99,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets
+  // Stale-while-revalidate for same-origin static assets
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request).then((networkResponse) => {
@@ -99,7 +108,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
-      }).catch(() => {});
+      }).catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
     })

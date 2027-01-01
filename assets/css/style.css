@@ -1001,6 +1001,21 @@ ul, ol {
   height: auto !important;
 }
 
+/* Collapse unfilled AdSense units cleanly (no empty boxes during review / low fill) */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
+.ad-slot-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]),
+.ad-infeed-item:has(ins.adsbygoogle[data-ad-status="unfilled"]),
+.ad-slot-sticky:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: none !important;
+}
+
 /* ===================================================================
    Newsletter Section
 =================================================================== */

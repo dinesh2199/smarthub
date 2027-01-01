@@ -31,6 +31,7 @@ function initDropzoneGuard() {
 }
 
 function initStickyAdGuard() {
+  initUnfilledAdCollapser();
   const stickyAd = document.getElementById('sticky-bottom-ad');
   if (!stickyAd) return;
   try {
@@ -47,6 +48,57 @@ function initStickyAdGuard() {
       });
     }
   } catch (e) {}
+}
+
+function initUnfilledAdCollapser() {
+  function syncAdContainer(ins) {
+    if (!ins || !ins.getAttribute) return;
+    const status = ins.getAttribute('data-ad-status');
+    const wrapper = ins.closest('#sticky-bottom-ad, .ad-slot-wrapper, .ad-infeed-item');
+    if (!wrapper) return;
+    if (status === 'unfilled') {
+      wrapper.style.display = 'none';
+      if (wrapper.id === 'sticky-bottom-ad') {
+        document.body.style.paddingBottom = '0';
+      }
+    } else if (status === 'filled') {
+      if (wrapper.id === 'sticky-bottom-ad') {
+        try {
+          if (sessionStorage.getItem('smarthub_hide_sticky_ad') === '1') return;
+        } catch (e) {}
+      }
+      wrapper.style.display = '';
+    }
+  }
+
+  document.querySelectorAll('ins.adsbygoogle').forEach(syncAdContainer);
+
+  if (typeof MutationObserver === 'function' && document.body) {
+    const observer = new MutationObserver((mutations) => {
+      for (let i = 0; i < mutations.length; i++) {
+        const m = mutations[i];
+        if (m.type === 'attributes' && m.attributeName === 'data-ad-status') {
+          syncAdContainer(m.target);
+        } else if (m.type === 'childList' && m.addedNodes) {
+          m.addedNodes.forEach((node) => {
+            if (!node || node.nodeType !== 1) return;
+            if (node.matches && node.matches('ins.adsbygoogle')) {
+              syncAdContainer(node);
+            }
+            if (node.querySelectorAll) {
+              node.querySelectorAll('ins.adsbygoogle').forEach(syncAdContainer);
+            }
+          });
+        }
+      }
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-ad-status']
+    });
+  }
 }
 
 /* ===================================================================
