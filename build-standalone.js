@@ -245,6 +245,7 @@ function buildStandaloneIndex() {
   <meta name="keywords" content="SmartHub, online photo editor, free photo editing, photo filter, blur photo to 4k 16k hd, pdf tools, tractor calculator, bigha calculator, free online tools">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="google-site-verification" content="RYXJeHleoSMyDozdh5z_qn0YtYYmNTCldHPcvba_464" />
+  <meta name="google-site-verification" content="2LdtscUWogKX6-pxDbJPBtEzmaoK0G314GTPlDswThw" />
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/">
   
   <meta property="og:type" content="website">
@@ -1574,6 +1575,7 @@ function buildStandaloneStaticPages() {
   <meta name="description" content="${description}">
   <meta name="robots" content="${robots}">
   <meta name="google-site-verification" content="RYXJeHleoSMyDozdh5z_qn0YtYYmNTCldHPcvba_464" />
+  <meta name="google-site-verification" content="2LdtscUWogKX6-pxDbJPBtEzmaoK0G314GTPlDswThw" />
   <link rel="canonical" href="https://smarthub.rk-solutions.co.in/${canonicalPath}">
 
   <meta property="og:type" content="website">
