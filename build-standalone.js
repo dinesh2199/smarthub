@@ -297,7 +297,7 @@ function buildStandaloneIndex() {
   ${perfFontsHead}
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
-  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=46">
   ${adsenseScript}
 </head>
 <body>
@@ -599,7 +599,7 @@ function buildStandaloneIndex() {
   ${getStandaloneFooter()}
 
   <script defer src="assets/js/tools-core.js?v=45"></script>
-  <script defer src="assets/js/main.js?v=45"></script>
+  <script defer src="assets/js/main.js?v=46"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
@@ -918,7 +918,7 @@ ${JSON.stringify(schemaData, null, 2)}
   ${perfFontsHead}
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
-  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=46">
   <link rel="stylesheet" href="assets/css/tools.css?v=45">
   
   ${def.extraHead || ''}
@@ -1140,7 +1140,7 @@ function buildStandaloneToolsDirectory() {
   ${perfFontsHead}
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
-  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=46">
   <link rel="stylesheet" href="assets/css/tools.css?v=45">
   ${adsenseScript}
 </head>
@@ -1610,7 +1610,7 @@ function buildStandaloneStaticPages() {
   ${perfFontsHead}
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
-  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=46">
   <link rel="stylesheet" href="assets/css/tools.css?v=45">
   ${noAds ? '' : adsenseScript}
 </head>

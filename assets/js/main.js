@@ -1347,26 +1347,24 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=45').then((reg) => {
-        if (reg) {
-          reg.update();
-          if (reg.waiting) {
-            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
-          reg.addEventListener('updatefound', () => {
-            const newWorker = reg.installing;
-            if (newWorker) {
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed') {
-                  newWorker.postMessage({ type: 'SKIP_WAITING' });
-                  if (typeof showToast === 'function') {
-                    showToast('SmartHub Mobile App updated! Refreshing... 🚀', 'success');
-                  }
-                }
-              });
-            }
-          });
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        if (!reg) return;
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
         }
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (newWorker) {
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                if (typeof showToast === 'function') {
+                  showToast('SmartHub Mobile App updated! Refreshing... 🚀', 'success');
+                }
+              }
+            });
+          }
+        });
       }).catch(() => {});
     });
   }
@@ -2766,10 +2764,11 @@ function initSmartHubAICopilot() {
     });
   }
 
+  let lastFabOffset = -1;
   function syncFabAboveBottomAd() {
     let maxAdHeight = 0;
     try {
-      const candidates = document.querySelectorAll('ins.adsbygoogle[data-anchor-status="displayed"], ins.adsbygoogle-noablate, iframe[id^="aswift_"], div[id^="google_ads_iframe_"]');
+      const candidates = document.querySelectorAll('ins.adsbygoogle[data-anchor-status="displayed"], #sticky-bottom-ad');
       const vh = window.innerHeight || document.documentElement.clientHeight || 0;
       candidates.forEach((el) => {
         const st = window.getComputedStyle(el);
@@ -2779,22 +2778,17 @@ function initSmartHubAICopilot() {
           if (r.height > maxAdHeight) maxAdHeight = r.height;
         }
       });
-      if (!maxAdHeight) {
-        const bodyPb = parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0;
-        if (bodyPb > 40 && bodyPb < vh * 0.4) maxAdHeight = bodyPb;
-      }
     } catch (e) {}
-    const bottomPx = maxAdHeight > 0 ? Math.min(220, Math.round(maxAdHeight + 18)) : 128;
-    document.documentElement.style.setProperty('--sh-fab-bottom', bottomPx + 'px');
+    const offsetPx = maxAdHeight > 0 ? Math.min(202, Math.round(maxAdHeight)) : 0;
+    if (offsetPx !== lastFabOffset) {
+      lastFabOffset = offsetPx;
+      document.documentElement.style.setProperty('--sh-fab-offset', offsetPx + 'px');
+    }
   }
   syncFabAboveBottomAd();
-  window.addEventListener('resize', syncFabAboveBottomAd);
-  let adCheckCount = 0;
-  const adTimer = setInterval(() => {
-    syncFabAboveBottomAd();
-    adCheckCount += 1;
-    if (adCheckCount >= 12) clearInterval(adTimer);
-  }, 1000);
+  window.addEventListener('resize', syncFabAboveBottomAd, { passive: true });
+  setTimeout(syncFabAboveBottomAd, 2500);
+  setTimeout(syncFabAboveBottomAd, 6000);
 
   syncUI();
 }

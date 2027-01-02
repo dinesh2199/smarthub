@@ -1731,7 +1731,8 @@ body {
 .sh-ai-fab {
   position: fixed;
   right: 18px;
-  bottom: var(--sh-fab-bottom, 128px);
+  bottom: 18px;
+  transform: translate3d(0, calc(-1 * var(--sh-fab-offset, 0px)), 0);
   z-index: 2147483000;
   display: inline-flex;
   align-items: center;
@@ -1746,10 +1747,10 @@ body {
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 26px rgba(37, 99, 235, 0.38);
-  transition: bottom 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease;
 }
 .sh-ai-fab:hover {
-  transform: translateY(-2px) scale(1.03);
+  transform: translate3d(0, calc(-1 * var(--sh-fab-offset, 0px) - 2px), 0) scale(1.03);
   box-shadow: 0 14px 32px rgba(79, 70, 229, 0.48);
 }
 .sh-ai-fab-dot {
@@ -1778,9 +1779,9 @@ body {
 .sh-ai-drawer {
   position: fixed;
   right: 18px;
-  bottom: calc(var(--sh-fab-bottom, 128px) + 56px);
+  bottom: calc(var(--sh-fab-offset, 0px) + 74px);
   width: min(390px, calc(100vw - 24px));
-  height: min(520px, calc(100vh - var(--sh-fab-bottom, 128px) - 76px));
+  height: min(520px, calc(100vh - var(--sh-fab-offset, 0px) - 96px));
   z-index: 2147483001;
   background: var(--bg-surface);
   color: var(--text-main);
