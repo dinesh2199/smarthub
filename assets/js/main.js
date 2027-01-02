@@ -1347,7 +1347,7 @@ function initPWA() {
     });
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=37').then((reg) => {
+      navigator.serviceWorker.register('sw.js?v=45').then((reg) => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
@@ -1397,7 +1397,7 @@ function showPWAInstallBanner() {
         <span style="font-size:0.75rem; color:var(--text-muted);">(No Login)</span>
       </div>
       <button id="btn-pwa-install" class="btn btn-sm btn-primary" style="padding:0.25rem 0.65rem; font-size:0.75rem; border-radius:9999px;">Install</button>
-      <button id="btn-pwa-close" style="background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; padding:0 4px;" title="Dismiss">✕</button>
+      <button id="btn-pwa-close" style="background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; padding:0 4px;" title="Dismiss" aria-label="Dismiss install banner">✕</button>
     `;
     document.body.appendChild(banner);
 

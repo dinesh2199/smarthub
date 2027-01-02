@@ -70,8 +70,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=44">
-  <link rel="stylesheet" href="assets/css/tools.css?v=44">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
   
   <!-- Google AdSense Verification & Auto-Ads -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9002868917288395" crossorigin="anonymous"></script>
@@ -82,7 +83,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand-logo" aria-label="SmartHub Home">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" width="240" height="50" fill="none">
+        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" width="240" height="50" fill="none">
   <defs>
     <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#2563eb"/>
@@ -138,7 +139,7 @@
         <a href="tools.html" class="nav-link ">All Tools</a>
         
         <div class="nav-dropdown">
-          <a href="#" class="nav-link" aria-haspopup="true">Categories ▾</a>
+          <a href="#" class="nav-link" role="button" aria-haspopup="true" aria-expanded="false">Categories ▾</a>
           <div class="dropdown-menu">
             
               <a href="tools.html?category=ai" class="dropdown-item">
@@ -226,6 +227,7 @@
   </header>
 
   <!-- Hero Section -->
+  <main id="main-content">
   <section class="hero-section">
     <div class="container">
       <div class="hero-badge">
@@ -252,8 +254,8 @@
         <div class="search-box-wrapper">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="search-input" id="global-search-input" placeholder="Search 3016+ tools... (Press '/' or 'Ctrl+K')" autocomplete="off">
-            <button class="search-clear" id="search-clear" title="Clear Search">✕</button>
+            <input type="text" class="search-input" id="global-search-input" aria-label="Search 3016+ tools" placeholder="Search 3016+ tools... (Press '/' or 'Ctrl+K')" autocomplete="off">
+            <button type="button" class="search-clear" id="search-clear" title="Clear Search" aria-label="Clear Search">✕</button>
           </div>
           <div class="search-results-dropdown" id="search-dropdown"></div>
         </div>
@@ -507,7 +509,7 @@
           <h2>Never Miss a New Smart Tool</h2>
           <p>Subscribe to our newsletter for weekly product updates, productivity shortcuts, and newly released tools. Free forever, no spam.</p>
           <form class="newsletter-form">
-            <input type="email" class="newsletter-input" placeholder="Enter your email address..." required>
+            <input type="email" class="newsletter-input" aria-label="Email address for newsletter" placeholder="Enter your email address..." required>
             <button type="submit" class="newsletter-btn">Subscribe Free</button>
           </form>
           <span class="newsletter-privacy">🔒 100% Privacy. Unsubscribe anytime with 1-click.</span>
@@ -515,14 +517,15 @@
       </div>
     </div>
   </section>
+  </main>
 
   
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="index.html" class="brand-logo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" width="240" height="50" fill="none">
+          <a href="index.html" class="brand-logo" aria-label="SmartHub Home">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50" width="240" height="50" fill="none">
   <defs>
     <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#2563eb"/>
@@ -585,7 +588,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Tool Categories</h4>
+          <h3>Tool Categories</h3>
           <ul class="footer-links">
             <li><a href="tools.html?category=agriculture">Farmer Tools</a></li>
             <li><a href="tools.html?category=ai">AI Tools</a></li>
@@ -601,7 +604,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Popular Tools</h4>
+          <h3>Popular Tools</h3>
           <ul class="footer-links">
             <li><a href="photo-editor.html">Photo Editor Studio</a></li>
             <li><a href="tractor-calculator.html">Tractor Calculator</a></li>
@@ -620,7 +623,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Company &amp; Legal</h4>
+          <h3>Company &amp; Legal</h3>
           <ul class="footer-links">
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact Support</a></li>
@@ -644,7 +647,7 @@
   
   <!-- Sticky Bottom Ad Container (Highest Mobile RPM) -->
   <div class="ad-slot-sticky" id="sticky-bottom-ad" style="position:fixed; bottom:0; left:0; right:0; z-index:9999; background:var(--bg-surface); border-top:1px solid var(--border-color); box-shadow:0 -4px 12px rgba(0,0,0,0.08); padding:4px 0.5rem; text-align:center;">
-    <button type="button" onclick="document.getElementById('sticky-bottom-ad').style.display='none'" style="position:absolute; right:10px; top:2px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer;" title="Close Ad">✕</button>
+    <button type="button" onclick="document.getElementById('sticky-bottom-ad').style.display='none'" style="position:absolute; right:10px; top:2px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer;" title="Close Ad" aria-label="Close advertisement">✕</button>
     <div style="font-size:0.65rem; color:var(--text-light); text-transform:uppercase; letter-spacing:0.5px;">Advertisement</div>
     <div style="min-height:50px; display:flex; align-items:center; justify-content:center;">
       <ins class="adsbygoogle"
@@ -657,8 +660,8 @@
     </div>
   </div>
 
-  <script src="assets/js/tools-data.js?v=44"></script>
-  <script src="assets/js/main.js?v=44"></script>
+  <script defer src="assets/js/tools-core.js?v=45"></script>
+  <script defer src="assets/js/main.js?v=45"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
@@ -710,6 +713,9 @@
         } else {
           favSection.style.display = 'none';
         }
+        if (favIds.length > favTools.length && typeof window.ensureFullToolsIndex === 'function' && SMARTHUB_TOOLS.length < 100) {
+          window.ensureFullToolsIndex(() => window.renderFavoritesSection());
+        }
       };
       renderFavoritesSection();
 
@@ -730,6 +736,9 @@
           `).join('');
         } else {
           bar.style.display = 'none';
+        }
+        if (recentIds.length > recentTools.length && typeof window.ensureFullToolsIndex === 'function' && SMARTHUB_TOOLS.length < 100) {
+          window.ensureFullToolsIndex(() => renderRecentChips());
         }
       }
       renderRecentChips();

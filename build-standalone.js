@@ -91,7 +91,7 @@ function getStandaloneHeader(activePage = '') {
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand-logo" aria-label="SmartHub Home">
-        ${logoSvg}
+        ${logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')}
       </a>
       
       <nav class="nav-menu" aria-label="Main Navigation">
@@ -99,7 +99,7 @@ function getStandaloneHeader(activePage = '') {
         <a href="tools.html" class="nav-link ${activePage === 'tools' ? 'active' : ''}">All Tools</a>
         
         <div class="nav-dropdown">
-          <a href="#" class="nav-link" aria-haspopup="true">Categories ▾</a>
+          <a href="#" class="nav-link" role="button" aria-haspopup="true" aria-expanded="false">Categories ▾</a>
           <div class="dropdown-menu">
             ${SMARTHUB_CATEGORIES.map(cat => `
               <a href="tools.html?category=${cat.id}" class="dropdown-item">
@@ -144,8 +144,8 @@ function getStandaloneFooter() {
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="index.html" class="brand-logo">
-            ${logoSvg}
+          <a href="index.html" class="brand-logo" aria-label="SmartHub Home">
+            ${logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')}
           </a>
           <p>Everything You Need, All in One Smart Place. 100% free, browser-processed, privacy-first online tools for everyone.</p>
           <div class="social-links">
@@ -160,7 +160,7 @@ function getStandaloneFooter() {
         </div>
 
         <div class="footer-col">
-          <h4>Tool Categories</h4>
+          <h3>Tool Categories</h3>
           <ul class="footer-links">
             <li><a href="tools.html?category=agriculture">Farmer Tools</a></li>
             <li><a href="tools.html?category=ai">AI Tools</a></li>
@@ -176,7 +176,7 @@ function getStandaloneFooter() {
         </div>
 
         <div class="footer-col">
-          <h4>Popular Tools</h4>
+          <h3>Popular Tools</h3>
           <ul class="footer-links">
             <li><a href="photo-editor.html">Photo Editor Studio</a></li>
             <li><a href="tractor-calculator.html">Tractor Calculator</a></li>
@@ -195,7 +195,7 @@ function getStandaloneFooter() {
         </div>
 
         <div class="footer-col">
-          <h4>Company &amp; Legal</h4>
+          <h3>Company &amp; Legal</h3>
           <ul class="footer-links">
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact Support</a></li>
@@ -219,7 +219,7 @@ function getStandaloneFooter() {
   
   <!-- Sticky Bottom Ad Container (Highest Mobile RPM) -->
   <div class="ad-slot-sticky" id="sticky-bottom-ad" style="position:fixed; bottom:0; left:0; right:0; z-index:9999; background:var(--bg-surface); border-top:1px solid var(--border-color); box-shadow:0 -4px 12px rgba(0,0,0,0.08); padding:4px 0.5rem; text-align:center;">
-    <button type="button" onclick="document.getElementById('sticky-bottom-ad').style.display='none'" style="position:absolute; right:10px; top:2px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer;" title="Close Ad">✕</button>
+    <button type="button" onclick="document.getElementById('sticky-bottom-ad').style.display='none'" style="position:absolute; right:10px; top:2px; background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer;" title="Close Ad" aria-label="Close advertisement">✕</button>
     <div style="font-size:0.65rem; color:var(--text-light); text-transform:uppercase; letter-spacing:0.5px;">Advertisement</div>
     <div style="min-height:50px; display:flex; align-items:center; justify-content:center;">
       <ins class="adsbygoogle"
@@ -295,14 +295,16 @@ function buildStandaloneIndex() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=44">
-  <link rel="stylesheet" href="assets/css/tools.css?v=44">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
   ${adsenseScript}
 </head>
 <body>
   ${getStandaloneHeader('home')}
 
   <!-- Hero Section -->
+  <main id="main-content">
   <section class="hero-section">
     <div class="container">
       <div class="hero-badge">
@@ -329,8 +331,8 @@ function buildStandaloneIndex() {
         <div class="search-box-wrapper">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="search-input" id="global-search-input" placeholder="Search ${SMARTHUB_TOOLS.length}+ tools... (Press '/' or 'Ctrl+K')" autocomplete="off">
-            <button class="search-clear" id="search-clear" title="Clear Search">✕</button>
+            <input type="text" class="search-input" id="global-search-input" aria-label="Search ${SMARTHUB_TOOLS.length}+ tools" placeholder="Search ${SMARTHUB_TOOLS.length}+ tools... (Press '/' or 'Ctrl+K')" autocomplete="off">
+            <button type="button" class="search-clear" id="search-clear" title="Clear Search" aria-label="Clear Search">✕</button>
           </div>
           <div class="search-results-dropdown" id="search-dropdown"></div>
         </div>
@@ -584,7 +586,7 @@ function buildStandaloneIndex() {
           <h2>Never Miss a New Smart Tool</h2>
           <p>Subscribe to our newsletter for weekly product updates, productivity shortcuts, and newly released tools. Free forever, no spam.</p>
           <form class="newsletter-form">
-            <input type="email" class="newsletter-input" placeholder="Enter your email address..." required>
+            <input type="email" class="newsletter-input" aria-label="Email address for newsletter" placeholder="Enter your email address..." required>
             <button type="submit" class="newsletter-btn">Subscribe Free</button>
           </form>
           <span class="newsletter-privacy">🔒 100% Privacy. Unsubscribe anytime with 1-click.</span>
@@ -592,11 +594,12 @@ function buildStandaloneIndex() {
       </div>
     </div>
   </section>
+  </main>
 
   ${getStandaloneFooter()}
 
-  <script src="assets/js/tools-data.js?v=44"></script>
-  <script src="assets/js/main.js?v=44"></script>
+  <script defer src="assets/js/tools-core.js?v=45"></script>
+  <script defer src="assets/js/main.js?v=45"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       function renderFeedWithInFeedAd(tools, badgeText, badgeClass, adAfterIdx) {
@@ -648,6 +651,9 @@ function buildStandaloneIndex() {
         } else {
           favSection.style.display = 'none';
         }
+        if (favIds.length > favTools.length && typeof window.ensureFullToolsIndex === 'function' && SMARTHUB_TOOLS.length < 100) {
+          window.ensureFullToolsIndex(() => window.renderFavoritesSection());
+        }
       };
       renderFavoritesSection();
 
@@ -668,6 +674,9 @@ function buildStandaloneIndex() {
           \`).join('');
         } else {
           bar.style.display = 'none';
+        }
+        if (recentIds.length > recentTools.length && typeof window.ensureFullToolsIndex === 'function' && SMARTHUB_TOOLS.length < 100) {
+          window.ensureFullToolsIndex(() => renderRecentChips());
         }
       }
       renderRecentChips();
@@ -907,8 +916,10 @@ ${JSON.stringify(schemaData, null, 2)}
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=44">
-  <link rel="stylesheet" href="assets/css/tools.css?v=44">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/tools.css?v=45">
   
   ${def.extraHead || ''}
   ${adsenseScript}
@@ -1014,7 +1025,7 @@ ${JSON.stringify(schemaData, null, 2)}
             <h2>Never Miss a New Smart Tool</h2>
             <p>Subscribe to our newsletter for weekly updates, new tool releases, and productivity tips. Free forever, no spam.</p>
             <form class="newsletter-form">
-              <input type="email" class="newsletter-input" placeholder="Enter your email address..." required>
+              <input type="email" class="newsletter-input" aria-label="Email address for newsletter" placeholder="Enter your email address..." required>
               <button type="submit" class="newsletter-btn">Subscribe Free</button>
             </form>
             <span class="newsletter-privacy">🔒 100% Privacy. Unsubscribe anytime with 1-click.</span>
@@ -1127,8 +1138,10 @@ function buildStandaloneToolsDirectory() {
   </script>
   
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=44">
-  <link rel="stylesheet" href="assets/css/tools.css?v=44">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/tools.css?v=45">
   ${adsenseScript}
 </head>
 <body>
@@ -1595,8 +1608,10 @@ function buildStandaloneStaticPages() {
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
 
   ${perfFontsHead}
-  <link rel="stylesheet" href="assets/css/style.css?v=44">
-  <link rel="stylesheet" href="assets/css/tools.css?v=44">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=45">
+  <link rel="stylesheet" href="assets/css/tools.css?v=45">
   ${noAds ? '' : adsenseScript}
 </head>
 <body>
